@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261129T201928Z-d2e03de6 -->
-<script>window.__WBW_BUILD="wbw-20261129T201928Z-d2e03de6";</script>
+<!-- WBW_BUILD wbw-20261129T205322Z-c9ecebf9 -->
+<script>window.__WBW_BUILD="wbw-20261129T205322Z-c9ecebf9";</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -33,7 +33,12 @@
     --font-body:'Alegreya',Georgia,serif;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;color:var(--cream); font-size:16px; min-height:100vh;
+  html,body{margin:0;padding:0;color:var(--cream); font-size:16px;
+    /* A0-3: the document itself can never scroll — 100vh on iOS Safari measures the
+       LARGE viewport (under the toolbar) while the screens are sized in dvh, and the
+       old min-height:100vh body was taller than the visible frame by exactly that
+       delta: the page scrolled into the navy body background. dvh + a hard lock. */
+    height:100vh; height:100dvh; overflow:hidden; overscroll-behavior:none;
     font-family:var(--font-body);
     background:
       radial-gradient(1100px 550px at 50% -8%, #1c2342 0%, transparent 60%),
@@ -55,6 +60,7 @@
   .hd{font-family:var(--font-head); letter-spacing:.06em;}
   .num{font-variant-numeric:tabular-nums;}
   .ic-svg{width:20px; height:20px; display:inline-block; vertical-align:-4px;}
+  .ic-svg.ic-sm{width:15px; height:15px; vertical-align:-3px;}
   .ic-svg path, .ic-svg circle, .ic-svg rect{vector-effect:non-scaling-stroke;}
 
   /* bronze beveled buttons */
@@ -84,7 +90,9 @@
   .panel{background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk); border-radius:10px 13px 11px 12px;
     box-shadow:0 3px 0 #000, inset 0 0 0 2px #120b04, inset 0 1px 0 #c9a44a33; padding:12px;}
   .panel h3{font-family:var(--font-head); letter-spacing:.07em;}
-  .back-link{background:none;border:0;color:var(--cream-dim);font-size:13.5px;padding:6px 2px;font-family:var(--font-head);letter-spacing:.05em;white-space:nowrap;}
+  .back-link{background:none;border:0;color:var(--cream-dim);font-size:13.5px;padding:6px 2px;font-family:var(--font-head);letter-spacing:.05em;white-space:nowrap;
+    display:inline-flex; align-items:center; gap:5px;}
+  .back-link .ic-svg{width:15px; height:15px; flex:0 0 auto;}
   .back-link:hover{color:var(--gold-hi);}
   .tag{display:inline-block; font-family:var(--font-head); font-size:10.5px; font-weight:700; letter-spacing:.1em; border-radius:3px; padding:2px 9px; margin-top:9px;}
   .tag.draft{background:#3a2f10; color:var(--gold-hi); border:1.5px solid var(--bronze);}
@@ -111,7 +119,7 @@
   #btn-mute .ic-svg{vertical-align:-3px;}
 
   /* ---------- title (Smash grammar, atlas skin) ---------- */
-  #screen-title{position:relative; min-height:calc(100vh - 66px); overflow:hidden; cursor:pointer;
+  #screen-title{position:relative; height:calc(100vh - 63px); height:calc(100dvh - 63px); overflow:hidden; cursor:pointer;
     display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px 14px 52px;}
   .montage{position:absolute; inset:0; display:grid; grid-template-columns:repeat(5,1fr); grid-template-rows:1fr 1fr; z-index:0;}
   .montage img{width:100%; height:100%; object-fit:cover; opacity:.17; filter:sepia(.45) saturate(.8) contrast(1.02);}
@@ -136,13 +144,22 @@
   .shell{max-width:1060px; margin:0 auto; padding:18px 14px 60px;}
   .shell h2.screen-h{font-size:31px; margin:4px 0 2px;}
   .shell .screen-sub{color:var(--cream-dim); margin-bottom:14px; font-size:14.5px;}
-  .fit-screen{display:flex; flex-direction:column; height:calc(100dvh - 63px); overflow:hidden;}
-  .fit-screen .shell{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; width:100%; padding:12px 14px 14px;}
+  .fit-screen{display:flex; flex-direction:column; overflow:hidden;
+    height:calc(100vh - 63px); height:calc(100dvh - 63px);
+    /* the frame is treated edge-to-edge: a deep space/wood ambience fills the whole
+       viewport, so a screen whose content is short still reads as a finished composition */
+    background:radial-gradient(1100px 620px at 50% -12%, #1d2c50 0%, rgba(29,44,80,0) 62%),
+      radial-gradient(900px 620px at 88% 112%, #2c2008 0%, rgba(44,32,8,0) 58%),
+      radial-gradient(700px 500px at 8% 108%, #14263f 0%, rgba(20,38,63,0) 55%),
+      linear-gradient(180deg, #0d1327 0%, #080b18 100%);}
+  .fit-screen .shell{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; width:100%; padding:12px 14px 10px;}
   .fit-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;}
   .screen-head{display:flex; align-items:center; gap:12px; flex:0 0 auto; margin-bottom:10px;}
   .screen-head h2.screen-h{margin:0; font-size:27px; line-height:1.05;}
   .screen-head .head-note{margin-left:auto; color:var(--cream-dim); font-size:12.5px; font-style:italic; text-align:right;}
-  @media (max-width:760px){ .fit-screen{height:calc(100dvh - 53px);} .screen-head h2.screen-h{font-size:22px;}
+  @media (max-width:760px){ .fit-screen{height:calc(100vh - 53px); height:calc(100dvh - 53px);}
+    #screen-title{height:calc(100vh - 53px); height:calc(100dvh - 53px);}
+    .screen-head h2.screen-h{font-size:22px;}
     /* P1-2: headers wrap instead of colliding — the back link and the title never share a line they can't fit */
     .screen-head{flex-wrap:wrap; row-gap:4px;}
     .screen-head .head-note{margin-left:0; text-align:left; flex:1 1 100%;}
@@ -154,10 +171,10 @@
     #btn-map-continue{width:100%; white-space:normal;}
   }
   .rowline{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0;}
-  textarea#import-box{width:100%; min-height:56px; background:#171106; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:8px;}
+  textarea#import-box{width:100%; min-height:40px; background:#171106; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:8px;}
 
   /* ---------- modes (chunky framed Smash tiles) ---------- */
-  .mode-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .mode-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
   .mode-card{position:relative; overflow:hidden; background:linear-gradient(180deg,var(--wood2),var(--wood));
     border:3px solid var(--bronze-dk); border-radius:12px 16px 13px 15px; padding:0; text-align:left; color:var(--cream);
     box-shadow:0 4px 0 #000, inset 0 0 0 2px #120b04; width:100%; min-height:172px; display:flex; flex-direction:column;}
@@ -180,10 +197,11 @@
   .tile-daily .tile-body{flex:1; display:flex; flex-direction:column; justify-content:center;}
   #daily-status{color:var(--gold-hi); font-weight:700;}
   @media (max-width:760px){
-    .mode-card{min-height:138px;}
-    .mode-card .tile-art{height:52px;}
+    .mode-card{min-height:0;}
+    .mode-card .tile-art{height:46px;}
     .mode-card .mn{font-size:18px;}
-    .tile-daily .tile-art{width:92px; flex-basis:92px;}
+    .mode-card .tile-body{padding:8px 12px 10px;}
+    .tile-daily .tile-art{width:80px; flex-basis:80px;}
   }
   @media (max-height:740px){
     .mode-card{min-height:118px;} .mode-card .tile-art{height:40px;} .mode-card .mb{font-size:12.5px;}
@@ -192,19 +210,26 @@
   #stage{position:relative; border:3px solid var(--bronze-dk); border-radius:12px 16px 13px 15px; overflow:hidden;
     box-shadow:0 4px 0 #000, inset 0 0 0 2px #120b04; flex:0 0 auto;
     background:#170e04 center 30%/cover no-repeat;}
+  /* the stage absorbs the select shell's spare height (A0-3 "complete"): the
+     war-room band grows to fill the frame and centers its content — no void */
+  #screen-select #stage{flex:1 1 auto; display:flex; flex-direction:column;}
+  #screen-select #stage-empty{flex:1 1 auto;}
+  #screen-select #stage-main{flex:1 1 auto; align-items:center;}
   #stage:before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,7,2,.38), rgba(10,7,2,.55) 60%, rgba(10,7,2,.78));}
-  #stage-empty{position:relative; z-index:1; min-height:158px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:14px;}
+  #stage-empty{position:relative; z-index:1; min-height:96px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10px 14px;}
   #stage-empty .se-title{font-family:var(--font-display); font-size:21px; color:var(--gold-hi); text-shadow:0 2px 0 #000, 0 0 22px #000;}
   #stage-empty .se-sub{color:#d8c9a3; font-style:italic; font-size:14.5px; margin-top:5px; text-shadow:0 1px 3px #000;}
-  #stage-main{position:relative; z-index:1; display:flex; gap:14px; align-items:stretch; padding:12px 14px;}
+  #stage-main{position:relative; z-index:1; display:flex; gap:12px; align-items:stretch; padding:10px 12px;}
   #stage-portrait{flex:0 0 auto; display:flex;}
   .portrait{position:relative; margin:0 auto; border-radius:50%; overflow:hidden; border:3px solid #120b04; background:#222; flex:0 0 auto;
     box-shadow:0 0 0 2px var(--bronze-dk);}
-  .portrait img{width:100%; height:100%; object-fit:cover; display:block;}
-  .portrait .initial{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:700;
+  .portrait img{width:100%; height:100%; object-fit:cover; display:block; position:relative; z-index:1;}
+  /* the initial is a FALLBACK letter: it lives UNDER the photo and only shows when
+     the portrait image is missing/removed — never painted over the general's face */
+  .portrait .initial{position:absolute; inset:0; z-index:0; display:flex; align-items:center; justify-content:center; font-weight:700;
     font-family:var(--font-display); text-shadow:0 1px 2px #0007;}
   /* the hero render: a framed painting, never a cropped circle */
-  .portrait.hero{width:132px; height:158px; border-radius:10px 13px 11px 12px; border:4px solid var(--bronze);
+  .portrait.hero{width:110px; height:132px; border-radius:10px 13px 11px 12px; border:4px solid var(--bronze);
     box-shadow:0 0 0 2px #120b04, 0 10px 26px #000c, inset 0 0 0 2px #ffe9a344; margin:0;}
   .portrait.hero img{object-position:50% 16%;}
   .stage-info{flex:1 1 auto; min-width:0; display:flex; flex-direction:column;}
@@ -214,7 +239,7 @@
     display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
   #stage-as{margin-top:auto; padding-top:7px; font-size:13px; color:var(--cream-dim);}
   #stage-as b{color:var(--cream);}
-  #btn-confirm{flex:0 0 auto; width:100%; margin-top:10px; font-size:17px; padding:12px 18px; letter-spacing:.07em; border-width:3px; animation:glowpulse 2s infinite;}
+  #btn-confirm{flex:0 0 auto; width:100%; margin-top:8px; font-size:17px; padding:10px 18px; letter-spacing:.07em; border-width:3px; animation:glowpulse 2s infinite;}
   /* the portrait grid: 5 x 2, portraits only — colour lives in the frame, the claim in the caption */
   .slot-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px 7px; margin-top:11px; flex:0 0 auto;}
   .slot{position:relative; background:none; border:0; padding:0; display:flex; flex-direction:column; align-items:stretch; min-width:0;}
@@ -222,8 +247,8 @@
     background:#1d1608; box-shadow:0 2px 0 #000;}
   .slot .face img{width:100%; height:100%; object-fit:cover; object-position:50% 18%; display:block;}
   .slot .cband{position:absolute; top:0; left:0; right:0; height:5px; z-index:2;}
-  .slot .cap{margin-top:3px; font-size:10px; line-height:1.15; text-align:center; color:var(--cream-dim);
-    white-space:normal; overflow-wrap:anywhere; font-family:var(--font-head); letter-spacing:.02em;}
+  .slot .cap{margin-top:3px; font-size:9.5px; line-height:1.15; text-align:center; color:var(--cream-dim);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:var(--font-head); letter-spacing:0;}
   .slot.focused .face{border-color:var(--gold-hi); box-shadow:0 0 0 2px var(--bronze), 0 0 16px #d4af3766; transform:translateY(-3px);}
   .slot.taken .face img{filter:saturate(.45) brightness(.75);}
   .slot.taken .cap{color:var(--gold-hi); font-weight:700;}
@@ -241,7 +266,7 @@
   .claim-row .who{font-size:11.5px; color:var(--cream-dim); letter-spacing:.08em; white-space:nowrap; font-family:var(--font-head); font-weight:700;}
   .claim-row .cname-l{font-weight:700;}
   .claim-row .sp{flex:1;}
-  #claims-list{flex:0 0 auto; margin-top:9px;}
+  #claims-list{flex:0 1 auto; min-height:0; max-height:98px; overflow-y:auto; margin-top:9px;}
   #claims-list .claim-row{margin-bottom:5px; padding:4px 9px;}
 
   /* ---------- galaxy: the painted star chart — nodes, plates, status. Nothing else. ---------- */
@@ -258,17 +283,21 @@
   .world-node .orb{position:relative; margin:0 auto; border-radius:50%;
     border:2.5px solid #120b04; box-shadow:0 0 0 2px var(--bronze-dk), 0 0 22px -2px var(--ring, #4d6fa5), 0 0 30px #000 inset; overflow:hidden;}
   .world-node .orb img{width:100%; height:100%; object-fit:cover; display:block;}
+  /* name plates size to their content and wrap ONLY at word boundaries — a plate
+     never breaks a word ("THE UNDERGROUN / D COLONY" is gone for good) */
   .world-node .wn-tag{display:inline-block; margin-top:7px; padding:2px 11px; border:2px solid var(--bronze-dk);
     border-radius:4px 6px 5px 7px; background:var(--parchment); color:var(--ink-on-parch); font-family:var(--font-display);
     font-weight:700; letter-spacing:.08em; font-size:11.5px; line-height:1.2; box-shadow:0 2px 0 #000;
-    white-space:normal; max-width:138px; overflow-wrap:break-word; text-align:center;}
-  .world-node .wn-status{display:block; margin-top:4px;}
-  .world-node .wn-status .tag{margin-top:0;}
+    white-space:normal; width:max-content; max-width:124px; overflow-wrap:normal; word-break:normal; text-align:center;}
   .world-node.playable .orb{animation:pulse 2.2s infinite; cursor:pointer;}
   .world-node.playable:hover .orb{transform:scale(1.06);}
   .world-node.sel .orb{box-shadow:0 0 0 3px var(--gold-hi), 0 0 30px #d4af3788, 0 0 30px #000 inset;}
   .world-node.locked{cursor:pointer;}
-  .world-node.locked .orb{filter:saturate(.55) brightness(.8);}
+  /* locked worlds are dimmed PAINTED planets under a dark veil — never black holes */
+  .world-node.locked .orb{filter:saturate(.5) brightness(.78);}
+  .world-node.locked .orb:after{content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 50% 40%, rgba(2,4,10,0) 42%, rgba(2,4,10,.52) 100%);
+    box-shadow:inset 0 0 20px rgba(0,0,0,.65), inset -8px -10px 18px rgba(0,0,0,.5);}
   #world-sheet{flex:0 0 auto; margin-top:11px; display:flex; gap:13px; align-items:center; flex-wrap:wrap;}
   #world-sheet .ws-art{flex:0 0 86px; width:86px; height:86px; border-radius:50%; border:2.5px solid #120b04; box-shadow:0 0 0 2px var(--bronze-dk); overflow:hidden;}
   #world-sheet .ws-art img{width:100%; height:100%; object-fit:cover; display:block;}
@@ -297,8 +326,10 @@
     font-family:var(--font-display); font-weight:700; font-size:14.5px; text-align:center; padding:5px 6px; border-top:2px solid var(--bronze-dk);}
   .map-card .card-sub{font-size:11.5px; color:var(--cream-dim); text-align:center; padding:5px 8px 7px; font-variant-numeric:tabular-nums;}
   .map-card.locked{opacity:.6;}
-  .map-card .lockribbon{position:absolute; top:8px; right:-28px; transform:rotate(38deg); background:#7a1f1f; color:#ffe9a3;
-    font-size:9px; font-weight:700; letter-spacing:.14em; padding:2px 30px; box-shadow:0 2px 4px #000; font-family:var(--font-head); z-index:2;}
+  /* sash geometry: at 38deg/top:8 the first letter rose ~5px above the art's top edge
+     and was clipped ("NCHARTED"); 34deg + top:18 keeps the whole word inside the art */
+  .map-card .lockribbon{position:absolute; top:18px; right:-26px; transform:rotate(34deg); background:#7a1f1f; color:#ffe9a3;
+    font-size:9px; font-weight:700; letter-spacing:.14em; padding:2px 34px; box-shadow:0 2px 4px #000; font-family:var(--font-head); z-index:2;}
   #map-bar{flex:0 0 auto; margin-top:11px; display:flex; gap:12px; align-items:center; padding:10px 12px; flex-wrap:wrap;}
   #map-bar .mb-side{flex:0 0 auto;}
   #map-bar .mb-side button{white-space:normal;}
@@ -332,8 +363,9 @@
     border:2.5px solid var(--bronze-dk); background:#f7efdb; cursor:pointer; position:relative; margin:0;}
   .fld .chk input:checked{background:radial-gradient(circle at 38% 34%, #d96a55 0%, #a33c2a 55%, #7c2415 100%);
     border-color:#7c2415; box-shadow:0 1px 3px #0006, inset 0 1px 2px #ffffff55;}
-  .fld .chk input:checked:after{content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    color:#ffe9c9; font-size:14px; font-weight:700;}
+  /* the check is DRAWN with borders — no text glyph serves as an icon anywhere (A0-2) */
+  .fld .chk input:checked:after{content:""; position:absolute; left:50%; top:45%; width:6px; height:11px;
+    border-right:2.5px solid #ffe9c9; border-bottom:2.5px solid #ffe9c9; transform:translate(-50%,-50%) rotate(42deg);}
   .fld .chk input:disabled{cursor:not-allowed;}
   .council-bar{flex:0 0 auto; display:flex; gap:12px; align-items:center; margin-top:11px;
     background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2.5px solid var(--bronze); border-radius:11px 13px 12px 13px;
@@ -381,7 +413,9 @@
     margin:0; cursor:pointer; box-shadow:0 10px 30px #000c; animation:cardin .3s ease-out;}
   @keyframes cardin{from{opacity:0; transform:translateX(-50%) translateY(-10px) scale(.96); box-shadow:0 0 0 3px var(--gold-hi), 0 10px 30px #000c;} to{opacity:1; transform:translateX(-50%) translateY(0) scale(1); box-shadow:0 10px 30px #000c;}}
   body.reduce-motion #turn-card{animation:none;}
-  #tab-rail{position:absolute; right:6px; top:50%; transform:translateY(-50%); z-index:35; display:flex; flex-direction:column; gap:8px;}
+  /* the rail rides ABOVE the drawer (z 37 > 36): with a drawer open the other tabs
+     stay tappable and swap the drawer directly — no close-first dance */
+  #tab-rail{position:absolute; right:6px; top:50%; transform:translateY(-50%); z-index:37; display:flex; flex-direction:column; gap:8px;}
   .rail-tab{position:relative; width:54px; padding:8px 2px 6px; background:linear-gradient(180deg,var(--wood2),var(--wood));
     border:2px solid var(--bronze-dk); border-radius:9px; color:var(--cream); box-shadow:0 3px 0 #000;}
   .rail-tab .ic-svg{width:21px; height:21px;}
@@ -389,7 +423,8 @@
   .rail-tab.on{border-color:var(--gold-hi); color:#ffe9a3;}
   .rail-badge{position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; border-radius:10px; background:#a33c2a;
     color:#ffe9c9; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 5px; border:1.5px solid #120b04;}
-  #drawer{position:absolute; top:0; right:0; bottom:0; width:min(345px,88%); z-index:36; transform:translateX(106%);
+  /* width leaves the 62px rail strip exposed on phones, so the drawer never covers its own rail */
+  #drawer{position:absolute; top:0; right:0; bottom:0; width:min(345px, calc(100% - 62px)); z-index:36; transform:translateX(106%);
     transition:transform .25s ease; display:flex; flex-direction:column; background:linear-gradient(180deg,#170e04,#0d0903);
     border-left:3px solid var(--bronze-dk); box-shadow:-8px 0 24px #000a;}
   #drawer.open{transform:none;}
@@ -502,16 +537,18 @@
   .gif-tile .gt{font-size:10px; color:var(--cream-dim); letter-spacing:.04em; font-family:var(--font-head); font-weight:700;}
   #chat-log .chat-gif-art{font-size:40px; display:block; padding:4px 0 2px;}
   #chat-log .chat-gif-cap{font-size:11px; color:var(--cream-dim); letter-spacing:.1em; font-weight:700; font-family:var(--font-head);}
-  /* dice ride at the TOP of the board — never parked over the land being fought for */
-  #dice-overlay{position:fixed; left:50%; top:calc(70px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:85; display:flex; flex-direction:column; gap:5px; align-items:center;
+  /* the HUMAN's dice dock LOW (A0-5): above the action bar, never over the land
+     being fought for. Bot battles never use this overlay at all — they read out
+     in the slim #bot-feed strip and on the board itself. */
+  #dice-overlay{position:fixed; left:50%; top:auto; bottom:calc(118px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:85; display:flex; flex-direction:column; gap:5px; align-items:center;
     background:linear-gradient(180deg,var(--wood2),var(--wood)); border:3px solid var(--bronze); border-radius:12px 15px 13px 14px;
-    box-shadow:0 8px 30px #000, inset 0 0 0 2px #120b04; padding:10px 18px; max-width:94vw;}
+    box-shadow:0 8px 30px #000, inset 0 0 0 2px #120b04; padding:8px 14px; max-width:94vw;}
   .dice-main{display:flex; gap:16px; align-items:center;}
   #dice-verdict{font-size:14px; font-weight:700; color:var(--gold-hi); text-align:center; min-height:17px; letter-spacing:.03em; font-family:var(--font-head);}
   .dice-who{font-size:11px; letter-spacing:.12em; color:var(--cream-dim); font-weight:700; text-align:center; margin-bottom:4px; font-family:var(--font-head);}
   .dice-row{display:flex; gap:7px; justify-content:center;}
-  .die{width:44px; height:44px; border-radius:9px; background:linear-gradient(180deg,#f7efdb,#e0d0a4); color:#2e2413;
-    font-size:31px; display:flex; align-items:center; justify-content:center; border:2px solid var(--bronze-dk); box-shadow:0 3px 0 #000;}
+  .die{width:38px; height:38px; border-radius:8px; background:linear-gradient(180deg,#f7efdb,#e0d0a4); color:#2e2413;
+    font-size:26px; display:flex; align-items:center; justify-content:center; border:2px solid var(--bronze-dk); box-shadow:0 3px 0 #000;}
   .die.win{outline:3px solid var(--gold-hi);}
   #dice-overlay.rolling .die{animation:diceroll .12s infinite alternate;}
   @keyframes diceroll{from{transform:rotate(-7deg) translateY(0);} to{transform:rotate(6deg) translateY(-4px);}}
@@ -555,6 +592,70 @@
   .daily-line{display:flex; justify-content:space-between; gap:8px; padding:3px 0; font-size:14px; border-bottom:1px dotted #5d4a1e;}
   .daily-line:last-child{border-bottom:0;}
   .daily-line b{color:var(--gold-hi); font-variant-numeric:tabular-nums;}
+
+  /* ---------- A0-5: the bot-battle readout ----------
+     A slim HUD strip docked at the board's lower-left. One line per battle —
+     who hit whom, the dice, the price — plus the turn's SKIP control. It never
+     covers the board's center, the rail, or the action bar. */
+  #bot-feed{position:absolute; left:8px; bottom:8px; z-index:33; display:flex; align-items:center; gap:9px;
+    max-width:min(540px, calc(100% - 74px)); background:linear-gradient(180deg,rgba(43,33,16,.96),rgba(23,16,6,.96));
+    border:2px solid var(--bronze-dk); border-radius:9px; box-shadow:0 4px 14px #000; padding:6px 8px 6px 11px;
+    font-size:13px; color:var(--cream); cursor:pointer;}
+  #bot-feed .bf-line{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  #bot-feed .bf-dice{color:var(--cream-dim); font-variant-numeric:tabular-nums;}
+  #bot-feed .bf-out{color:var(--gold-hi); font-weight:700;}
+  #btn-bot-skip{flex:0 0 auto; padding:4px 9px; font-size:12px; display:inline-flex; align-items:center; gap:5px;}
+  #btn-bot-skip .ic-svg{width:13px; height:13px;}
+  svg#board .bot-pulse{fill:none; stroke:#c9a44a; stroke-width:2.4; opacity:.55; animation:pingpulse .8s ease-out 2; pointer-events:none;}
+  /* an armed abandon (board exit + TABLE drawer share the arm) */
+  #btn-new-game.armed, #btn-exit-war.armed{background:#7a1f1f; color:#ffe9c9; border-color:#e5484d; animation:pulse 1s infinite;}
+  /* daily-war terms + locked roster controls (A2) */
+  #daily-terms{flex:0 0 auto; margin-top:9px; border:2px solid var(--bronze); border-radius:8px; padding:8px 11px;
+    font-size:13px; color:var(--gold-hi); background:rgba(84,67,26,.25); font-weight:700;}
+  .sel-controls.locked .stepper button, .sel-controls.locked .diff-btn{opacity:.45; cursor:not-allowed;}
+  .sel-controls.locked .diff-btn.on{opacity:1;}
+
+  /* ---------- desktop / widescreen (min-width:1024px): USE the space ----------
+     One build, two form factors — the phone composition above is untouched.
+     Menus widen, the select stage breathes, and the drawer becomes a true side
+     panel: the board panel yields 392px, the rail rides the panel's new right
+     edge, and the action bar (outside #board-region) is never covered. */
+  @media (min-width:1024px){
+    .shell{max-width:1240px;}
+    .fit-screen .shell{padding:16px 22px 18px;}
+    .shell h2.screen-h{font-size:34px;}
+    .screen-head h2.screen-h{font-size:30px;}
+    .mode-grid{gap:14px;}
+    .mode-card .mn{font-size:23px;}
+    .mode-card .mb{font-size:14.5px;}
+    .mode-card .tile-art{height:92px;}
+    .map-grid{grid-template-columns:repeat(4,1fr);}
+    #stage-empty{min-height:168px;}
+    .portrait.hero{width:132px; height:158px;}
+    .slot-grid{align-self:center; width:100%; max-width:700px;}
+    .slot .cap{font-size:10.5px;}
+    #galaxy-wrap{min-height:340px;}
+    #log{font-size:14.5px;}
+    #chat-log{height:260px;}
+    #cont-list{max-height:46vh;}
+    .record-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+    #drawer{width:380px;}
+    #board-panel{transition:margin-right .25s ease;}
+    #board-region.drawer-open #board-panel{margin-right:392px;}
+    #tab-rail{transition:right .25s ease;}
+    #board-region.drawer-open #tab-rail{right:404px;}
+    #dice-overlay{bottom:calc(84px + env(safe-area-inset-bottom));}
+  }
+  @media (min-width:1600px){
+    .shell{max-width:1380px;}
+    #game-screen{max-width:1720px;}
+  }
+  @media (hover:hover){
+    .slot:hover .face{border-color:var(--bronze-hi);}
+    .cont-row:hover{border-color:var(--bronze);}
+    .world-node:hover .wn-tag{border-color:var(--bronze);}
+    svg#board .terr:hover{filter:brightness(1.13);}
+  }
 </style>
 </head>
 <body>
@@ -563,7 +664,7 @@
 
 <header class="top">
   <img class="logo" src="data:image/jpeg;base64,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" alt="" onerror="this.style.display='none'">
-  <div class="ttl chiseled">WAR BETWEEN WORLDS<small>A GAME FOR THE GROUP CHAT</small></div>
+  <div class="ttl chiseled">WAR BETWEEN WORLDS</div>
   <div class="spacer"></div>
   <div id="engine-note"></div>
   <button class="ghost-btn" id="btn-profile-head" title="Your profile and RECORD"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M5.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/></svg> <span id="profile-chip">Profile</span></button>
@@ -583,21 +684,21 @@
     </div>
     <div class="press-start chiseled">CLICK TO CONTINUE</div>
   </div>
-  <div class="credits-line">A game for the group chat. No viceroys were consulted. · WAR BETWEEN WORLDS · Ver. 1.0.0</div>
+  <div class="credits-line">WAR BETWEEN WORLDS · Ver. 1.0.0</div>
 </section>
 
 <!-- ================= 2 · GAME MODES ================= -->
 <section id="screen-modes" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="title">◀ Title</button>
+      <button class="back-link" data-nav="title"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Title</button>
       <h2 class="screen-h chiseled">Choose Your Battle</h2>
     </div>
     <div class="fit-scroll">
       <div class="mode-grid">
         <button class="mode-card hidden" id="tile-resume" style="grid-column:1/-1;min-height:0">
           <div class="tile-body"><div class="mn chiseled">RESUME THE WAR</div>
-            <div class="mb" id="resume-sub">A war in progress waits for its general.</div></div>
+            <div class="mb" id="resume-sub">A war in progress.</div></div>
         </button>
         <button class="mode-card tile-quick" data-mode="quick">
           <div class="tile-art">
@@ -606,7 +707,7 @@
             <img data-asset="spice-cadet.png" alt="" onerror="this.style.display='none'">
           </div>
           <div class="tile-body"><div class="mn chiseled">QUICKPLAY</div>
-            <div class="mb">You against the machine. Pick your general, bots fill the table, war in one click.</div>
+            <div class="mb">You vs the bots. Pick your general — bots fill the table.</div>
             <span class="tag draft">VS BOTS</span></div>
         </button>
         <button class="mode-card tile-pass" data-mode="pass">
@@ -616,7 +717,7 @@
             <img data-asset="gloop.png" alt="" onerror="this.style.display='none'">
           </div>
           <div class="tile-body"><div class="mn chiseled">LOCAL MODE</div>
-            <div class="mb">You against other people on one device. Everyone claims a general; the mist hides each board until the device changes hands.</div>
+            <div class="mb">Pass-and-play on one device. Fog hides each player's board between turns.</div>
             <span class="tag draft">2–10 HUMANS · ONE DEVICE</span></div>
         </button>
         <button class="mode-card tile-online" data-mode="online">
@@ -626,12 +727,12 @@
             <img data-asset="lord-lipstick.png" alt="" onerror="this.style.display='none'">
           </div>
           <div class="tile-body"><div class="mn chiseled">ONLINE MODE</div>
-            <div class="mb">Invite friends with a unique join link. Finish your turn, send it on — the war continues on their screen.</div>
+            <div class="mb">Invite friends with a join link. Take your turn, send the link on.</div>
             <span class="tag draft">INVITE FRIENDS · PLAY-BY-LINK</span></div>
         </button>
         <button class="mode-card tile-more" id="tile-appsettings">
           <div class="tile-body"><div class="mn chiseled">SETTINGS</div>
-            <div class="mb">Audio, brightness, and the pace of battle.</div>
+            <div class="mb">Audio, brightness, and battle speed.</div>
             <span class="tag draft">APP-LEVEL</span></div>
         </button>
         <button class="mode-card tile-daily" id="tile-daily">
@@ -643,13 +744,13 @@
             <span class="tag draft" id="daily-tag">FIRST ATTEMPT COUNTS</span></div>
         </button>
       </div>
-      <div class="rowline" style="margin-top:14px">
+      <div class="rowline" style="margin-top:10px">
         <button class="gold-btn" id="btn-tournament" style="font-size:16px;padding:13px 26px">TOURNAMENT EVENT</button>
         <button class="ghost-btn" id="btn-profile" style="font-size:15px;padding:12px 20px">YOUR RECORD</button>
       </div>
-      <div class="panel" style="margin-top:14px">
+      <div class="panel" style="margin-top:10px">
         <h3 style="margin:2px 0 6px" class="chiseled">Continue a war by link</h3>
-        <div style="color:var(--cream-dim);font-size:13.5px;margin-bottom:6px">Paste a turn link (or just the code after <b>#g=</b>) from a fellow general:</div>
+        <div style="color:var(--cream-dim);font-size:13.5px;margin-bottom:6px">Paste a turn link (or just the code after <b>#g=</b>):</div>
         <textarea id="import-box" placeholder="Paste link or code here…"></textarea>
         <div class="rowline"><button class="ghost-btn" id="btn-import">Load game from link</button></div>
       </div>
@@ -661,13 +762,13 @@
 <section id="screen-select" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="modes">◀ Choose Your Battle</button>
+      <button class="back-link" data-nav="modes"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Choose Your Battle</button>
       <h2 class="screen-h chiseled">CHOOSE YOUR GENERAL</h2>
     </div>
     <div id="stage">
       <div id="stage-empty">
-        <div class="se-title">THE WAR ROOM</div>
-        <div class="se-sub" id="select-sub">The legends await. Tap a portrait.</div>
+        <div class="se-title" id="select-title">QUICKPLAY</div>
+        <div class="se-sub" id="select-sub">Tap a portrait to choose your general.</div>
       </div>
       <div id="stage-main" class="hidden">
         <div id="stage-portrait"></div>
@@ -681,7 +782,8 @@
     </div>
     <button class="gold-btn hidden" id="btn-confirm">CLAIM</button>
     <div class="slot-grid" id="slot-bar"></div>
-    <div class="panel sel-controls">
+    <div class="panel sel-controls" id="sel-controls">
+      <div id="daily-terms" class="hidden">THE DAILY WAR — fixed terms: Earth · 6 seats · KNIGHT bots · CLASSIC · back-to-attack ON · first attempt counts.</div>
       <div class="rowline" style="margin:0">
         <span id="humans-ctl">Humans
           <span class="stepper"><button class="ghost-btn" id="hum-minus">−</button><span class="val" id="hum-val">2</span><button class="ghost-btn" id="hum-plus">+</button></span>
@@ -709,7 +811,7 @@
 <section id="screen-galaxy" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="select">◀ CHOOSE YOUR GENERAL</button>
+      <button class="back-link" data-nav="select"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> CHOOSE YOUR GENERAL</button>
       <h2 class="screen-h chiseled">GALAXY MAP</h2>
     </div>
     <div id="galaxy-wrap">
@@ -718,22 +820,18 @@
         <button class="world-node playable" id="world-earth" data-world="earth" style="left:40%;top:55%">
           <div class="orb" style="width:92px;height:92px;--ring:#7fb0d8"><img data-signoff="earth-card.jpg" alt="" onerror="this.remove()"></div>
           <div class="wn-tag">PLANET EARTH</div>
-          <span class="wn-status"><span class="tag draft">CHARTED</span></span>
         </button>
         <button class="world-node locked" data-world="kingdoms" style="left:76%;top:26%">
-          <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle at 35% 32%, #d3bd8a 0%, #77653a 55%, #2c2410 100%);--ring:#cbb27a"></div>
+          <div class="orb" style="width:70px;height:70px;background:radial-gradient(circle at 63% 72%, #4a3a1c 0 16%, rgba(74,58,28,0) 42%), radial-gradient(circle at 22% 60%, #5d4725 0 12%, rgba(93,71,37,0) 34%), radial-gradient(circle at 35% 30%, #e8d194 0%, #a8874e 36%, #6d5327 64%, #33270f 100%);--ring:#cbb27a"></div>
           <div class="wn-tag">THE OLD KINGDOMS</div>
-          <span class="wn-status"><span class="tag lock">UNCHARTED</span></span>
         </button>
         <button class="world-node locked" data-world="reaches" style="left:79%;top:75%">
-          <div class="orb" style="width:74px;height:74px;background:radial-gradient(circle at 35% 32%, #b3a0cc 0%, #554672 55%, #1a1428 100%);--ring:#a893cc"></div>
+          <div class="orb" style="width:74px;height:74px;background:radial-gradient(circle at 34% 26%, rgba(232,222,255,.55) 0%, rgba(232,222,255,0) 48%), linear-gradient(180deg, #2c2145 0%, #57497e 26%, #8d7ab5 41%, #4c3d70 56%, #7764a0 71%, #241a3d 100%);--ring:#a893cc"></div>
           <div class="wn-tag">THE OUTER REACHES</div>
-          <span class="wn-status"><span class="tag lock">UNCHARTED</span></span>
         </button>
-        <button class="world-node locked" data-world="colony" style="left:15%;top:24%">
-          <div class="orb" style="width:62px;height:62px;background:radial-gradient(circle at 35% 32%, #d9a05e 0%, #7a4c1e 55%, #241105 100%);--ring:#d98a4b"></div>
+        <button class="world-node locked" data-world="colony" style="left:20%;top:24%">
+          <div class="orb" style="width:62px;height:62px;background:radial-gradient(circle at 34% 26%, rgba(255,230,180,.5) 0%, rgba(255,230,180,0) 48%), linear-gradient(180deg, #3a2410 0%, #8a5a24 30%, #c98f3e 46%, #6e451c 63%, #a06a28 79%, #241105 100%);--ring:#d98a4b"></div>
           <div class="wn-tag">THE UNDERGROUND COLONY</div>
-          <span class="wn-status"><span class="tag lock">UNCHARTED</span></span>
         </button>
       </div>
     </div>
@@ -753,7 +851,7 @@
 <section id="screen-map" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="galaxy">◀ GALAXY MAP</button>
+      <button class="back-link" data-nav="galaxy"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> GALAXY MAP</button>
       <h2 class="screen-h chiseled">Choose the Battlefield</h2>
     </div>
     <div class="map-tabs" id="map-tabs">
@@ -785,12 +883,12 @@
 <section id="screen-settings" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="map">◀ Choose the Battlefield</button>
+      <button class="back-link" data-nav="map"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Choose the Battlefield</button>
       <h2 class="screen-h chiseled">WAR COUNCIL</h2>
     </div>
     <div class="panel" style="margin-bottom:11px;flex:0 0 auto">
       <label style="display:block;font-size:11.5px;letter-spacing:.09em;color:var(--cream-dim);font-weight:700;font-family:var(--font-head);margin-bottom:5px">GAME NAME — online lobbies get a title</label>
-      <input type="text" id="set-gamename" placeholder="Name this war… (blank = the ledger names it for you)"
+      <input type="text" id="set-gamename" placeholder="Name this war… (optional)"
         style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--bronze-dk);border-radius:6px;padding:10px;font-size:15px">
     </div>
     <div class="preset-row" id="preset-row">
@@ -852,12 +950,12 @@
         </div>
         <div class="fld"><label>TURN TIMER — LOCAL &amp; BOT GAMES ONLY</label>
           <select id="set-turntimer">
-            <option value="0">Off — think as long as you dare</option>
+            <option value="0">Off</option>
             <option value="60">1 minute per turn</option>
             <option value="300">5 minutes per turn</option>
             <option value="900">15 minutes per turn</option>
           </select>
-          <div class="note">Online games don't use this — they run on the 24-hour rule, with vacation mode for the patient.</div>
+          <div class="note">Online games don't use this — they run on the 24-hour rule and vacation mode.</div>
         </div>
         <div class="fld off"><label>MUST CAPTURE TO EARN A CARD</label>
           <span class="chk"><input type="checkbox" checked disabled> Always on</span>
@@ -869,7 +967,7 @@
         </div>
         <div class="fld off"><label>DICE SIDES (attacker / defender)</label>
           <input type="text" value="6 / 6" disabled>
-          <div class="note">The dice are six-sided. The forge makes no others.</div>
+          <div class="note">The dice are six-sided.</div>
         </div>
       </div>
     </div>
@@ -885,7 +983,7 @@
 <section id="screen-appsettings" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="modes">◀ Choose Your Battle</button>
+      <button class="back-link" data-nav="modes"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Choose Your Battle</button>
       <h2 class="screen-h chiseled">SETTINGS</h2>
     </div>
     <div class="parchment ledger fit-scroll">
@@ -897,7 +995,7 @@
           <span class="chk"><input type="checkbox" id="app-music" checked> War Between Worlds loop</span>
         </div>
         <div class="fld"><label>SOUND EFFECTS</label>
-          <span class="chk"><input type="checkbox" id="app-sfx" checked> Dice clatter, thunks, and chimes</span>
+          <span class="chk"><input type="checkbox" id="app-sfx" checked> Dice rolls and battle sounds</span>
         </div>
         <div class="fld"><label>BRIGHTNESS</label>
           <input type="range" id="app-brightness" min="60" max="115" value="100" style="width:100%;accent-color:var(--bronze)">
@@ -914,7 +1012,7 @@
             <button class="diff-btn speed-btn" data-speed="fast">FAST</button>
             <button class="diff-btn speed-btn" data-speed="instant">INSTANT</button>
           </div>
-          <div style="font-size:12px;color:#7a6535;margin-top:4px;font-style:italic">How long the dice theatre runs — for your battles and the bots'. Calm Motion implies at least FAST.</div>
+          <div style="font-size:12px;color:#7a6535;margin-top:4px;font-style:italic">How long the dice animation runs — for your battles and the bots'. Calm Motion implies at least FAST.</div>
         </div>
       </div>
     </div>
@@ -925,14 +1023,14 @@
 <section id="screen-tournament" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="modes">◀ Choose Your Battle</button>
+      <button class="back-link" data-nav="modes"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Choose Your Battle</button>
       <h2 class="screen-h chiseled">TOURNAMENT EVENT</h2>
     </div>
     <div class="panel" id="tourney-create" style="flex:0 0 auto">
-      <h3 style="margin:2px 0 10px" class="chiseled">Forge a new tournament</h3>
+      <h3 style="margin:2px 0 10px" class="chiseled">New tournament</h3>
       <div class="fld" style="border:0;padding:4px 0">
         <label style="color:var(--cream-dim)">1 · NAME THE TOURNAMENT</label>
-        <input type="text" id="tourney-name" placeholder="e.g. The Group Chat World Cup of Hurt Feelings"
+        <input type="text" id="tourney-name" placeholder="Tournament name"
                style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--bronze-dk);border-radius:6px;padding:10px;font-size:15px">
       </div>
       <div class="fld" style="border:0;padding:4px 0">
@@ -951,7 +1049,7 @@
       </div>
     </div>
     <div class="panel hidden" id="tourney-detail" style="margin-top:12px;flex:0 0 auto"></div>
-    <h3 class="chiseled" style="margin:16px 0 8px;flex:0 0 auto">Tournaments in the ledger</h3>
+    <h3 class="chiseled" style="margin:16px 0 8px;flex:0 0 auto">Tournaments</h3>
     <div class="fit-scroll"><div id="tourney-list"></div></div>
   </div>
 </section>
@@ -960,7 +1058,7 @@
 <section id="screen-profile" class="screen fit-screen hidden">
   <div class="shell">
     <div class="screen-head">
-      <button class="back-link" data-nav="modes">◀ Choose Your Battle</button>
+      <button class="back-link" data-nav="modes"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Choose Your Battle</button>
       <h2 class="screen-h chiseled">YOUR RECORD</h2>
     </div>
     <div class="fit-scroll">
@@ -969,10 +1067,10 @@
           <div id="profile-portrait"></div>
           <div style="flex:1;min-width:250px">
             <div class="fld" style="border:0;padding:2px 0"><label style="color:var(--cream-dim)">UNIQUE LOGIN NAME</label>
-              <input type="text" id="profile-login" placeholder="e.g. BigManEnergy"
+              <input type="text" id="profile-login" placeholder="Your login name"
                 style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--bronze-dk);border-radius:6px;padding:9px;font-size:15px"></div>
-            <div class="fld" style="border:0;padding:2px 0"><label style="color:var(--cream-dim)">DISPLAY NAME — the name you fight under, everywhere</label>
-              <input type="text" id="profile-display" placeholder="How the league sees you"
+            <div class="fld" style="border:0;padding:2px 0"><label style="color:var(--cream-dim)">DISPLAY NAME</label>
+              <input type="text" id="profile-display" placeholder="Your display name"
                 style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--bronze-dk);border-radius:6px;padding:9px;font-size:15px"></div>
             <div class="fld" style="border:0;padding:2px 0"><label style="color:var(--cream-dim)">YOUR GENERAL</label>
               <select id="profile-general" style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--bronze-dk);border-radius:6px;padding:9px;font-size:15px"></select></div>
@@ -984,7 +1082,7 @@
       <div class="panel" style="margin-top:12px">
         <h3 style="margin:2px 0 8px" class="chiseled">THE RECORD</h3>
         <div class="record-grid" id="record-grid"></div>
-        <div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">Counted from the wars fought at this table.</div>
+        <div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">Counted from games played on this device.</div>
       </div>
       <div class="panel" style="margin-top:12px">
         <h3 style="margin:2px 0 8px" class="chiseled">THE DAILY WAR</h3>
@@ -993,7 +1091,7 @@
       <div class="panel" style="margin-top:12px">
         <h3 style="margin:2px 0 8px" class="chiseled">FINISHED WARS — REPLAYS</h3>
         <div id="finished-list"></div>
-        <div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">Replays unlock only when a war ENDS — full information, fog lifted, every roll exactly as it fell. Mid-game replays would be cheating, general.</div>
+        <div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">Replays unlock only when a war ends — full information, fog lifted. Mid-game replays are not available.</div>
       </div>
       <div class="panel" style="margin-top:12px">
         <h3 style="margin:2px 0 8px" class="chiseled">TROPHY ROOM</h3>
@@ -1009,12 +1107,12 @@
   <div id="replay-bar" class="panel hidden" style="margin-bottom:8px;border-color:var(--bronze)">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <span class="chiseled" style="font-size:17px">REPLAY</span>
-      <button class="ghost-btn" id="rp-start" title="Back to the first action">⇤</button>
-      <button class="ghost-btn" id="rp-prev-turn">◀ Turn</button>
-      <button class="ghost-btn" id="rp-prev">‹ Step</button>
-      <button class="gold-btn" id="rp-play">▶ Play</button>
-      <button class="ghost-btn" id="rp-next">Step ›</button>
-      <button class="ghost-btn" id="rp-next-turn">Turn ▶</button>
+      <button class="ghost-btn" id="rp-start" title="Back to the first action"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5.5v13"/><path d="M18.5 5.5 12 12l6.5 6.5"/></svg></button>
+      <button class="ghost-btn" id="rp-prev-turn"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Turn</button>
+      <button class="ghost-btn" id="rp-prev"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Step</button>
+      <button class="gold-btn" id="rp-play"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="#c9a44a" stroke="#c9a44a" stroke-width="1.6" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg> Play</button>
+      <button class="ghost-btn" id="rp-next">Step <svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+      <button class="ghost-btn" id="rp-next-turn">Turn <svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       <select id="rp-speed" style="background:#171106;color:var(--cream);border:2px solid var(--bronze-dk);border-radius:6px;padding:8px">
         <option value="0.5">0.5×</option>
         <option value="1" selected>1×</option>
@@ -1025,7 +1123,7 @@
       </select>
       <span style="flex:1"></span>
       <button class="ghost-btn" id="rp-share">Share replay</button>
-      <button class="ghost-btn" id="rp-exit">✕ Exit replay</button>
+      <button class="ghost-btn" id="rp-exit"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg> Exit replay</button>
     </div>
     <input type="range" id="rp-scrub" min="0" max="0" value="0" style="width:100%;margin-top:9px;accent-color:var(--bronze)">
     <div id="rp-label" style="font-size:12.5px;color:var(--cream-dim);margin-top:2px"></div>
@@ -1038,10 +1136,16 @@
         <button class="ghost-btn" id="btn-zoom-out">−</button>
         <button class="ghost-btn" id="btn-zoom-in">+</button>
         <button class="ghost-btn" id="btn-zoom-reset">Reset view</button>
-        <button class="ghost-btn" id="btn-myland" title="Frame your own lands">⌖ My land</button>
+        <button class="ghost-btn" id="btn-myland" title="Frame your own lands"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><path d="M12 2.8v3.8M12 17.4v3.8M2.8 12h3.8M17.4 12h3.8"/></svg> My land</button>
         <button class="ghost-btn" id="btn-ping" title="Arm a ping, then tap a territory — the table sees the marker"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-6.2-5.6-6.2-10.4a6.2 6.2 0 1 1 12.4 0C18.2 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg> Ping</button>
+        <button class="ghost-btn btn-abandon" id="btn-exit-war" title="Abandon this war and return to Game Modes">Abandon war</button>
         <div class="hint" id="board-hint"></div>
       </div>
+    </div>
+
+    <div id="bot-feed" class="hidden" title="Tap to skip to the end of this turn">
+      <span class="bf-line" id="bot-feed-line"></span>
+      <button class="ghost-btn" id="btn-bot-skip"><svg class="ic-svg" viewBox="0 0 24 24" fill="#c9a44a" stroke="#c9a44a" stroke-width="1.6" stroke-linejoin="round"><path d="M5 5.5v13l8-6.5z"/><path d="M13 5.5v13l8-6.5z"/></svg> Skip</button>
     </div>
 
     <div id="terr-chip" class="hidden">
@@ -1049,7 +1153,7 @@
         <div id="terr-info">Tap a territory to inspect it.</div>
         <div id="terr-actions" class="hidden" style="margin-top:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"></div>
       </div>
-      <button class="ghost-btn" id="terr-chip-x">✕</button>
+      <button class="ghost-btn" id="terr-chip-x"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
     <div id="turn-card" class="panel hidden">
@@ -1057,7 +1161,7 @@
       <div id="turn-card-sub" style="font-size:12.5px;color:var(--cream-dim);margin:2px 0 6px"></div>
       <div id="turn-card-recap"></div>
       <div id="turn-card-body"></div>
-      <div style="font-size:11.5px;color:var(--cream-dim);margin-top:5px;font-style:italic">Tap to dismiss — the full ledger lives in the TABLE tab.</div>
+      <div style="font-size:11.5px;color:var(--cream-dim);margin-top:5px;font-style:italic">Tap to dismiss — full details in the TABLE tab.</div>
     </div>
 
     <div id="bot-chip" class="hidden"></div>
@@ -1071,7 +1175,7 @@
     </div>
 
     <div id="drawer">
-      <div class="drawer-head"><span id="drawer-title" class="chiseled">Panel</span><button class="ghost-btn" id="drawer-close">✕</button></div>
+      <div class="drawer-head"><span id="drawer-title" class="chiseled">Panel</span><button class="ghost-btn" id="drawer-close"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="drawer-body">
         <div class="drawer-page" id="page-chat">
           <div class="panel">
@@ -1088,7 +1192,7 @@
             <div id="gif-picker" class="hidden"></div>
             <div class="chat-input-row">
               <button class="ghost-btn" id="btn-gif" title="Send a reaction">GIF</button>
-              <input type="text" id="chat-input" maxlength="300" placeholder="Talk is how information moves…">
+              <input type="text" id="chat-input" maxlength="300" placeholder="Type a message…">
               <button class="gold-btn" id="btn-chat-send">Send</button>
             </div>
           </div>
@@ -1103,7 +1207,7 @@
         </div>
         <div class="drawer-page hidden" id="page-log">
           <div class="panel">
-            <h3 style="margin:0 0 6px" class="chiseled">War Herald — battle log</h3>
+            <h3 style="margin:0 0 6px" class="chiseled">Battle Log</h3>
             <div id="log"></div>
           </div>
         </div>
@@ -1128,12 +1232,12 @@
           <div class="panel">
             <h3 style="margin:0 0 6px" class="chiseled">The Table</h3>
             <div class="plist" id="plist"></div>
-            <div style="font-size:11.5px;color:var(--cream-dim);margin-top:6px;font-style:italic">No standings here — this is an information game. With fog OFF you may count shadow cards (face down, never their faces). With fog ON, the table tells you nothing.</div>
+            <div style="font-size:11.5px;color:var(--cream-dim);margin-top:6px;font-style:italic">No standings — this is an information game. With fog OFF you may count shadow cards (face down only). With fog ON, no card counts are shown.</div>
           </div>
           <div class="panel">
             <h3 style="margin:0 0 6px" class="chiseled">Continents</h3>
             <div id="cont-list"></div>
-            <div style="font-size:11.5px;color:var(--cream-dim);margin-top:6px;font-style:italic">Tap a continent to light it up on the board — the light holds until your next tap. Holders are named only when your scouts can see the whole continent. No whole view, no name — the Council does not do gossip.</div>
+            <div style="font-size:11.5px;color:var(--cream-dim);margin-top:6px;font-style:italic">Tap a continent to light it up on the board — the light holds until your next tap. Holders are named only when you can see the whole continent.</div>
           </div>
           <div class="panel">
             <h3 style="margin:0 0 6px" class="chiseled" id="link-panel-title">Play-by-link</h3>
@@ -1142,7 +1246,7 @@
             </div>
             <div class="rowline" style="margin:0">
               <button class="gold-btn" id="btn-export">Copy turn link</button>
-              <button class="ghost-btn" id="btn-new-game">Abandon war</button>
+              <button class="ghost-btn btn-abandon" id="btn-new-game">Abandon war</button>
             </div>
             <input type="text" id="export-box" readonly class="hidden"
                    style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2px solid var(--bronze-dk);border-radius:6px;padding:7px;font-size:11.5px">
@@ -1162,7 +1266,7 @@
     <div id="place-amt" class="hidden" role="group" aria-label="Units per tap">
       <button data-amt="1" class="on">×1</button><button data-amt="5">×5</button><button data-amt="all">ALL</button>
     </div>
-    <button class="ghost-btn hidden" id="btn-undo">↩ Undo</button>
+    <button class="ghost-btn hidden" id="btn-undo"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 13.5 4.5 9 9 4.5"/><path d="M4.5 9H15a5.5 5.5 0 0 1 0 11h-3.5"/></svg> Undo</button>
     <button class="gold-btn gated" id="btn-trade" aria-disabled="true">CARD SET</button>
     <button class="gold-btn" id="btn-end-phase">End Phase</button>
     <button class="ghost-btn hidden" id="btn-end-turn">End Turn</button>
@@ -1174,7 +1278,7 @@
   <div class="box panel">
     <div id="pass-portrait" style="display:flex;justify-content:center"></div>
     <h2 id="pass-title" class="chiseled">Pass the device</h2>
-    <p id="pass-sub">The painted mist hides the board until the rightful general takes over.</p>
+    <p id="pass-sub">The board is hidden until the next player is ready.</p>
     <button class="gold-btn" id="btn-pass-ready" style="font-size:16px;padding:12px 22px">I am ready — reveal my board</button>
   </div>
 </div>
@@ -1186,7 +1290,7 @@
     <h2 id="victory-title" class="chiseled">VICTORY</h2>
     <p id="victory-sub"></p>
     <p class="luck-line" id="victory-luck"></p>
-    <button class="gold-btn" id="btn-rematch" style="font-size:16px;padding:12px 22px">↻ Rematch — same table, same rules</button>
+    <button class="gold-btn" id="btn-rematch" style="font-size:16px;padding:12px 22px"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.4 3.4v4.2h-4.2"/></svg> Rematch — same table, same rules</button>
     <button class="ghost-btn" id="btn-victory-replay" style="font-size:15px;padding:12px 20px;margin-left:8px">Watch the replay</button>
     <button class="ghost-btn" id="btn-victory-again" style="font-size:15px;padding:12px 20px;margin-left:8px">Back to Game Modes</button>
   </div>
@@ -1211,11 +1315,11 @@
   <div class="box panel">
     <div id="defeat-portrait" style="display:flex;justify-content:center"></div>
     <h2 class="chiseled" style="font-size:26px;line-height:1.25">YOU HAVE LOST THE BATTLE, GENERAL.</h2>
-    <p>Your lands have fallen. The war, rude as ever, continues without you — you may watch it unfold.</p>
+    <p>Your lands have fallen. The war continues without you — you may keep watching.</p>
     <p class="luck-line" id="defeat-luck"></p>
     <button class="gold-btn" id="btn-defeat-watch" style="font-size:16px;padding:12px 22px">Keep watching the war</button>
     <button class="ghost-btn" id="btn-defeat-replay" style="font-size:15px;padding:12px 20px;margin-left:8px">Replay</button>
-    <button class="ghost-btn" id="btn-rematch2" style="font-size:15px;padding:12px 20px;margin-left:8px">↻ Rematch</button>
+    <button class="ghost-btn" id="btn-rematch2" style="font-size:15px;padding:12px 20px;margin-left:8px"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.4 3.4v4.2h-4.2"/></svg> Rematch</button>
   </div>
 </div>
 
@@ -4733,6 +4837,7 @@ let SEL_MAP_CARD = 'crusade';
 let LOG = [];                   // rendered log lines (html)
 let LAST_TURN_PLAYER = null;    // for pass-screen detection
 let viewBox = null;             // board zoom {x,y,w,h}
+let VIEW_FITTED = true;         // the current view is the fitted (cover) view — refit on resize until the player pans/zooms away
 let promptCb = null;
 let BOT_DIFF = 'KNIGHT';               // SQUIRE / KNIGHT / GENERAL / WARLORD
 let DEFEAT_SHOWN = new Set();          // human pids already given their (private) defeat screen
@@ -4947,6 +5052,13 @@ function startMusic() { const a = bgm(); if (a && a.paused) { a.volume = ((typeo
 const ICON_SND_ON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.2a4 4 0 010 5.6M18 6.8a7.4 7.4 0 010 10.4"/></svg>';
 const ICON_SND_OFF = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>';
 function refreshMuteBtn() { const a = bgm(); $('btn-mute').innerHTML = (!a || a.paused) ? ICON_SND_OFF : ICON_SND_ON; }
+/* A0-2: chrome icons are inline SVG in the rail-icon stroke style — no text glyph
+   (U+25C0, U+25B6, U+2715, U+21E4, U+2039, U+203A, U+2316, U+21BB) ever serves as
+   an icon; iOS gives several of them emoji presentation. These are the
+   JS-generated counterparts of the index.html icons. */
+const ICON_X = '<svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const ICON_PLAY = '<svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="#c9a44a" stroke="#c9a44a" stroke-width="1.6" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5z"/></svg>';
+const ICON_PAUSE = '<svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="3" stroke-linecap="round"><path d="M7.5 5.5v13M16.5 5.5v13"/></svg>';
 
 /* ---------------- title ---------------- */
 function buildMontage() {
@@ -4970,10 +5082,21 @@ function heroPortraitHTML(c) {
   return `<div class="portrait hero" style="background:${c.color}"><img src="${assetUri(c.file)}" alt="${esc(c.name)}" onerror="this.remove()"></div>`;
 }
 function selectSub() {
-  const el = $('select-sub');
-  if (MODE === 'quick') el.textContent = 'QUICKPLAY — claim your general. The machine supplies the rest of the table.';
-  else if (MODE === 'pass') el.textContent = 'LOCAL MODE — generals are claimed in order: Player 1, Player 2, … Bots fill the remaining seats.';
-  else el.textContent = 'ONLINE MODE — claim your general. The rest of the table is filled by bots; wars with friends run by invite link.';
+  const title = $('select-title'), el = $('select-sub');
+  // THE DAILY WAR names itself (A2) — the select screen never calls it QUICKPLAY.
+  if (DAILY_PENDING) {
+    title.textContent = 'THE DAILY WAR';
+    el.textContent = 'One war a day — the same war for every general. Fixed terms below; first attempt counts.';
+  } else if (MODE === 'quick') {
+    title.textContent = 'QUICKPLAY';
+    el.textContent = 'Claim your general. Bots fill the rest of the table.';
+  } else if (MODE === 'pass') {
+    title.textContent = 'LOCAL MODE';
+    el.textContent = 'Generals are claimed in order: Player 1, Player 2, … Bots fill the remaining seats.';
+  } else {
+    title.textContent = 'ONLINE MODE';
+    el.textContent = 'Claim your general. The rest of the table is filled by bots; wars with friends run by invite link.';
+  }
 }
 function renderSelect() {
   selectSub();
@@ -5019,10 +5142,18 @@ function renderSelect() {
       <span class="cname-l" style="color:${cc.color === '#3A3A3A' ? '#ccc' : cc.color}">${esc(cl.name)}</span>
       ${cl.name !== cc.name ? `<span style="color:var(--cream-dim);font-size:12.5px">as ${esc(cc.name)}</span>` : ''}
       <span class="sp"></span>
-      <button class="ghost-btn" data-unclaim="${i}">✕</button>
+      <button class="ghost-btn" data-unclaim="${i}">${ICON_X}</button>
     </div>`;
   }).join('');
   document.querySelectorAll('[data-unclaim]').forEach(b => b.addEventListener('click', () => { CLAIMS.splice(+b.dataset.unclaim, 1); renderSelect(); }));
+  // THE DAILY WAR (A2): the roster terms are FIXED — the steppers and the difficulty
+  // row are visibly locked (disabled + terms stated), never silently overridden
+  // after the fact and never fake-live with a toast claiming a change took effect.
+  const daily = !!DAILY_PENDING;
+  $('daily-terms').classList.toggle('hidden', !daily);
+  $('sel-controls').classList.toggle('locked', daily);
+  ['tot-minus', 'tot-plus', 'hum-minus', 'hum-plus'].forEach(id => { $(id).disabled = daily; });
+  document.querySelectorAll('#diff-row .diff-btn').forEach(b => { b.disabled = daily; });
 }
 function confirmSelect() {
   if (CLAIMS.length >= HUMANS) { finalizeRoster(); showScreen('screen-galaxy'); renderLineups(); return; }
@@ -5031,22 +5162,27 @@ function confirmSelect() {
   FOCUS = null; // the next claim starts neutral too — nothing is ever pre-chosen
   renderSelect();
 }
-function finalizeRoster() {
+function finalizeRoster(humanFirst) {
   const used = new Set(CLAIMS.map(c => c.ci));
   const free = shuffle(COMMANDERS.map((c, i) => i).filter(i => !used.has(i)));
   const botsNeeded = TOTAL - CLAIMS.length;
   FINAL_PLAYERS = CLAIMS.map((cl, i) => ({ id: 'p' + (i + 1), name: cl.name || COMMANDERS[cl.ci].name, color: COMMANDERS[cl.ci].color, commanderIdx: cl.ci, isBot: false }));
   for (let b = 0; b < botsNeeded; b++) {
     const ci = free[b];
-    FINAL_PLAYERS.push({ id: 'p' + (FINAL_PLAYERS.length + 1), name: COMMANDERS[ci].name + ' (bot)', color: COMMANDERS[ci].color, commanderIdx: ci, isBot: true });
+    // bot seats carry the general's name only — the BOT marker is added once, by the
+    // UI (badge/tag), never baked into the name itself (A0-4: no triple-naming)
+    FINAL_PLAYERS.push({ id: 'p' + (FINAL_PLAYERS.length + 1), name: COMMANDERS[ci].name, color: COMMANDERS[ci].color, commanderIdx: ci, isBot: true });
   }
-  FINAL_PLAYERS = shuffle(FINAL_PLAYERS).map((p, i) => Object.assign(p, { id: 'p' + (i + 1) }));
+  // FIRST GAME ONLY: the human keeps seat p1, so no bot can act — or take a human
+  // territory — before the human's first turn. Every other game keeps drawn seating.
+  if (!humanFirst) FINAL_PLAYERS = shuffle(FINAL_PLAYERS);
+  FINAL_PLAYERS = FINAL_PLAYERS.map((p, i) => Object.assign(p, { id: 'p' + (i + 1) }));
 }
 function renderLineups() {
-  const html = FINAL_PLAYERS.map(p => {
-    const c = COMMANDERS[p.commanderIdx];
-    return `<span class="lineup-chip"><span class="dot" style="background:${p.color}"></span>${esc(p.name)} · ${esc(c.name)}${p.isBot ? ' · BOT' : ''}</span>`;
-  }).join('');
+  // one name, once (A0-4): the name as resolved at claim time, the colour dot for
+  // the general, and a single BOT tag for bot seats — no name is ever printed twice.
+  const html = FINAL_PLAYERS.map(p =>
+    `<span class="lineup-chip"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.isBot ? ' · BOT' : ''}</span>`).join('');
   ['galaxy-lineup', 'map-lineup', 'settings-lineup'].forEach(id => { const el = $(id); if (el) el.innerHTML = html; });
 }
 
@@ -5066,7 +5202,7 @@ function buildGalaxy() {
   svg.innerHTML = '';
   const el = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); svg.appendChild(n); return n; };
   // dotted ink routes between the worlds — the painted chart underneath does the rest
-  const W = { earth: [400, 341], kingdoms: [760, 161], reaches: [790, 465], colony: [150, 149] };
+  const W = { earth: [400, 341], kingdoms: [760, 161], reaches: [790, 465], colony: [200, 149] };
   [['earth', 'kingdoms'], ['earth', 'reaches'], ['earth', 'colony'], ['kingdoms', 'reaches']].forEach(([a, b]) => {
     el('line', { x1: W[a][0], y1: W[a][1], x2: W[b][0], y2: W[b][1], stroke: '#e9dcba', 'stroke-width': 2.2, 'stroke-dasharray': '1 7', 'stroke-linecap': 'round', opacity: 0.5 });
   });
@@ -5108,8 +5244,8 @@ function renderMapCards() {
         ${c.art ? `<img src="${c.art}" alt="" onerror="this.remove()">` : ''}
       </div>
       <div class="name-plate">${esc(c.name)}</div>
-      <div class="card-sub">${c.playable && MAP ? `${MAP.territories.length} territories · ${MAP.continents.length} continents · 2–10 players` : 'Uncharted — the coastline is still being argued over.'}</div>
-    </button>`).join('') || '<div style="color:var(--cream-dim)">No maps charted in this sector yet.</div>';
+      <div class="card-sub">${c.playable && MAP ? `${MAP.territories.length} territories · ${MAP.continents.length} continents · 2–10 players` : 'Uncharted.'}</div>
+    </button>`).join('') || '<div style="color:var(--cream-dim)">No maps in this category yet.</div>';
   document.querySelectorAll('[data-mapcard]').forEach(b => b.addEventListener('click', () => { SEL_MAP_CARD = b.dataset.mapcard; renderMapCards(); }));
   renderMapBar();
 }
@@ -5126,7 +5262,7 @@ function renderMapBar() {
 /* ---------------- settings (War Ledger) ---------------- */
 const PRESETS = {
   cc: { label: 'Colossal Crusade — the verified CC panel', s: { fog: 'medium', history: false, cardValues: [5], handLimit: 5, cardCapture: true, reserveCapture: true, elimBonus: 10, maxReserves: 15, incomeDivisor: 3, incomeMin: 5, fortifyCount: 3, fortifyType: 'bordered', backToAttack: false } },
-  classic: { label: 'Classic — open board, escalating cards, one careful fortify, back-to-attack ON', s: { fog: 'none', history: false, cardValues: [4, 6, 8, 10, 12, 15, 20, 25, 30, 35, 40], handLimit: 5, cardCapture: true, reserveCapture: false, elimBonus: 0, maxReserves: null, incomeDivisor: 3, incomeMin: 3, fortifyCount: 1, fortifyType: 'connected', backToAttack: true } },
+  classic: { label: 'Classic — open board, escalating cards, one fortify, back-to-attack ON', s: { fog: 'none', history: false, cardValues: [4, 6, 8, 10, 12, 15, 20, 25, 30, 35, 40], handLimit: 5, cardCapture: true, reserveCapture: false, elimBonus: 0, maxReserves: null, incomeDivisor: 3, incomeMin: 3, fortifyCount: 1, fortifyType: 'connected', backToAttack: true } },
 };
 let curPreset = 'classic';
 function fillSettingsForm(s) {
@@ -5147,7 +5283,7 @@ function fillSettingsForm(s) {
 function markPreset(name) {
   curPreset = name;
   document.querySelectorAll('.stamp-btn').forEach(b => b.classList.toggle('on', b.dataset.preset === name));
-  $('preset-label').textContent = name ? PRESETS[name].label : 'Custom — the ledger has been amended by hand.';
+  $('preset-label').textContent = name ? PRESETS[name].label : 'Custom settings.';
 }
 function readSettingsForm() {
   const num = (id, dflt) => { const v = parseInt($(id).value, 10); return isNaN(v) ? dflt : v; };
@@ -5178,7 +5314,12 @@ function startGame(settingsOverride) {
   // THE DAILY WAR: the setup and the seed are fixed by the date — the War Council's
   // form never gets a say, so every general who fights today fights the identical war.
   GAME_IS_DAILY = DAILY_PENDING;
-  if (DAILY_PENDING) { settings = JSON.parse(JSON.stringify(PRESETS.classic.s)); DAILY_PENDING = false; }
+  if (DAILY_PENDING) {
+    settings = JSON.parse(JSON.stringify(PRESETS.classic.s));
+    BOT_DIFF = 'KNIGHT'; // the Daily's terms are fixed — UI and engine can never disagree (A2)
+    document.querySelectorAll('#diff-row .diff-btn').forEach(x => x.classList.toggle('on', x.dataset.diff === 'KNIGHT'));
+    DAILY_PENDING = false;
+  }
   if (!settingsOverride) GAME_NAME = $('set-gamename').value.trim() || GAME_NAME || `${MAP.name} — ${new Date().toLocaleDateString()}`;
   else if (!GAME_NAME) GAME_NAME = `${MAP.name} — ${new Date().toLocaleDateString()}`;
   TURN_STARTED_AT = Date.now(); VACATION = {};
@@ -5209,9 +5350,8 @@ function enterBoard() {
   $('link-panel-blurb').textContent = MODE === 'online'
     ? 'When your turn is done, copy the link and send it to the next general. Their board wakes up exactly where you left it.'
     : 'Finished your turn? Copy the link and send it to the next general — their board updates from it.';
-  resetZoom();
+  resetZoom(); // first entry lands on the fitted view (A0-6) — the board fills its frame
   maybePassScreen(true);
-  if (!PASS_OPEN) centerViewOn(curId(S)); // open on your own lands, not mid-ocean
   if (!isBotId(curId(S))) { if (PASS_OPEN) PENDING_TURN_CARD = curId(S); else showTurnCard(curId(S)); }
   refresh(true);
   // opening pulse (B1): your lands light up once, so the first thing a new general learns
@@ -5248,9 +5388,16 @@ function frameIds(ids) {
   if (!pts.length || !viewBox) return;
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   pts.forEach(p => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
-  const w = Math.max(220, Math.min(BASE_VB.w, (maxX - minX) + 140));
-  viewBox = { x: (minX + maxX) / 2 - w / 2, y: (minY + maxY) / 2 - w / 2, w, h: w };
-  fitViewBox();
+  // cover-fit the bbox (A0-6): the framed lands fill the frame — the old square
+  // meet-fit letterboxed a spread empire into a band across the middle.
+  const b = { x: minX - 70, y: minY - 70, w: (maxX - minX) + 140, h: (maxY - minY) + 140 };
+  VIEW_FITTED = false;
+  viewBox = coverView(b);
+  if (viewBox.w < 220) { // the tap-target floor: never frame tighter than 220 units across
+    const cx = viewBox.x + viewBox.w / 2, cy = viewBox.y + viewBox.h / 2, a = viewBox.w / viewBox.h;
+    viewBox.w = 220; viewBox.h = 220 / a; viewBox.x = cx - 110; viewBox.y = cy - viewBox.h / 2;
+  }
+  clampView(); applyViewBox();
 }
 
 /* ---------------- the board ---------------- */
@@ -5436,12 +5583,25 @@ function applyViewBox() {
   svg.classList.toggle('vb-nolabels', viewBox.w > 560);
   svg.classList.toggle('vb-noclabels', viewBox.w > 880);
 }
-function defaultView() {
-  // 1× zoom: ~404 units across, so the 48-unit tap targets land at ≈44px on a phone. Pan/zoom explores the rest.
-  const w = Math.min(404, BASE_VB.w);
-  const cx = BASE_VB.x + BASE_VB.w / 2, cy = BASE_VB.y + BASE_VB.h / 2;
-  return { x: cx - w / 2, y: cy - w / 2, w, h: w };
+/* A0-6 THE FIT: the default view COVERS the frame with the painted world.
+   BASE_VB is the land bounding box + its painted margin (computeLayout clips the
+   Voronoi ground to exactly it), so "the world" below is the landmass itself.
+   Cover math: scale = max(frameW / worldW, frameH / worldH); the visible window
+   is the frame at that scale, centered on the box's center. A portrait frame
+   (taller than the world is wide-in-proportion) shows the world's full height
+   and a centered slice of its width — land fills the frame edge to edge, no
+   empty bands; pan/zoom explores the rest. A landscape frame shows the full
+   width and crops only ocean margin. The old meet-fit (whole world squeezed
+   into the frame's width, height padded) left ~64% of a portrait frame empty. */
+function coverView(b) {
+  const svg = $('board'); const r = svg ? svg.getBoundingClientRect() : null;
+  if (!r || r.width < 10 || r.height < 10) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  const a = r.width / r.height, ba = b.w / b.h;
+  let w, h;
+  if (a < ba) { h = b.h; w = b.h * a; } else { w = b.w; h = b.w / a; }
+  return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
 }
+function defaultView() { VIEW_FITTED = true; return coverView(BASE_VB); }
 function clampView() {
   if (!viewBox) return;
   // P0-2 (playtest: the map panned clean off into empty beige and was unrecoverable).
@@ -5457,10 +5617,11 @@ function clampView() {
 function fitViewBox() {
   const svg = $('board'); if (!svg || !viewBox) return;
   const r = svg.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
+  if (VIEW_FITTED) { viewBox = coverView(BASE_VB); applyViewBox(); return; } // the fitted view refits itself to the frame
   viewBox.h = viewBox.w * (r.height / r.width);
   clampView(); applyViewBox();
 }
-function resetZoom() { viewBox = { ...BASE_VB }; fitViewBox(); } // Reset view = the whole world, fitted
+function resetZoom() { VIEW_FITTED = true; viewBox = coverView(BASE_VB); applyViewBox(); } // Reset view = the fitted view (A0-6)
 function centerViewOn(pid) {
   // open on the general's own lands (their own holdings are never secret from themselves),
   // framed by bounding box via frameIds (audit2 F-A).
@@ -5470,8 +5631,10 @@ function centerViewOn(pid) {
 }
 function zoomBy(f, px, py) {
   if (!viewBox) return;
+  VIEW_FITTED = false;
   const cx = px != null ? px : viewBox.x + viewBox.w / 2, cy = py != null ? py : viewBox.y + viewBox.h / 2;
-  const nw = clamp(viewBox.w * f, 130, BASE_VB.w), s = nw / viewBox.w;
+  // zooming out stops at the fitted view — never at the old letterboxed whole-world band
+  const nw = clamp(viewBox.w * f, 130, coverView(BASE_VB).w), s = nw / viewBox.w;
   viewBox.x = cx - (cx - viewBox.x) * s; viewBox.y = cy - (cy - viewBox.y) * s; viewBox.w = nw;
   fitViewBox();
 }
@@ -5622,7 +5785,7 @@ function refresh() {
   if (S.phase === 'place') { ep.textContent = narrow ? 'Attack' : 'Begin the Attack'; gateBtn(ep, !(myTurnHuman && S.toPlace === 0), !myTurnHuman ? notYourTurn : `Place your remaining ${S.toPlace} unit${S.toPlace === 1 ? '' : 's'} first.`); }
   else if (S.phase === 'attack') { ep.textContent = 'Fortify'; gateBtn(ep, !myTurnHuman, notYourTurn); }
   else if (S.phase === 'fortify') {
-    if (S.settings.backToAttack) { ep.textContent = narrow ? '↩ Attack' : '↩ Back to Attack'; gateBtn(ep, !myTurnHuman, notYourTurn); }
+    if (S.settings.backToAttack) { ep.textContent = narrow ? 'Attack' : 'Back to Attack'; gateBtn(ep, !myTurnHuman, notYourTurn); }
     else { ep.textContent = narrow ? 'Fortify (last)' : 'Fortify (last phase)'; gateBtn(ep, true, myTurnHuman ? 'Fortify is the last phase — End Turn when you are done.' : notYourTurn); }
   }
   // placement dial + undo (B3/F4): live only while a human is actually placing
@@ -5644,7 +5807,9 @@ function refresh() {
     </div>`;
   }).join('');
   renderContinents();
-  $('log').innerHTML = LOG.map(l => `<div class="li ${l.cls}">${l.html}</div>`).join('');
+  // log entries are {cls, html} objects; a stray plain string is coerced, never
+  // rendered as the literal word "undefined" (the blitz/resume pushes once did)
+  $('log').innerHTML = LOG.map(l => { const o = typeof l === 'string' ? { cls: '', html: esc(l) } : l; return `<div class="li ${o.cls}">${o.html}</div>`; }).join('');
   $('log').scrollTop = $('log').scrollHeight;
   $('board-hint').textContent = hintText();
   if (SEL) showTerrInfo(SEL);
@@ -5658,6 +5823,7 @@ function showTurnCard(pid) {
   const p = playerById(S, pid); if (!p) return;
   TURN_CARD_FOR = pid;
   retireDice(); // P-F: the last bot battle's dice never sit on top of your income card
+  hideBotFeed(); // the bot readout retires with the bot turn — the card (with the recap) replaces it
   LAST_CHIP_PID = pid; hideBotChip();
   const cmd = cmdOf(pid);
   $('turn-card-sub').textContent = `${p.name}${cmd ? ' · ' + cmd.name : ''}`;
@@ -5693,7 +5859,7 @@ function hideBotChip() { const c = $('bot-chip'); if (c) c.classList.add('hidden
 function hintText() {
   if (!S || S.winner) return 'The war is over.';
   const cid = curId(S);
-  if (isBotId(cid)) return `${dispName(S, cid)} is plotting…`;
+  if (isBotId(cid)) return 'Bot turn — watch the board.';
   if (S.lastCapture) return 'You captured land! Reinforce it, attack on, or end the phase.';
   if (S.phase === 'place' || (S.phase === 'attack' && S.toPlace > 0)) {
     const amt = PLACE_AMT === 'all' ? 'all remaining' : PLACE_AMT;
@@ -5784,7 +5950,7 @@ function showTerrInfo(id) {
   const acts = $('terr-actions');
   if (ATK_CTX) {
     acts.classList.remove('hidden');
-    acts.innerHTML = `<button class="gold-btn" data-act="blitz" title="Resolve the whole assault at once — one summary, no dice theatre">BLITZ</button>
+    acts.innerHTML = `<button class="gold-btn" data-act="blitz" title="Resolve the whole assault at once — one summary">BLITZ</button>
       <span style="font-size:12px;color:var(--cream-dim)">Hold target = attack-until-stopped · stop at</span>
       <button class="ghost-btn" data-act="floor-">−</button><b style="color:var(--gold-hi)">${STOP_FLOOR}</b><button class="ghost-btn" data-act="floor+">+</button>`;
   } else acts.classList.add('hidden');
@@ -5979,11 +6145,13 @@ function botStep(gid) {
   const cid = curId(S);
   if (!isBotId(cid)) {
     BOT_RUNNING = false;
+    BOT_TURN_FOR = null; hideBotFeed(); // the feed's turn is over — the recap card takes it from here
     // backstop only: the handoff normally fires in the step that changed the turn —
     // TURN_CARD_FOR keeps this from ever double-firing the card for the same turn
     if (!S.winner && TURN_CARD_FOR !== cid) { if (PASS_OPEN) PENDING_TURN_CARD = cid; else showTurnCard(cid); }
     refresh(); return;
   }
+  if (cid !== BOT_TURN_FOR) { BOT_TURN_FOR = cid; BOT_TURN_BATTLES = 0; BOT_AGG = null; BOT_SKIP = false; } // a new bot turn: fresh readout, fresh compression count
   if (cid !== LAST_CHIP_PID) showBotChip(cid); // bot-to-bot handoffs get the chip too, once per turn
   const t = terrMap(S);
   const mine = Object.keys(t).filter(id => t[id].owner === cid);
@@ -6059,13 +6227,17 @@ function botStep(gid) {
   if (onTurnChanged(prev, curId(S))) { BOT_RUNNING = false; refresh(); return; }
   refresh();
   persistActive();
-  // readability pacing (BOT-AI smoothness): a battle gets its window so the eye — and the
-  // dice overlay — can follow it; quiet admin steps stay brisk. The BATTLE SPEED setting
-  // (audit2 BLOCKER 2) sets the numbers; CALM MOTION implies at least FAST.
+  // readability pacing (A0-5): a turn's first BOT_FEED_FULL battles get the full
+  // beat — attacker, target and result all legible in the feed before the next —
+  // then the turn compresses (140ms steps, aggregate line) so a 20-attack turn
+  // resolves in seconds, not a minute of strobing. SKIP collapses what remains.
   const hadBattle = (stepEvents || []).some(e => e.type === 'battle');
   const hadCapture = (stepEvents || []).some(e => e.type === 'capture');
   const cfgB = speedCfg();
-  setTimeout(() => botStep(gid), hadBattle ? (hadCapture ? cfgB.botCapture : cfgB.botBattle) : cfgB.botQuiet);
+  let delay = hadBattle ? (hadCapture ? cfgB.botCapture : cfgB.botBattle) : cfgB.botQuiet;
+  if (BOT_SKIP) delay = 5;
+  else if (BOT_TURN_BATTLES > BOT_FEED_FULL && hadBattle) delay = Math.min(delay, 140);
+  setTimeout(() => botStep(gid), delay);
 }
 function maybeBot() {
   if (!S || S.winner || PASS_OPEN || REPLAY_MODE) return;
@@ -6117,7 +6289,7 @@ function resumeWar() {
   SEL = null; ARMED_TARGET = null; TURN_CARD_FOR = null;
   PROFILE_PID = computeProfilePid();
   if (s.chat) { CHAT.lobby = s.chat.lobby || []; CHAT.team = s.chat.team || []; CHAT.dms = s.chat.dms || {}; }
-  LOG = ['↩ The war resumes — exactly where it stopped.'];
+  LOG = [{ cls: 'big', html: 'The war resumes — exactly where it stopped.' }];
   buildBoardStatic();
   enterBoard();
 }
@@ -6191,7 +6363,7 @@ function enterBoardImport() {
 
 /* ---------------- side-tab drawers (Tom's ruling: chat etc. live in tabs, not page scroll) ---------------- */
 let DRAWER_OPEN = null;
-const DRAWER_TITLES = { chat: 'War Room Chat', cards: 'Troop Cards', log: 'War Herald', players: 'The Table', arcade: 'The Arcade' };
+const DRAWER_TITLES = { chat: 'War Room Chat', cards: 'Troop Cards', log: 'Battle Log', players: 'The Table', arcade: 'The Arcade' };
 /* The Arcade (WBW_ARCADE, arcade.js): mounted ONCE into its drawer page and kept alive
    for the session; pause() on drawer close/switch, resuming is the player's tap
    (arcade-notes.md). Its bests ride the wbw_cache_v1 bundle via the lob_arcade_v1
@@ -6222,6 +6394,10 @@ function openDrawer(name) {
   if (DRAWER_OPEN === name) { closeDrawer(); return; }
   DRAWER_OPEN = name;
   $('drawer').classList.add('open');
+  // desktop (B): the drawer is a side panel — the board region yields room for it
+  // and the board refits once the slide lands. On phones the class is inert.
+  const region = $('board-region'); if (region) region.classList.add('drawer-open');
+  if (window.innerWidth >= 1024) setTimeout(fitViewBox, 270);
   document.querySelectorAll('.drawer-page').forEach(pg => pg.classList.toggle('hidden', pg.id !== 'page-' + name));
   document.querySelectorAll('.rail-tab').forEach(b => b.classList.toggle('on', b.dataset.drawer === name));
   $('drawer-title').textContent = DRAWER_TITLES[name] || 'Panel';
@@ -6233,6 +6409,8 @@ function closeDrawer() {
   pauseArcade();
   DRAWER_OPEN = null;
   const d = $('drawer'); if (d) d.classList.remove('open');
+  const region = $('board-region'); if (region) region.classList.remove('drawer-open');
+  if (window.innerWidth >= 1024) setTimeout(fitViewBox, 270);
   document.querySelectorAll('.rail-tab').forEach(b => b.classList.remove('on'));
 }
 function updateCardsBadge() {
@@ -6252,6 +6430,7 @@ function updateChatBadge() {
 /* ---------------- wiring ---------------- */
 function setMode(m) {
   MODE = m;
+  DAILY_PENDING = false; // entering any mode leaves the Daily War flow — its fixed terms never leak into a normal game (A2)
   GAME_NAME = ''; // a fresh flow names its own war (the Daily War sets its own)
   if (m === 'quick') { HUMANS = 1; TOTAL = Math.max(TOTAL, 4); }
   if (m === 'pass') { HUMANS = Math.max(HUMANS, 2); }
@@ -6279,7 +6458,7 @@ function wire() {
       toast('That replay link would not open — starting fresh.');
     }
     if (location.hash.startsWith('#g=')) {
-      try { const p = deserializeGame(location.hash.slice(3)); if (p && importPayload(p)) { toast('War loaded from the link. Your move, general.'); return; } } catch (e) { /* fall through to modes */ }
+      try { const p = deserializeGame(location.hash.slice(3)); if (p && importPayload(p)) { toast('War loaded from the link.'); return; } } catch (e) { /* fall through to modes */ }
       toast('That war link would not open — starting fresh.');
     }
     // FIRST RUN (Tom's ruling): no tutorial, no menu maze — straight into a bot game.
@@ -6305,15 +6484,15 @@ function wire() {
       try { if (importReplayCode(code.slice(code.indexOf('#r=') + 3))) { toast('Replay loaded.'); return; } } catch (e) { /* fall through */ }
       toast('That replay link would not open.'); return;
     }
-    try { const p = deserializeGame(code); if (p && importPayload(p)) { toast('War loaded. Your move, general.'); return; } } catch (e) { /* noop */ }
+    try { const p = deserializeGame(code); if (p && importPayload(p)) { toast('War loaded.'); return; } } catch (e) { /* noop */ }
     toast('That link would not open — check the copy and try again.');
   });
   // select screen
   $('btn-confirm').addEventListener('click', confirmSelect);
-  $('hum-minus').addEventListener('click', () => { HUMANS = clamp(HUMANS - 1, 1, TOTAL); CLAIMS = CLAIMS.slice(0, HUMANS); renderSelect(); });
-  $('hum-plus').addEventListener('click', () => { HUMANS = clamp(HUMANS + 1, 1, TOTAL); renderSelect(); });
-  $('tot-minus').addEventListener('click', () => { TOTAL = clamp(TOTAL - 1, Math.max(2, HUMANS), 10); renderSelect(); });
-  $('tot-plus').addEventListener('click', () => { TOTAL = clamp(TOTAL + 1, 2, 10); renderSelect(); });
+  $('hum-minus').addEventListener('click', () => { if (DAILY_PENDING) return; HUMANS = clamp(HUMANS - 1, 1, TOTAL); CLAIMS = CLAIMS.slice(0, HUMANS); renderSelect(); });
+  $('hum-plus').addEventListener('click', () => { if (DAILY_PENDING) return; HUMANS = clamp(HUMANS + 1, 1, TOTAL); renderSelect(); });
+  $('tot-minus').addEventListener('click', () => { if (DAILY_PENDING) return; TOTAL = clamp(TOTAL - 1, Math.max(2, HUMANS), 10); renderSelect(); });
+  $('tot-plus').addEventListener('click', () => { if (DAILY_PENDING) return; TOTAL = clamp(TOTAL + 1, 2, 10); renderSelect(); });
   // galaxy
   document.querySelectorAll('.world-node').forEach(b => b.addEventListener('click', () => openWorldSheet(b.dataset.world)));
   // map select
@@ -6359,6 +6538,10 @@ function wire() {
     document.querySelectorAll('#place-amt button').forEach(x => x.classList.toggle('on', x === b));
     if (S) refresh();
   }));
+  // A0-5: tapping the bot readout (or its Skip button) jumps to the end of the bot's turn
+  const skipBotTurn = () => { if (!BOT_SKIP) { BOT_SKIP = true; showBotFeed('Skipping to the end of the turn…'); } };
+  $('bot-feed').addEventListener('click', skipBotTurn);
+  $('btn-bot-skip').addEventListener('click', ev => { ev.stopPropagation(); skipBotTurn(); });
   $('btn-zoom-in').addEventListener('click', () => zoomBy(0.78));
   $('btn-zoom-out').addEventListener('click', () => zoomBy(1.28));
   $('btn-zoom-reset').addEventListener('click', resetZoom);
@@ -6373,14 +6556,10 @@ function wire() {
       } else { box.select(); toast('Copy the link from the box below.'); }
     } catch (e) { toast('Could not build the link: ' + e.message); }
   });
-  $('btn-new-game').addEventListener('click', () => {
-    if (!confirm('Abandon this war and return to Game Modes?')) return;
-    clearActiveSave(); stopUntil();
-    GAME_ID++; S = null; VIEW = null; BOT_RUNNING = false; PASS_OPEN = false;
-    $('victory-overlay').classList.add('hidden'); $('pass-overlay').classList.add('hidden');
-    try { history.replaceState(null, '', location.pathname); } catch (e) { /* noop */ }
-    showScreen('screen-modes');
-  });
+  // ABANDON WAR (A1): both buttons — the one on the board itself and the one in the
+  // TABLE drawer — share the surrender-style two-step arm. No native confirm():
+  // it is suppressed in embedded contexts, which is what made this button dead.
+  document.querySelectorAll('.btn-abandon').forEach(b => b.addEventListener('click', onAbandonClick));
   $('btn-pass-ready').addEventListener('click', () => { PASS_OPEN = false; $('pass-overlay').classList.add('hidden'); centerViewOn(curId(S)); if (PENDING_TURN_CARD) { showTurnCard(PENDING_TURN_CARD); PENDING_TURN_CARD = null; } if (PENDING_OPENING_PULSE) { pulseOwnLands(PENDING_OPENING_PULSE); PENDING_OPENING_PULSE = null; } refresh(); maybeMoveInPrompt(); });
   $('btn-myland').addEventListener('click', () => {
     if (!S || !VIEW) return;
@@ -6417,7 +6596,7 @@ function wire() {
   $('btn-defeat-replay').addEventListener('click', () => {
     // a fallen general's war is still running — replays unlock only when the war ENDS (P-A)
     if (LAST_FINISHED && LAST_FINISHED.gid === GAME_ID) enterReplay(LAST_FINISHED.id, 'overlay');
-    else toast('Replays unlock when the war ends — the full story, fog lifted.');
+    else toast('Replays unlock when the war ends.');
   });
   // prompt
   const syncFrom = src => { const other = src === 'r' ? $('prompt-num') : $('prompt-range'); other.value = (src === 'r' ? $('prompt-range') : $('prompt-num')).value; };
@@ -6464,6 +6643,7 @@ function wire() {
       // map; past it, the pan is anchored to the drag start so nothing is lost or doubled
       dragMoved = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
       if (dragMoved > 8) {
+        VIEW_FITTED = false; // a manual pan leaves the fitted view behind
         viewBox.x = dragVB.x - (e.clientX - dragStart.x) * dragVB.w / r.width;
         viewBox.y = dragVB.y - (e.clientY - dragStart.y) * dragVB.w / r.width;
         clampView(); applyViewBox();
@@ -6624,7 +6804,7 @@ function syncBundle() {
   } catch (e) { /* the working keys remain the source of truth on this device */ }
 }
 
-let PROFILE = Object.assign({ login: '', displayName: '', generalIdx: 0, wins: 0, losses: 0, trophies: [], streak: 0, bestStreak: 0, luck: { net: 0, var: 0, battles: 0 } }, lsGet(LS_PROFILE, {}));
+let PROFILE = Object.assign({ login: '', displayName: '', generalIdx: 0, wins: 0, losses: 0, abandoned: 0, trophies: [], streak: 0, bestStreak: 0, luck: { net: 0, var: 0, battles: 0 } }, lsGet(LS_PROFILE, {}));
 function saveProfile() { lsSet(LS_PROFILE, PROFILE); renderProfileChip(); }
 function renderProfileChip() { const el = $('profile-chip'); if (el) el.textContent = PROFILE.displayName || PROFILE.login || 'Profile'; }
 function computeProfilePid() {
@@ -6682,11 +6862,11 @@ function renderDailyRecord() {
     ['WIN STREAK', dailyStreak() || '—'],
     ['LAST WAR', days.length ? new Date(days[days.length - 1] + 'T12:00:00Z').toLocaleDateString() : '—'],
   ].map(([k, v]) => `<div class="daily-line"><span>${k}</span><b>${v}</b></div>`).join('') +
-  '<div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">One war a day, the same for every general. The first attempt is the one the ledger keeps; replays are for pride.</div>';
+  '<div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">One war a day, the same for every general. The first attempt is the one that counts.</div>';
 }
 function startDailyWar() {
   MODE = 'quick'; HUMANS = 1; TOTAL = 6; BOT_DIFF = 'KNIGHT';
-  document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('on', x.dataset.diff === 'KNIGHT'));
+  document.querySelectorAll('#diff-row .diff-btn').forEach(x => x.classList.toggle('on', x.dataset.diff === 'KNIGHT'));
   DAILY_PENDING = true;
   GAME_NAME = 'The Daily War — ' + new Date(dailyDateStr() + 'T12:00:00Z').toLocaleDateString();
   CLAIMS = []; FOCUS = null;
@@ -6727,12 +6907,13 @@ function renderProfile() {
   sel.value = PROFILE.generalIdx || 0;
   const c = COMMANDERS[PROFILE.generalIdx || 0];
   $('profile-portrait').innerHTML = portraitHTML(c, 120);
-  const games = PROFILE.wins + PROFILE.losses;
-  const rate = games ? Math.round(100 * PROFILE.wins / games) + '%' : '—';
+  const decided = PROFILE.wins + PROFILE.losses;
+  const games = decided + (PROFILE.abandoned || 0); // abandoned wars are games played — the record says so
+  const rate = decided ? Math.round(100 * PROFILE.wins / decided) + '%' : '—';
   const lk = PROFILE.luck || { net: 0, var: 0, battles: 0 };
   const luckVal = lk.battles >= 8 ? (lk.net > 0 ? '+' : '') + lk.net.toFixed(1) : '—';
   $('record-grid').innerHTML = [
-    ['WINS', PROFILE.wins], ['LOSSES', PROFILE.losses], ['WIN RATE', rate], ['GAMES', games],
+    ['WINS', PROFILE.wins], ['LOSSES', PROFILE.losses], ['ABANDONED', PROFILE.abandoned || 0], ['WIN RATE', rate], ['GAMES', games],
     ['STREAK', PROFILE.streak > 0 ? 'W' + PROFILE.streak : PROFILE.streak < 0 ? 'L' + (-PROFILE.streak) : '—'],
     ['BEST WIN STREAK', PROFILE.bestStreak || 0], ['TROPHIES', PROFILE.trophies.length],
     ['DICE LUCK (CAREER)', luckVal],
@@ -6744,7 +6925,7 @@ function renderProfile() {
       ${t.img ? `<img src="${t.img}" alt="">` : TROPHY_SVG}
       <div class="tn">${esc(t.name)}</div>
       <div class="td">CHAMPION · ${new Date(t.date).toLocaleDateString()}</div>
-    </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No trophies yet. Win a TOURNAMENT EVENT and the room fills.</div>';
+    </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No trophies yet. Win a TOURNAMENT EVENT to add one.</div>';
 }
 
 /* The trophy, drawn — bronze cup, no emoji (de-AI pass). */
@@ -6764,8 +6945,8 @@ function renderTourneyList() {
       <span class="sp"></span>
       <span style="font-size:12.5px;font-weight:bold;color:var(--gold-hi)">${t.winner ? 'CHAMPION: ' + esc(t.winner) : 'No champion yet'}</span>
       <button class="ghost-btn" data-tview="${t.id}">View</button>
-      <button class="ghost-btn" data-tdel="${t.id}">✕</button>
-    </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No tournaments forged yet. The group chat remains, technically, undefeated.</div>';
+      <button class="ghost-btn" data-tdel="${t.id}">${ICON_X}</button>
+    </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No tournaments yet.</div>';
   document.querySelectorAll('[data-tview]').forEach(b => b.addEventListener('click', () => { SEL_TOURNEY = b.dataset.tview; renderTourneyDetail(); }));
   document.querySelectorAll('[data-tdel]').forEach(b => b.addEventListener('click', () => {
     TOURNEYS = TOURNEYS.filter(t => t.id !== b.dataset.tdel); lsSet(LS_TOURN, TOURNEYS);
@@ -6812,7 +6993,7 @@ function renderTourneyDetail() {
     PROFILE.trophies.push({ name: t.name, img: t.trophy || '', date: Date.now() });
     lsSet(LS_TOURN, TOURNEYS); saveProfile();
     renderTourneyDetail(); renderTourneyList();
-    toast('CHAMPION! The trophy now lives in your TROPHY ROOM.');
+    toast('CHAMPION! The trophy is in your TROPHY ROOM.');
   });
 }
 function wireTournaments() {
@@ -6841,18 +7022,22 @@ function wireTournaments() {
     SEL_TOURNEY = t.id; TROPHY_DRAFT = null;
     $('tourney-name').value = ''; $('tourney-invites').value = ''; $('tourney-trophy-preview').innerHTML = ''; $('tourney-trophy-file').value = '';
     renderTourneyList(); renderTourneyDetail();
-    toast('Tournament forged! Send the invite link to the group chat.');
+    toast('Tournament created — share the invite link.');
   });
 }
 
 /* ---------------- app settings ---------------- */
 let APPSET = Object.assign({ volume: 55, music: true, brightness: 100, largeText: false, calm: false, sfx: true, speed: 'cinematic' }, lsGet(LS_APP, {}));
-/* BATTLE SPEED (audit2 BLOCKER 2): one setting drives the dice theatre AND the bot
-   pacing, so the whole table breathes at the speed the general chose. CALM MOTION
-   implies at least FAST — the accessibility toggle outranks the vanity one. */
+/* BATTLE SPEED (audit2 BLOCKER 2): one setting drives the dice animation AND the
+   bot pacing, so the whole table breathes at the speed the general chose. CALM
+   MOTION implies at least FAST — the accessibility toggle outranks the vanity one.
+   A0-5 retime: the bot beats are paced for the slim feed readout (one line — who,
+   target, dice, price), not for a modal dice overlay: CINEMATIC gives each of a
+   turn's first battles a genuine 900/1100ms read; past the first few, botStep
+   compresses the rest of the turn (see BOT_FEED_FULL). */
 const SPEED_CFG = {
-  cinematic: { spin: 470, hold: 1250, botBattle: 550, botCapture: 650, botQuiet: 260, loop: 260 },
-  fast: { spin: 150, hold: 600, botBattle: 300, botCapture: 380, botQuiet: 180, loop: 120 },
+  cinematic: { spin: 470, hold: 1100, botBattle: 900, botCapture: 1100, botQuiet: 300, loop: 260 },
+  fast: { spin: 150, hold: 600, botBattle: 450, botCapture: 550, botQuiet: 180, loop: 120 },
   instant: { spin: 0, hold: 0, botBattle: 200, botCapture: 200, botQuiet: 120, loop: 60 },
 };
 function speedCfg() {
@@ -6893,10 +7078,14 @@ document.addEventListener('DOMContentLoaded', () => {
   applyAppSettings();
   wireAppSettings();
   wireTournaments();
-  document.querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => {
+  // scoped to the select screen's difficulty row ONLY: the app-settings speed
+  // buttons share the .diff-btn class, and the unscoped handler once fired on them
+  // too — BOT_DIFF became undefined behind a toast claiming it took effect.
+  document.querySelectorAll('#diff-row .diff-btn').forEach(b => b.addEventListener('click', () => {
+    if (DAILY_PENDING || !b.dataset.diff) return; // the Daily War's KNIGHT is locked (A2)
     BOT_DIFF = b.dataset.diff;
-    document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('on', x === b));
-    toast(`Bots will fight as ${BOT_DIFF} — the badge shows at the table.`);
+    document.querySelectorAll('#diff-row .diff-btn').forEach(x => x.classList.toggle('on', x === b));
+    toast(`Bots will fight as ${BOT_DIFF}.`);
     renderSelect();
   }));
   $('btn-tournament').addEventListener('click', () => { renderTourneyList(); showScreen('screen-tournament'); });
@@ -7201,9 +7390,9 @@ function renderFinishedGames() {
       <span class="cname-l">${esc(g.mapName)}</span>
       <span style="color:var(--cream-dim);font-size:12px">${new Date(g.date).toLocaleDateString()} · ${g.players.length} generals · ${g.turns} turns · won by ${esc(g.winnerName)}</span>
       <span class="sp"></span>
-      <button class="gold-btn" data-watch="${g.id}">▶ WATCH</button>
-      <button class="ghost-btn" data-delreplay="${g.id}">✕</button>
-    </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No finished wars yet. End a war — win it, ideally — and its replay will be shelved here.</div>';
+      <button class="gold-btn" data-watch="${g.id}">${ICON_PLAY} WATCH</button>
+      <button class="ghost-btn" data-delreplay="${g.id}">${ICON_X}</button>
+    </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No finished wars yet. When a war ends, its replay is saved here.</div>';
   box.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => enterReplay(b.dataset.watch)));
   box.querySelectorAll('[data-delreplay]').forEach(b => b.addEventListener('click', () => {
     lsSet(LS_FINISHED, lsGet(LS_FINISHED, []).filter(g => g.id !== b.dataset.delreplay));
@@ -7224,7 +7413,7 @@ function replayBuild(upto) {
 }
 function enterReplay(id, origin) {
   const rec = lsGet(LS_FINISHED, []).find(g => g.id === id);
-  if (!rec) { toast('That replay has gone missing from the shelf.'); return; }
+  if (!rec) { toast('That replay could not be found.'); return; }
   LIVE_CTX = { S, PLAYER_META, LOG, MAP, MODE };
   GAME_ID++; BOT_RUNNING = false;
   REPLAY = { rec, states: [], turns: [1], idx: 0, playing: false, timer: null, speed: 1, origin: origin || 'profile' };
@@ -7249,7 +7438,7 @@ function renderReplayFrame() {
   const rp = REPLAY; if (!rp) return;
   $('rp-label').textContent = `Turn ${rp.turns[rp.idx]} · Action ${rp.idx} / ${rp.rec.actions.length} · ${dispName(S, curId(S))} to move (${S.phase}) · fog OFF`;
   $('rp-scrub').value = rp.turns[rp.idx];
-  $('rp-play').textContent = rp.playing ? 'Pause' : 'Play';
+  $('rp-play').innerHTML = rp.playing ? ICON_PAUSE + ' Pause' : ICON_PLAY + ' Play';
 }
 /* Scrub by TURN (F-H): land on the first frame of the requested turn, building forward
    through the deterministic log as far as needed. */
@@ -7462,9 +7651,67 @@ function sfxDefeat() { // the somber beat — a low descent under the defeat lin
 /* ---------------- dice animation + capture pulse ---------------- */
 const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 let LAST_DICE = 0, diceHideTimer = null;
+/* ---------------- A0-5: bot-battle presentation ----------------
+   Bot battles NEVER raise the modal dice overlay. The board tells the story —
+   attacker and defender territories pulse, the army badges already carry the new
+   counts — and a slim readout strip docked at the board's lower-left serves the
+   detail: attacker → defender · territory · dice · outcome. The first
+   BOT_FEED_FULL battles of a bot turn get the full line and the full beat; the
+   rest compress into a running aggregate line, and tapping the strip (or its
+   Skip button) jumps to the end of the bot's turn, where the turn recap at
+   handoff remains the authoritative summary. */
+let BOT_SKIP = false;        // the viewer asked to jump to this bot turn's end
+let BOT_TURN_FOR = null;     // whose bot turn the feed is tracking
+let BOT_TURN_BATTLES = 0;    // battles presented this bot turn
+let BOT_AGG = null;          // the compressed remainder { battles, captures, conts }
+const BOT_FEED_FULL = 3;     // full-readout battles per bot turn before compression
+function hideBotFeed() { const f = $('bot-feed'); if (f) f.classList.add('hidden'); }
+function showBotFeed(html) {
+  const f = $('bot-feed'), line = $('bot-feed-line');
+  if (!f || !line) return;
+  line.innerHTML = html;
+  f.classList.remove('hidden');
+}
+function continentNameOf(terrId) {
+  const t = (MAP.territories || []).find(x => x.id === terrId);
+  if (!t) return null;
+  const c = (MAP.continents || []).find(x => x.id === t.continent);
+  return c ? c.name : null;
+}
+function showBotBattle(e, st) {
+  // consume this battle's defender (noteRecap queued them in event order) — the
+  // queue must stay aligned for the next battle exactly as in the dice path
+  const def = DEF_QUEUE.length ? DEF_QUEUE.shift() : undefined;
+  BOT_TURN_BATTLES++;
+  if (BOT_SKIP) return; // skipping: no readouts — the handoff recap tells the story
+  if (BOT_TURN_BATTLES <= BOT_FEED_FULL) {
+    const defName = def && def !== 'unknown' && def !== 'neutral' ? dispName(st, def) : terrName(e.to);
+    const out = e.captured ? `${terrName(e.to)} captured` : `atk −${e.atkLoss} · def −${e.defLoss}`;
+    showBotFeed(`<b style="color:${colorOf(st, e.player)}">${esc(dispName(st, e.player))}</b> → ${esc(defName)} · ${esc(terrName(e.to))} <span class="bf-dice">[${(e.atkRolls || []).join(' ')}] vs [${(e.defRolls || []).join(' ')}]</span> <span class="bf-out">${out}</span>`);
+  } else {
+    if (!BOT_AGG) BOT_AGG = { battles: 0, captures: 0, conts: new Set() };
+    BOT_AGG.battles++;
+    if (e.captured) { BOT_AGG.captures++; const cn = continentNameOf(e.to); if (cn) BOT_AGG.conts.add(cn); }
+    const nm = esc(dispName(st, e.player));
+    showBotFeed(BOT_AGG.captures && BOT_AGG.conts.size === 1
+      ? `<b>${nm}</b> — took ${BOT_AGG.captures} more in ${esc([...BOT_AGG.conts][0])} · ${BOT_AGG.battles} more battle${BOT_AGG.battles === 1 ? '' : 's'}`
+      : `<b>${nm}</b> — ${BOT_AGG.battles} more battle${BOT_AGG.battles === 1 ? '' : 's'}${BOT_AGG.captures ? ` · ${BOT_AGG.captures} captured` : ''}`);
+  }
+}
 function onBattleFx(e, st) {
   if (REPLAY_MODE) return;
-  showDice(e, st);
+  // the board tells the story first: both territories pulse — full-strength when
+  // the viewer's own land is in the fight, muted gold for a bot-vs-bot fight.
+  const vid = viewerId();
+  const defPeek = DEF_QUEUE.length ? DEF_QUEUE[0] : null;
+  if (typeof boardPulse === 'function' && MAP && POS[e.from]) {
+    boardPulse(e.from, e.player === vid ? 'capture-pulse' : 'bot-pulse', [13, 20]);
+    boardPulse(e.to, (defPeek === vid || e.player === vid) ? 'attack-pulse' : 'bot-pulse', [15, 24]);
+  }
+  // the readout serves the board: a bot's battle goes to the slim feed; only the
+  // HUMAN's own battles get the dice moment (docked low, over no one's land).
+  if (isBotId(e.player)) showBotBattle(e, st);
+  else showDice(e, st);
   if (e.captured) setTimeout(() => {
     capturePulse(e.to);
     // the land itself flashes the new owner's colour, then settles back to the wash
@@ -7600,7 +7847,7 @@ function blitz(from, to) {
   } finally { BLITZING = false; FX_SUPPRESS = false; }
   if (rounds > 0) {
     const line = `Blitz — ${rounds} round${rounds === 1 ? '' : 's'}: you lost ${aLoss}, they lost ${dLoss}${captured ? ` — ${terrName(to)} FALLS` : ''}`;
-    LOG.push(line); toast(line, 3600);
+    LOG.push({ cls: 'big', html: esc(line) }); toast(line, 3600);
     sfxClatter(); if (captured) sfxCapture();
   } else toast('Nothing to blitz — that assault cannot be fought.');
   refresh();
@@ -7704,6 +7951,51 @@ function disarmSurrender() {
   const b = $('btn-surrender');
   if (b) { b.classList.remove('armed'); b.textContent = 'Surrender'; }
 }
+
+/* ---------------- abandon war (A1) ----------------
+   Two-step in-UI confirmation, the surrender pattern: first click arms (both
+   abandon buttons — board + TABLE drawer — show the armed state), second click
+   within 3.5s executes. The exit is clean: bot loop invalidated, save cleared,
+   overlays down, back at Game Modes — and the abandonment is recorded on
+   YOUR RECORD as an abandoned game, never silently erased. */
+let ABANDON_ARMED = false, ABANDON_TIMER = null;
+function disarmAbandon() {
+  ABANDON_ARMED = false;
+  clearTimeout(ABANDON_TIMER);
+  document.querySelectorAll('.btn-abandon').forEach(b => { b.classList.remove('armed'); b.textContent = 'Abandon war'; });
+}
+function onAbandonClick() {
+  if (REPLAY_MODE) { exitReplay(); return; } // in a replay there is no live war — the buttons are simply the way out
+  if (!S) { showScreen('screen-modes'); return; }
+  if (!ABANDON_ARMED) {
+    ABANDON_ARMED = true;
+    document.querySelectorAll('.btn-abandon').forEach(b => { b.classList.add('armed'); b.textContent = 'Click again to confirm — the war is abandoned'; });
+    clearTimeout(ABANDON_TIMER);
+    ABANDON_TIMER = setTimeout(disarmAbandon, 3500);
+    return;
+  }
+  disarmAbandon();
+  doAbandon();
+}
+function doAbandon() {
+  let recorded = false;
+  if (!RESULT_RECORDED && S && !S.winner && PROFILE_PID) {
+    PROFILE.abandoned = (PROFILE.abandoned || 0) + 1;
+    if (PROFILE.streak > 0) PROFILE.streak = 0; // a win streak does not survive walking away from a war
+    RESULT_RECORDED = true; recorded = true;
+    saveProfile();
+  }
+  // a Daily War abandoned mid-game records no daily result: the seed is fixed by
+  // the date, so the war can be re-fought identically — the first COMPLETED
+  // attempt is the one the Daily ledger keeps.
+  clearActiveSave(); stopUntil(); retireDice(); hideBotFeed();
+  GAME_ID++; S = null; VIEW = null; BOT_RUNNING = false; PASS_OPEN = false; GAME_IS_DAILY = false;
+  $('victory-overlay').classList.add('hidden'); $('pass-overlay').classList.add('hidden'); $('defeat-overlay').classList.add('hidden');
+  closeDrawer();
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* noop */ }
+  showScreen('screen-modes');
+  toast(recorded ? 'War abandoned — recorded on YOUR RECORD.' : 'War abandoned.');
+}
 function onSurrenderClick() {
   if (!S || S.winner || REPLAY_MODE) return;
   const me = MODE === 'pass' ? (isBotId(curId(S)) ? null : curId(S)) : chatSpeaker();
@@ -7750,7 +8042,7 @@ function rematch() {
   FINAL_PLAYERS = JSON.parse(JSON.stringify(GAME_PLAYERS_SNAP));
   GAME_ID++;
   startGame(GAME_SETTINGS_SNAP);
-  toast(`↻ Rematch! ${GAME_NAME} — same table, same rules, new dice.`);
+  toast(`Rematch — ${GAME_NAME}, same table, same rules.`);
 }
 
 /* ---------------- turn alerts + clocks ---------------- */
@@ -7764,10 +8056,14 @@ function flashTitle() {
   window.addEventListener('pointerdown', stop);
   setTimeout(stop, 45000);
 }
-const fmtDur = ms => {
-  let s = Math.max(0, Math.floor(ms / 1000));
+/* The turn clock is a WarGear-style countdown in HH:MM:SS (Tom's ruling) — the
+   24-hour move clock starts at 24:00:00 and ticks down; the local turn timer
+   counts down from its own duration in the same format. No "due at" times,
+   no "5h 12m left" durations. */
+const fmtHMS = ms => {
+  const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
-  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : m > 0 ? `${m}m ${String(ss).padStart(2, '0')}s` : `${ss}s`;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 };
 const kvLine = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
 function autoAdvanceTurn() {
@@ -7809,7 +8105,9 @@ function updateClock() {
     if (VACATION[cid]) line.innerHTML = kvLine('Move clock', 'Suspended — vacation mode');
     else {
       const left = TURN_STARTED_AT + 24 * 3600 * 1000 - Date.now();
-      line.innerHTML = kvLine('Move clock — 24 hours', left > 0 ? fmtDur(left) + ' left' : 'Overdue — nothing happens. No takeover, no stall protection; the war waits.');
+      line.innerHTML = left > 0
+        ? kvLine('Move clock', fmtHMS(left))
+        : kvLine('Move clock', '00:00:00') + kvLine('Status', 'Overdue — no takeover; the war waits');
     }
   } else {
     vacBtn.classList.add('hidden');
@@ -7824,7 +8122,7 @@ function updateClock() {
       } else {
         const left = tt - Math.floor((Date.now() - TURN_STARTED_AT) / 1000);
         if (left <= 0 && !isBotId(cid)) { autoAdvanceTurn(); CLOCK_TICK_LAST = Date.now(); return; }
-        line.innerHTML = kvLine('Turn timer (local only)', left > 0 ? fmtDur(left * 1000) + ' left' : 'Time!');
+        line.innerHTML = kvLine('Turn timer (local only)', left > 0 ? fmtHMS(left * 1000) : '00:00:00');
       }
     } else line.innerHTML = '';
   }
@@ -7882,7 +8180,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!REPLAY) return;
     const url = location.href.split('#')[0] + '#r=' + encodePayload({ v: 1, replay: REPLAY.rec });
     try { history.replaceState(null, '', '#r=' + encodePayload({ v: 1, replay: REPLAY.rec })); } catch (e) { /* file:// */ }
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast(url.length > 120000 ? 'Replay link copied — it is a saga of a URL, but it works.' : 'Replay link copied — anyone with it can watch this war.'));
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast(url.length > 120000 ? 'Replay link copied.' : 'Replay link copied — anyone with it can watch this war.'));
     else toast('Copy the replay link from the address bar.');
   });
   setInterval(updateClock, 1000);
@@ -7894,11 +8192,11 @@ function quickStartFirstRun() {
   MODE = 'quick'; HUMANS = 1; TOTAL = 4;
   const ci = PROFILE.generalIdx || 0;
   CLAIMS = [{ ci, name: profileName() || COMMANDERS[ci].name }];
-  finalizeRoster();
+  finalizeRoster(true); // first game only: the human is seated first (see finalizeRoster)
   GAME_NAME = '';
   GAME_ID++;
   startGame(PRESETS.classic.s);
-  toast('First war, general — straight in against the bots. The full menu awaits when you return.');
+  toast('First war — straight in against the bots. The full menu is on the Game Modes screen.');
   return true;
 }
 
