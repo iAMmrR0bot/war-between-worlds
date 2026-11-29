@@ -45,6 +45,18 @@
     border-radius:8px 10px 9px 11px; padding:8px 13px; font-weight:bold; box-shadow:0 2px 0 #000;}
   .ghost-btn:hover{border-color:var(--bronze);}
   .ghost-btn:disabled{opacity:.38; cursor:not-allowed;}
+  /* gated (UX audit F7): looks disabled, but stays tappable so it can SAY WHY it's gated */
+  .gold-btn.gated, .ghost-btn.gated{opacity:.38; cursor:not-allowed;}
+  .gold-btn.gated:hover, .ghost-btn.gated:hover{border-color:var(--bronze); color:#ffe9a3;}
+  /* press states (UX audit P1): every tap answers within a frame — there is no hover on touch */
+  .gold-btn:active:not(:disabled):not(.gated), .ghost-btn:active:not(:disabled):not(.gated){transform:translateY(2px); box-shadow:0 1px 0 #000, inset 0 1px 0 #ffe9a333;}
+  .rail-tab:active{transform:translateY(2px);}
+  .slot:active{transform:translateY(1px);}
+  .mode-card:active{transform:translateY(2px) !important;}
+  .map-card:active, .map-tab:active, .chat-tab:active, .stamp-btn:active, .gif-tile:active,
+  .stepper button:active, .back-link:active, .press-start:active, .diff-btn:active{transform:translateY(1px);}
+  .world-node:active .orb{transform:scale(.96);}
+  svg#board .terr-hit:active{fill:rgba(240,199,94,.28);}
 
   /* bronze-framed panels (dark wood core) */
   .panel{background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk); border-radius:10px 13px 11px 12px;
@@ -397,9 +409,13 @@
   .gif-tile .gt{font-size:10px; color:var(--cream-dim); letter-spacing:.04em;}
   #chat-log .chat-gif-art{font-size:40px; display:block; padding:4px 0 2px;}
   #chat-log .chat-gif-cap{font-size:11px; color:var(--cream-dim); letter-spacing:.1em; font-weight:bold;}
-  #dice-overlay{position:fixed; left:50%; bottom:calc(124px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:75; display:flex; gap:16px; align-items:center;
+  /* dice ride at the TOP of the board (UX audit F6) — never parked over the land being fought for —
+     and above every other in-game layer (drawers 36, turn card 45, prompt 70) */
+  #dice-overlay{position:fixed; left:50%; top:calc(70px + env(safe-area-inset-top)); transform:translateX(-50%); z-index:85; display:flex; flex-direction:column; gap:5px; align-items:center;
     background:linear-gradient(180deg,var(--wood2),var(--wood)); border:3px solid var(--bronze); border-radius:12px 15px 13px 14px;
-    box-shadow:0 8px 30px #000, inset 0 0 0 2px #120b04; padding:12px 20px;}
+    box-shadow:0 8px 30px #000, inset 0 0 0 2px #120b04; padding:10px 18px; max-width:94vw;}
+  .dice-main{display:flex; gap:16px; align-items:center;}
+  #dice-verdict{font-size:13.5px; font-weight:bold; color:var(--gold-hi); text-align:center; min-height:17px; letter-spacing:.03em;}
   .dice-who{font-size:11px; letter-spacing:.12em; color:var(--cream-dim); font-weight:bold; text-align:center; margin-bottom:4px;}
   .dice-row{display:flex; gap:7px; justify-content:center;}
   .die{width:44px; height:44px; border-radius:9px; background:linear-gradient(180deg,#f7efdb,#e0d0a4); color:#2e2413;
@@ -410,6 +426,17 @@
   .dice-vs{font-size:21px;}
   svg#board .ping-marker{fill:none; stroke:var(--gold-hi); stroke-width:3; animation:pingpulse .9s ease-out 3; pointer-events:none;}
   svg#board .capture-pulse{fill:none; stroke:var(--gold-hi); stroke-width:3.5; animation:pingpulse .8s ease-out 2; pointer-events:none;}
+  svg#board .attack-pulse{fill:none; stroke:var(--danger); stroke-width:4; animation:pingpulse .7s ease-out 3; pointer-events:none;}
+  /* placement amount control (UX audit B3): a dial, not a slot machine */
+  #place-amt{display:flex; gap:0; border:2px solid var(--bronze-dk); border-radius:8px; overflow:hidden; flex:0 0 auto;}
+  #place-amt button{background:linear-gradient(180deg,#2b2110,#1d1608); color:var(--cream-dim); border:0; border-right:1.5px solid var(--bronze-dk);
+    padding:8px 10px; font-weight:bold; font-size:13px; box-shadow:none; border-radius:0;}
+  #place-amt button:last-child{border-right:0;}
+  #place-amt button.on{background:linear-gradient(180deg,#54431a,#33270c); color:#ffe9a3;}
+  #place-amt button:active{transform:translateY(1px);}
+  #turn-card-recap{margin-bottom:6px;}
+  #turn-card-recap .rc-line{font-size:13px; padding:2.5px 0; border-bottom:1px dotted #5d4a1e; color:#ffd9a8;}
+  #turn-card-recap .rc-line:last-child{border-bottom:0;}
   @keyframes pingpulse{from{opacity:1;} to{opacity:0;}}
   #btn-surrender.armed{background:#7a1f1f; color:#ffe9c9; border-color:#e5484d; animation:pulse 1s infinite;}
   #btn-ping.armed{border-color:var(--gold-hi); color:#ffe9a3; background:linear-gradient(180deg,#54431a,#33270c);}
@@ -861,6 +888,7 @@
         <button class="ghost-btn" id="btn-zoom-out">−</button>
         <button class="ghost-btn" id="btn-zoom-in">+</button>
         <button class="ghost-btn" id="btn-zoom-reset">Reset view</button>
+        <button class="ghost-btn" id="btn-myland" title="Frame your own lands">⌖ My land</button>
         <button class="ghost-btn" id="btn-ping" title="Arm a ping, then tap a territory — the table sees the marker">📍 Ping</button>
         <div class="hint" id="board-hint"></div>
       </div>
@@ -874,13 +902,14 @@
     <div id="turn-card" class="panel hidden">
       <div class="chiseled" style="font-size:19px;letter-spacing:.14em">YOUR TURN</div>
       <div id="turn-card-sub" style="font-size:12.5px;color:var(--cream-dim);margin:2px 0 6px"></div>
+      <div id="turn-card-recap"></div>
       <div id="turn-card-body"></div>
       <div style="font-size:11px;color:var(--cream-dim);margin-top:5px;font-style:italic">Tap to dismiss — the full ledger lives in the TABLE tab.</div>
     </div>
 
     <div id="tab-rail">
       <button class="rail-tab" data-drawer="chat">💬<span class="rail-badge hidden" id="badge-chat">0</span><label>CHAT</label></button>
-      <button class="rail-tab" data-drawer="cards">🃏<label>CARDS</label></button>
+      <button class="rail-tab" data-drawer="cards">🃏<span class="rail-badge hidden" id="badge-cards">!</span><label>CARDS</label></button>
       <button class="rail-tab" data-drawer="log">📯<label>LOG</label></button>
       <button class="rail-tab" data-drawer="players">🪑<label>TABLE</label></button>
     </div>
@@ -967,7 +996,11 @@
     <div id="abar-who"><span id="abar-dot"></span><span id="abar-name">—</span></div>
     <div id="abar-status">—</div>
     <span style="flex:1"></span>
-    <button class="gold-btn" id="btn-trade" disabled>CARD SET</button>
+    <div id="place-amt" class="hidden" role="group" aria-label="Units per tap">
+      <button data-amt="1" class="on">×1</button><button data-amt="5">×5</button><button data-amt="all">ALL</button>
+    </div>
+    <button class="ghost-btn hidden" id="btn-undo">↩ Undo</button>
+    <button class="gold-btn gated" id="btn-trade" aria-disabled="true">CARD SET</button>
     <button class="gold-btn" id="btn-end-phase">End Phase ➜</button>
     <button class="ghost-btn hidden" id="btn-end-turn">End Turn ✔</button>
   </div>
@@ -1020,9 +1053,12 @@
 
 <!-- dice overlay (battle animation) -->
 <div id="dice-overlay" class="hidden">
-  <div class="dice-side"><div class="dice-who" id="dice-atk-who">Attacker</div><div class="dice-row" id="dice-atk"></div></div>
-  <div class="dice-vs">⚔</div>
-  <div class="dice-side"><div class="dice-who" id="dice-def-who">Defender</div><div class="dice-row" id="dice-def"></div></div>
+  <div class="dice-main">
+    <div class="dice-side"><div class="dice-who" id="dice-atk-who">Attacker</div><div class="dice-row" id="dice-atk"></div></div>
+    <div class="dice-vs">⚔</div>
+    <div class="dice-side"><div class="dice-who" id="dice-def-who">Defender</div><div class="dice-row" id="dice-def"></div></div>
+  </div>
+  <div id="dice-verdict"></div>
 </div>
 
 <!-- loading overlay -->
@@ -3760,6 +3796,16 @@ let BOT_DIFF = 'KNIGHT';               // SQUIRE / KNIGHT / GENERAL / WARLORD
 let DEFEAT_SHOWN = new Set();          // human pids already given their (private) defeat screen
 let PROFILE_PID = null;                // which seat in the current game is the profile player
 let RESULT_RECORDED = true;            // guards one RECORD update per game
+/* --- UX pass state (audit top-10) --- */
+const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+let PLACE_AMT = 1;                     // placement dial: 1 | 5 | 'all' (B3)
+let PLACE_UNDO = [];                   // this-phase placement undo stack (F4): {state, logLen, actionLogLen}
+let RECAP = {};                        // pid -> {lost:[{terr,by}], held:[{terr,by,atkLoss,defLoss}]} since that human's last turn (B5)
+let DEF_QUEUE = [];                    // defender pid per battle event in the batch being pushed (dice verdict, F6)
+let CARDS_BADGE = false;               // CARDS rail badge: a card was drawn / a set ripened (F2)
+let SET_READY_NOTIFIED = false;        // first-set toast fires once per ripening (F2)
+let ENDTURN_WARN_KEY = '', ENDTURN_WARN_AT = 0; // End Turn set-warning arm (F4)
+let LAST_ATK_TOAST = 0;                // throttle for "your land is under attack" toasts (B5)
 
 /* ---------------- engine accessors (real contract + tolerance) ---------------- */
 const terrMap = st => st.terr || st.territories || {};
@@ -3796,6 +3842,59 @@ function fmtEvent(e, st) {
     case 'error': return { cls: 'bad', html: `⚠ ${esc(e.reason || 'illegal move')}` };
     default: return null;
   }
+}
+/* Recap + dice-defender bookkeeping (audit B5/F6). Called with the PRE-action state, before
+   pushEvents runs on the same batch: records what was done TO each human since their last
+   turn (for the turn-start card) and who defended each battle (the post-action state has
+   already forgotten a captured territory's owner). Also fires the attack pulse/toast the
+   moment a human's land is hit, so a bot turn is visible where it matters. */
+function noteRecap(events, prevState) {
+  DEF_QUEUE = [];
+  if (!prevState || !prevState.terr) return;
+  (events || []).forEach(e => {
+    if (e.type === 'draw' && !isBotId(e.player)) CARDS_BADGE = true;
+    if (e.type !== 'battle' && e.type !== 'capture') return;
+    const def = prevState.terr[e.to] ? prevState.terr[e.to].owner : null;
+    if (e.type === 'battle') DEF_QUEUE.push(def);
+    if (!def || def === 'neutral' || def === e.player || isBotId(def)) return;
+    if (!RECAP[def]) RECAP[def] = { lost: [], held: [] };
+    if (e.type === 'capture') {
+      RECAP[def].held = RECAP[def].held.filter(h => h.terr !== e.to);
+      if (!RECAP[def].lost.some(l => l.terr === e.to)) RECAP[def].lost.push({ terr: e.to, by: e.player });
+    } else if (!e.captured) {
+      RECAP[def].held.push({ terr: e.to, by: e.player, atkLoss: e.atkLoss, defLoss: e.defLoss });
+    }
+    // the blow lands NOW, on screen: pulse the land; if it's off-screen for the viewing
+    // human, say so out loud (throttled — a cascade shouldn't shout ten times)
+    if (typeof boardPulse === 'function' && MAP && POS[e.to]) {
+      boardPulse(e.to, 'attack-pulse', [15, 24]);
+      if (def === viewerId() && viewBox) {
+        const p = POS[e.to];
+        const off = p.x < viewBox.x || p.x > viewBox.x + viewBox.w || p.y < viewBox.y || p.y > viewBox.y + viewBox.h;
+        const now = Date.now();
+        if (off && now - LAST_ATK_TOAST > 1400) { LAST_ATK_TOAST = now; toast(`⚔ Your ${terrName(e.to)} is under attack!`); }
+      }
+    }
+  });
+}
+/* "What happened to you" lines for the turn-start card — grouped, capped, plain-spoken. */
+function recapLines(pid) {
+  const r = RECAP[pid]; if (!r) return [];
+  const lines = [];
+  const byAtk = {};
+  r.lost.forEach(l => { (byAtk[l.by] = byAtk[l.by] || []).push(l.terr); });
+  Object.keys(byAtk).forEach(by => {
+    const names = byAtk[by].map(terrName);
+    const list = names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    lines.push(`⚔ ${esc(dispName(S, by))} took ${esc(list)} from you.`);
+  });
+  const heldBy = {};
+  r.held.forEach(h => { (heldBy[h.by] = heldBy[h.by] || []).push(h); });
+  Object.keys(heldBy).forEach(by => {
+    heldBy[by].slice(0, 2).forEach(h => lines.push(`🛡 ${esc(dispName(S, by))} attacked your ${esc(terrName(h.terr))} — your garrison held (they lost ${h.atkLoss}, you lost ${h.defLoss}).`));
+    if (heldBy[by].length > 2) lines.push(`🛡 …and ${heldBy[by].length - 2} more attack${heldBy[by].length - 2 === 1 ? '' : 's'} on your land were thrown back.`);
+  });
+  return lines.slice(0, 4);
 }
 function pushEvents(events, st) {
   (events || []).forEach(e => { const f = fmtEvent(e, st); if (f) LOG.push(f); });
@@ -4085,6 +4184,7 @@ function startGame(settingsOverride) {
   LOG = [{ cls: 'big', html: `⚔ The war begins! ${S.players.length} generals, ${MAP.territories.length} territories. ${esc(dispName(S, curId(S)))} moves first.` }];
   SEL = null; LAST_TURN_PLAYER = null;
   DEFEAT_SHOWN = new Set();
+  RECAP = {}; CARDS_BADGE = false; SET_READY_NOTIFIED = false; PLACE_UNDO = []; ENDTURN_WARN_KEY = ''; LAST_TAP = { terr: null, at: 0 };
   resetChat(true);
   RESULT_RECORDED = false;
   PROFILE_PID = computeProfilePid();
@@ -4104,7 +4204,16 @@ function enterBoard() {
   if (!PASS_OPEN) centerViewOn(curId(S)); // open on your own lands, not mid-ocean
   if (!isBotId(curId(S))) { if (PASS_OPEN) PENDING_TURN_CARD = curId(S); else showTurnCard(curId(S)); }
   refresh(true);
+  // opening pulse (B1): your lands light up once, so the first thing a new general learns
+  // is where home is. Behind a pass screen it waits for the rightful eyes.
+  if (!isBotId(curId(S))) { if (PASS_OPEN) PENDING_OPENING_PULSE = curId(S); else pulseOwnLands(curId(S)); }
   maybeBot();
+}
+/* One soft ring over each of a general's own territories — "this is yours." */
+function pulseOwnLands(pid) {
+  if (!S || !S.terr || typeof capturePulse !== 'function') return;
+  Object.keys(S.terr).filter(id => S.terr[id].owner === pid).slice(0, 18)
+    .forEach((id, i) => setTimeout(() => capturePulse(id), 120 + i * 55));
 }
 
 /* ---------------- the board ---------------- */
@@ -4244,8 +4353,35 @@ function buildBoardStatic() {
     const t = svgEl('text', { x: cx, y: cy - 26, 'font-size': 11.5, class: 'clabel' }, gL);
     t.textContent = c.name.toUpperCase().slice(0, 22);
   });
-  svgEl('g', { id: 'terr-layer' }, svg);
+  const gTerr = svgEl('g', { id: 'terr-layer' }, svg);
   svgEl('g', { id: 'ping-layer' }, svg);
+  buildTerrNodes(gTerr);
+}
+/* Persistent board nodes (UX audit F5): every territory's SVG group is built ONCE here;
+   renderBoard() then only updates attributes. No more full-DOM rebuild per tap — taps stay
+   instant, bot turns stop janking, and pulses/animations survive between renders. */
+let TERR_NODES = {};
+function buildTerrNodes(layer) {
+  TERR_NODES = {};
+  MAP.territories.forEach(t => {
+    const p = POS[t.id] || t;
+    const g = svgEl('g', {}, layer);
+    const wash = svgEl('path', { d: smoothPath(CELLS[t.id]) || '' }, g);
+    const circ = svgEl('circle', { cx: p.x, cy: p.y, r: 11, fill: '#8d8163', class: 'terr', 'data-terr': t.id }, g);
+    const mistFull = svgEl('g', { class: 'decor' }, g); // fully shrouded (owner unknown)
+    svgEl('ellipse', { cx: p.x - 3, cy: p.y - 2, rx: 17, ry: 10, fill: '#f2ecd9', opacity: 0.75 }, mistFull);
+    svgEl('ellipse', { cx: p.x + 4, cy: p.y + 3, rx: 12, ry: 7, fill: '#e7dfc6', opacity: 0.8 }, mistFull);
+    const mistLight = svgEl('g', { class: 'decor' }, g); // strength hidden (units −1)
+    svgEl('ellipse', { cx: p.x - 2, cy: p.y - 2, rx: 14, ry: 8, fill: '#f2ecd9', opacity: 0.45 }, mistLight);
+    svgEl('ellipse', { cx: p.x + 3, cy: p.y + 2, rx: 10, ry: 6, fill: '#e7dfc6', opacity: 0.4 }, mistLight);
+    const unitsTx = svgEl('text', { x: p.x, y: p.y + 4.5, 'font-size': 12.5, class: 'units' }, g);
+    const selRing = svgEl('circle', { cx: p.x, cy: p.y, r: 18, class: 'sel-ring' }, g);
+    const tgtRing = svgEl('circle', { cx: p.x, cy: p.y, r: 16, class: 'tgt-ring' }, g);
+    const hit = svgEl('circle', { cx: p.x, cy: p.y, r: 24, class: 'terr-hit', 'data-terr': t.id }, g);
+    TERR_NODES[t.id] = { g, wash, circ, mistFull, mistLight, unitsTx, selRing, tgtRing, hit };
+    circ.addEventListener('click', ev => onTerrClick(t.id, ev));
+    hit.addEventListener('click', ev => onTerrClick(t.id, ev));
+  });
 }
 function applyViewBox() { if (viewBox) $('board').setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`); }
 function defaultView() {
@@ -4297,44 +4433,39 @@ function viewerId() {
   return human ? human.id : cur;
 }
 function renderBoard() {
-  const layer = $('terr-layer'); if (!layer || !VIEW) return;
-  layer.innerHTML = '';
+  if (!VIEW) return;
   const vt = terrMap(VIEW);
   const byId = {}; MAP.territories.forEach(t => byId[t.id] = t);
   const cur = curId(S);
   MAP.territories.forEach(t => {
-    const cell = vt[t.id]; if (!cell) return;
-    const p = POS[t.id] || t;
-    const g = svgEl('g', {}, layer);
+    const node = TERR_NODES[t.id]; if (!node) return;
+    const cell = vt[t.id];
+    if (!cell) { node.g.style.display = 'none'; return; }
+    node.g.style.display = '';
     const owner = cell.owner, units = cell.units;
     // owner = a tint wash of their colour over their land; fog = painted mist over the cell
-    const d = smoothPath(CELLS[t.id]);
-    if (d) {
-      if (owner === 'unknown') svgEl('path', { d, fill: '#ccd2cd', opacity: 0.94 }, g);
-      else svgEl('path', { d, fill: colorOf(VIEW, owner), opacity: owner === 'neutral' ? 0.20 : 0.40 }, g);
+    if (!node.wash.getAttribute('d')) node.wash.style.display = 'none';
+    else {
+      node.wash.style.display = '';
+      if (owner === 'unknown') { node.wash.setAttribute('fill', '#ccd2cd'); node.wash.setAttribute('opacity', 0.94); }
+      else { node.wash.setAttribute('fill', colorOf(VIEW, owner)); node.wash.setAttribute('opacity', owner === 'neutral' ? 0.20 : 0.40); }
     }
-    const r = 11;
-    const fill = owner === 'unknown' ? '#b9ac8d' : colorOf(VIEW, owner);
-    const circ = svgEl('circle', { cx: p.x, cy: p.y, r, fill, class: 'terr', 'data-terr': t.id }, g);
-    if (owner === 'unknown') {
-      // painted mist, fully shrouded
-      svgEl('ellipse', { cx: p.x - 3, cy: p.y - 2, rx: 17, ry: 10, fill: '#f2ecd9', opacity: 0.75, class: 'decor' }, g);
-      svgEl('ellipse', { cx: p.x + 4, cy: p.y + 3, rx: 12, ry: 7, fill: '#e7dfc6', opacity: 0.8, class: 'decor' }, g);
-    } else if (units === -1) {
-      // painted mist, strength hidden
-      svgEl('ellipse', { cx: p.x - 2, cy: p.y - 2, rx: 14, ry: 8, fill: '#f2ecd9', opacity: 0.45, class: 'decor' }, g);
-      svgEl('ellipse', { cx: p.x + 3, cy: p.y + 2, rx: 10, ry: 6, fill: '#e7dfc6', opacity: 0.4, class: 'decor' }, g);
+    node.circ.setAttribute('fill', owner === 'unknown' ? '#b9ac8d' : colorOf(VIEW, owner));
+    node.mistFull.style.display = owner === 'unknown' ? '' : 'none';       // painted mist, fully shrouded
+    node.mistLight.style.display = (owner !== 'unknown' && units === -1) ? '' : 'none'; // painted mist, strength hidden
+    if (owner === 'unknown') node.unitsTx.style.display = 'none';
+    else {
+      node.unitsTx.style.display = '';
+      node.unitsTx.textContent = units >= 0 ? String(units) : '?';
+      node.unitsTx.setAttribute('font-size', units >= 0 ? 12.5 : 12);
     }
-    if (units >= 0) { const tx = svgEl('text', { x: p.x, y: p.y + 4.5, 'font-size': 12.5, class: 'units' }, g); tx.textContent = units; }
-    else if (owner !== 'unknown') { const tx = svgEl('text', { x: p.x, y: p.y + 4.5, 'font-size': 12, class: 'units' }, g); tx.textContent = '?'; }
-    if (SEL === t.id) svgEl('circle', { cx: p.x, cy: p.y, r: r + 7, class: 'sel-ring' }, g);
+    node.selRing.style.display = SEL === t.id ? '' : 'none';
+    let tgt = false;
     if (SEL && SEL !== t.id && S.phase === 'attack' && !isBotId(cur)) {
       const from = vt[SEL];
-      if (from && from.owner === cur && byId[SEL] && byId[SEL].borders.includes(t.id) && owner !== cur) svgEl('circle', { cx: p.x, cy: p.y, r: r + 5, class: 'tgt-ring' }, g);
+      if (from && from.owner === cur && byId[SEL] && byId[SEL].borders.includes(t.id) && owner !== cur) tgt = true;
     }
-    const hit = svgEl('circle', { cx: p.x, cy: p.y, r: 24, class: 'terr-hit', 'data-terr': t.id }, g);
-    circ.addEventListener('click', ev => onTerrClick(t.id, ev));
-    hit.addEventListener('click', ev => onTerrClick(t.id, ev));
+    node.tgtRing.style.display = tgt ? '' : 'none';
   });
 }
 function incomeBreakdown(st, pid) {
@@ -4383,18 +4514,31 @@ function refresh() {
   const set = ENGINE.findTrade(cards);
   const tradeBtn = $('btn-trade');
   const myTurnHuman = !isBotId(cid) && !S.winner;
-  tradeBtn.disabled = !(myTurnHuman && set);
+  // gated buttons (F7): never silently disabled — a gated button still answers a tap with WHY
+  const gateBtn = (btn, gated, reason) => { btn.classList.toggle('gated', gated); btn.setAttribute('aria-disabled', String(gated)); btn.dataset.reason = gated ? (reason || '') : ''; };
+  const notYourTurn = 'The table is moving — this answers on your turn.';
+  const tradeReady = !!(myTurnHuman && set);
+  gateBtn(tradeBtn, !tradeReady, !myTurnHuman && !S.winner ? notYourTurn : 'No set yet — three of a kind, one of each suit, or a wild completes a set.');
+  if (tradeReady) CARDS_BADGE = true;
+  if (tradeReady && !SET_READY_NOTIFIED) { SET_READY_NOTIFIED = true; toast(`🃏 Set complete — CARD SET is worth ${S.settings.cardValues[Math.min(S.tradesUsed, S.settings.cardValues.length - 1)]} units.`); }
+  if (!set) SET_READY_NOTIFIED = false;
+  updateCardsBadge();
   $('trade-hint').textContent = set ? `Set ready — worth ${S.settings.cardValues[Math.min(S.tradesUsed, S.settings.cardValues.length - 1)]} units.` : 'Three of a kind, one of each suit, or a wild completes a set.';
   // phase buttons
   const ep = $('btn-end-phase'), et = $('btn-end-turn');
   const narrow = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
   et.classList.toggle('hidden', !(myTurnHuman && (S.phase === 'fortify' || S.phase === 'attack')));
-  if (S.phase === 'place') { ep.textContent = narrow ? 'Attack ➜' : 'Begin the Attack ➜'; ep.disabled = !(myTurnHuman && S.toPlace === 0); }
-  else if (S.phase === 'attack') { ep.textContent = 'Fortify ➜'; ep.disabled = !myTurnHuman; }
+  if (S.phase === 'place') { ep.textContent = narrow ? 'Attack ➜' : 'Begin the Attack ➜'; gateBtn(ep, !(myTurnHuman && S.toPlace === 0), !myTurnHuman ? notYourTurn : `Place your remaining ${S.toPlace} unit${S.toPlace === 1 ? '' : 's'} first.`); }
+  else if (S.phase === 'attack') { ep.textContent = 'Fortify ➜'; gateBtn(ep, !myTurnHuman, notYourTurn); }
   else if (S.phase === 'fortify') {
-    if (S.settings.backToAttack) { ep.textContent = narrow ? '↩ Attack' : '↩ Back to Attack'; ep.disabled = !myTurnHuman; }
-    else { ep.textContent = narrow ? 'Fortify (last)' : 'Fortify (last phase)'; ep.disabled = true; }
+    if (S.settings.backToAttack) { ep.textContent = narrow ? '↩ Attack' : '↩ Back to Attack'; gateBtn(ep, !myTurnHuman, notYourTurn); }
+    else { ep.textContent = narrow ? 'Fortify (last)' : 'Fortify (last phase)'; gateBtn(ep, true, myTurnHuman ? 'Fortify is the last phase — End Turn ✔ when you are done.' : notYourTurn); }
   }
+  // placement dial + undo (B3/F4): live only while a human is actually placing
+  const placing = myTurnHuman && !REPLAY_MODE && (S.phase === 'place' || S.phase === 'attack') && S.toPlace > 0;
+  $('place-amt').classList.toggle('hidden', !placing);
+  document.querySelectorAll('#place-amt button').forEach(b => b.classList.toggle('on', String(PLACE_AMT) === b.dataset.amt));
+  $('btn-undo').classList.toggle('hidden', !(myTurnHuman && !REPLAY_MODE && PLACE_UNDO.length));
   // THE TABLE — no standings, no scores, no alive/dead insight (Tom's ruling).
   // Only luxury: shadow-card pips (face-down card COUNT) when fog is OFF. Fog on: nothing.
   const fogOff = !S.settings.fog || S.settings.fog === 'none';
@@ -4415,18 +4559,23 @@ function refresh() {
 }
 /* Turn-start moment (UX audit B2/F1): income is a MOMENT, not a drawer. The card shows
    YOUR TURN + the full income breakdown at the instant the turn lands, then fades. */
-let TURN_CARD_TIMER = null, PENDING_TURN_CARD = null;
+let TURN_CARD_TIMER = null, PENDING_TURN_CARD = null, PENDING_OPENING_PULSE = null;
 function showTurnCard(pid) {
   if (REPLAY_MODE || !S || S.winner || isBotId(pid)) return;
   const p = playerById(S, pid); if (!p) return;
   const cmd = cmdOf(pid);
   $('turn-card-sub').textContent = `${p.name}${cmd ? ' · ' + cmd.name : ''}`;
+  // the war report first (B5): what was done to you while the table moved — then the income
+  const recap = recapLines(pid);
+  RECAP[pid] = { lost: [], held: [] }; // consumed — the next report starts from this moment
+  $('turn-card-recap').innerHTML = recap.length ? recap.map(l => `<div class="rc-line">${l}</div>`).join('') : '';
   $('turn-card-body').innerHTML = incomeBreakdown(S, pid) +
     `<div class="kv"><span>Reserves in hand</span><b>${p.reserves}</b></div>` +
     `<div class="kv"><span><b>To place now</b></span><b>${S.toPlace}</b></div>`;
   $('turn-card').classList.remove('hidden');
+  sfxTurnSting(); // your turn has a sound signature now (F1/P3)
   clearTimeout(TURN_CARD_TIMER);
-  TURN_CARD_TIMER = setTimeout(hideTurnCard, 4500);
+  TURN_CARD_TIMER = setTimeout(hideTurnCard, recap.length ? 6500 : 4500);
 }
 function hideTurnCard() { const c = $('turn-card'); if (c) c.classList.add('hidden'); clearTimeout(TURN_CARD_TIMER); }
 function hintText() {
@@ -4434,7 +4583,12 @@ function hintText() {
   const cid = curId(S);
   if (isBotId(cid)) return `${dispName(S, cid)} is plotting…`;
   if (S.lastCapture) return 'You captured land! Reinforce it, attack on, or end the phase.';
-  if (S.phase === 'place' || (S.phase === 'attack' && S.toPlace > 0)) return `Click your territory to place 1 unit (Shift-click ×5). ${S.toPlace} to place.`;
+  if (S.phase === 'place' || (S.phase === 'attack' && S.toPlace > 0)) {
+    const amt = PLACE_AMT === 'all' ? 'all remaining' : PLACE_AMT;
+    return IS_TOUCH
+      ? `Tap your territory to place ${amt} unit${PLACE_AMT === 1 ? '' : 's'} — or hold to pour. ${S.toPlace} to place.`
+      : `Click your territory to place ${amt} unit${PLACE_AMT === 1 ? '' : 's'} (Shift-click ×5, or hold to pour). ${S.toPlace} to place.`;
+  }
   if (S.phase === 'attack') return 'Click one of your territories (2+ units), then an enemy neighbour to attack. Click again to keep attacking.';
   if (S.phase === 'fortify') return 'Click one of your territories, then a friendly neighbour (or connected land) to fortify.';
   return '';
@@ -4454,14 +4608,32 @@ function showTerrInfo(id) {
 let GAME_ID = 0;
 function doAction(action) {
   if (!S || S.winner || REPLAY_MODE) return;
+  // mis-tap forgiveness (F4): a human's placements this phase can be taken back, one by one.
+  // Any other action seals the stack — undo never crosses a phase or turn line.
+  if (action.type === 'place' && !isBotId(curId(S)) && !AUTO_ADVANCING) {
+    PLACE_UNDO.push({ state: JSON.parse(JSON.stringify(S)), logLen: LOG.length, actionLogLen: ACTION_LOG.length });
+    if (PLACE_UNDO.length > 80) PLACE_UNDO.shift();
+  } else if (action.type !== 'place') PLACE_UNDO = [];
   recordAction(action);
   const prev = curId(S);
+  const prevState = S;
   const res = ENGINE.applyAction(S, action);
   const errs = (res.events || []).filter(e => e.type === 'error');
+  noteRecap(res.events, prevState);
   S = res.state;
   pushEvents(res.events, S);
   if (errs.length) toast('⚠ ' + errs[0].reason);
   afterAction(prev);
+}
+function undoPlacement() {
+  const entry = PLACE_UNDO.pop();
+  if (!entry || !S || S.winner) return;
+  S = entry.state;
+  LOG = LOG.slice(0, entry.logLen);
+  if (LOCAL_GAME) ACTION_LOG = ACTION_LOG.slice(0, entry.actionLogLen);
+  SEL = null;
+  sfxThunk();
+  refresh();
 }
 function afterAction(prev) {
   if (S.winner) { refresh(); showVictory(); return; }
@@ -4484,6 +4656,7 @@ function maybeMoveInPrompt() {
   openPrompt(`🏴 ${terrName(S.lastCapture.to)} is yours! Move extra units in from ${terrName(S.lastCapture.from)}?`, 0, max, 0,
     n => { if (n && n > 0) doAction({ type: 'moveIn', n }); });
 }
+let LAST_TAP = { terr: null, at: 0 };
 function onTerrClick(id, ev) {
   if (Date.now() < SUPPRESS_CLICK) return; // that "click" was the end of a pan/pinch drag
   hideTurnCard();
@@ -4496,7 +4669,19 @@ function onTerrClick(id, ev) {
   const byId = {}; MAP.territories.forEach(x => byId[x.id] = x);
   // placement (place phase, or mid-attack with trade units waiting)
   if ((S.phase === 'place' || S.phase === 'attack') && S.toPlace > 0) {
-    if (cell.owner === cid) { doAction({ type: 'place', terr: id, n: Math.min(ev.shiftKey ? 5 : 1, S.toPlace) }); }
+    if (cell.owner === cid) {
+      // double-tap protection (F4): a sub-280ms second tap on the same territory is the
+      // universal phone "zoom in" gesture, not a second unit — zoom, never place
+      const nowTap = Date.now();
+      if (LAST_TAP.terr === id && nowTap - LAST_TAP.at < 280 && PLACE_AMT === 1) {
+        LAST_TAP = { terr: null, at: 0 };
+        const p = POS[id] || byId[id]; if (p) zoomBy(0.55, p.x, p.y);
+        return;
+      }
+      LAST_TAP = { terr: id, at: nowTap };
+      const want = ev.shiftKey ? 5 : (PLACE_AMT === 'all' ? S.toPlace : PLACE_AMT);
+      doAction({ type: 'place', terr: id, n: Math.min(want, S.toPlace) });
+    }
     else { SEL = id; showTerrInfo(id); refresh(); }
     return;
   }
@@ -4618,19 +4803,27 @@ function botStep(gid) {
   if (!action) action = { type: 'endTurn' };
   const prev = curId(S);
   recordAction(action);
+  const prevState = S;
   const res = ENGINE.applyAction(S, action);
+  let stepEvents = res.events;
   if ((res.events || []).some(e => e.type === 'error')) {
     // never stall: fall back to ending the phase/turn
     const fb = S.phase === 'fortify' || !ENGINE.applyAction ? { type: 'endTurn' } : { type: 'endPhase' };
     const fbAction = fb.type === 'endPhase' && S.toPlace > 0 ? { type: 'endTurn' } : fb;
     recordAction(fbAction);
     const r2 = ENGINE.applyAction(S, fbAction);
+    stepEvents = r2.events;
+    noteRecap(r2.events, prevState);
     S = r2.state; pushEvents(r2.events, S);
-  } else { S = res.state; pushEvents(res.events, S); }
+  } else { noteRecap(res.events, prevState); S = res.state; pushEvents(res.events, S); }
   SEL = null;
   if (S.winner) { BOT_RUNNING = false; refresh(); showVictory(); return; }
   refresh();
-  setTimeout(() => botStep(gid), 260);
+  // readability pacing (BOT-AI smoothness): a battle gets its 450–650ms window so the eye —
+  // and the dice overlay — can follow it; quiet admin steps stay brisk
+  const hadBattle = (stepEvents || []).some(e => e.type === 'battle');
+  const hadCapture = (stepEvents || []).some(e => e.type === 'capture');
+  setTimeout(() => botStep(gid), hadBattle ? (hadCapture ? 650 : 550) : 260);
 }
 function maybeBot() {
   if (!S || S.winner || PASS_OPEN || REPLAY_MODE) return;
@@ -4714,11 +4907,17 @@ function openDrawer(name) {
   document.querySelectorAll('.rail-tab').forEach(b => b.classList.toggle('on', b.dataset.drawer === name));
   $('drawer-title').textContent = DRAWER_TITLES[name] || 'Panel';
   if (name === 'chat') { renderChat(); updateChatBadge(); }
+  if (name === 'cards') { CARDS_BADGE = false; updateCardsBadge(); }
 }
 function closeDrawer() {
   DRAWER_OPEN = null;
   const d = $('drawer'); if (d) d.classList.remove('open');
   document.querySelectorAll('.rail-tab').forEach(b => b.classList.remove('on'));
+}
+function updateCardsBadge() {
+  const b = $('badge-cards'); if (!b) return;
+  const setReady = !!(S && !REPLAY_MODE && !S.winner && !isBotId(curId(S)) && ENGINE.findTrade(curPlayer(S).cards || []));
+  b.classList.toggle('hidden', !!(REPLAY_MODE || !(CARDS_BADGE || setReady)));
 }
 function updateChatBadge() {
   const tot = (CHAT_UNREAD.lobby || 0) + (CHAT_UNREAD.team || 0) + Object.values(CHAT_UNREAD.dm || {}).reduce((a, x) => a + x, 0);
@@ -4808,9 +5007,36 @@ function wire() {
   $('settings-form').addEventListener('input', () => { if (curPreset) markPreset(null); });
   $('btn-start-game').addEventListener('click', () => { GAME_ID++; startGame(); });
   // board controls
-  $('btn-end-phase').addEventListener('click', () => doAction({ type: 'endPhase' }));
-  $('btn-end-turn').addEventListener('click', () => doAction({ type: 'endTurn' }));
-  $('btn-trade').addEventListener('click', () => doAction({ type: 'trade' }));
+  $('btn-end-phase').addEventListener('click', () => {
+    const b = $('btn-end-phase');
+    if (b.classList.contains('gated')) { toast('⚠ ' + (b.dataset.reason || 'Not yet, general.')); return; }
+    doAction({ type: 'endPhase' });
+  });
+  $('btn-end-turn').addEventListener('click', () => {
+    if (!S || S.winner || isBotId(curId(S))) return;
+    // mis-tap forgiveness (F4): an untraded set is units left on the table — warn once, then obey
+    const set = ENGINE.findTrade(curPlayer(S).cards || []);
+    if (set) {
+      const key = curId(S) + ':' + (curPlayer(S).cards || []).join(',') + ':' + S.tradesUsed;
+      if (ENDTURN_WARN_KEY !== key || Date.now() - ENDTURN_WARN_AT > 5000) {
+        ENDTURN_WARN_KEY = key; ENDTURN_WARN_AT = Date.now();
+        toast(`🃏 You hold a set worth ${S.settings.cardValues[Math.min(S.tradesUsed, S.settings.cardValues.length - 1)]} units — tap End Turn again to end anyway.`);
+        return;
+      }
+    }
+    doAction({ type: 'endTurn' });
+  });
+  $('btn-trade').addEventListener('click', () => {
+    const b = $('btn-trade');
+    if (b.classList.contains('gated')) { toast('🃏 ' + (b.dataset.reason || 'No set yet — three of a kind, one of each suit, or a wild completes a set.')); return; }
+    doAction({ type: 'trade' });
+  });
+  $('btn-undo').addEventListener('click', undoPlacement);
+  document.querySelectorAll('#place-amt button').forEach(b => b.addEventListener('click', () => {
+    PLACE_AMT = b.dataset.amt === 'all' ? 'all' : parseInt(b.dataset.amt, 10);
+    document.querySelectorAll('#place-amt button').forEach(x => x.classList.toggle('on', x === b));
+    if (S) refresh();
+  }));
   $('btn-zoom-in').addEventListener('click', () => zoomBy(0.78));
   $('btn-zoom-out').addEventListener('click', () => zoomBy(1.28));
   $('btn-zoom-reset').addEventListener('click', resetZoom);
@@ -4832,7 +5058,12 @@ function wire() {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* noop */ }
     showScreen('screen-modes');
   });
-  $('btn-pass-ready').addEventListener('click', () => { PASS_OPEN = false; $('pass-overlay').classList.add('hidden'); centerViewOn(curId(S)); if (PENDING_TURN_CARD) { showTurnCard(PENDING_TURN_CARD); PENDING_TURN_CARD = null; } refresh(); maybeMoveInPrompt(); });
+  $('btn-pass-ready').addEventListener('click', () => { PASS_OPEN = false; $('pass-overlay').classList.add('hidden'); centerViewOn(curId(S)); if (PENDING_TURN_CARD) { showTurnCard(PENDING_TURN_CARD); PENDING_TURN_CARD = null; } if (PENDING_OPENING_PULSE) { pulseOwnLands(PENDING_OPENING_PULSE); PENDING_OPENING_PULSE = null; } refresh(); maybeMoveInPrompt(); });
+  $('btn-myland').addEventListener('click', () => {
+    if (!S) return;
+    const me = viewerId(); if (!me) return;
+    centerViewOn(me); pulseOwnLands(me);
+  });
   $('turn-card').addEventListener('click', hideTurnCard);
   $('btn-victory-again').addEventListener('click', () => { $('victory-overlay').classList.add('hidden'); S = null; showScreen('screen-modes'); });
   // prompt
@@ -4883,6 +5114,30 @@ function wire() {
   svg.addEventListener('pointerup', endPointer);
   svg.addEventListener('pointercancel', endPointer);
   window.addEventListener('pointerup', endPointer); // backstop: a drag released outside the board never sticks
+  // long-press pour (B3): hold your own territory during placement and the units flow —
+  // a dial, not a slot machine. Moving the finger (a pan) or lifting it stops the pour.
+  let pourTimer = null, pourInt = null, pourTerr = null, pourStart = null, pourCid = null;
+  const stopPour = () => { clearTimeout(pourTimer); clearInterval(pourInt); pourTimer = pourInt = null; pourTerr = null; pourStart = null; };
+  svg.addEventListener('pointerdown', e => {
+    const tid = e.target && e.target.dataset ? e.target.dataset.terr : null;
+    if (!tid || !S || S.winner || PASS_OPEN || REPLAY_MODE || BOT_RUNNING || promptCb) return;
+    if (!((S.phase === 'place' || S.phase === 'attack') && S.toPlace > 0)) return;
+    const cid = curId(S); if (isBotId(cid)) return;
+    const cell = terrMap(S)[tid]; if (!cell || cell.owner !== cid) return;
+    pourTerr = tid; pourCid = cid; pourStart = { x: e.clientX, y: e.clientY };
+    clearTimeout(pourTimer);
+    pourTimer = setTimeout(() => {
+      pourInt = setInterval(() => {
+        if (!S || S.winner || S.toPlace <= 0 || curId(S) !== pourCid || !terrMap(S)[pourTerr] || terrMap(S)[pourTerr].owner !== pourCid) { stopPour(); return; }
+        SUPPRESS_CLICK = Date.now() + 350; // the release click must not place once more
+        const want = PLACE_AMT === 'all' ? S.toPlace : PLACE_AMT;
+        doAction({ type: 'place', terr: pourTerr, n: Math.min(want, S.toPlace) });
+      }, 115);
+    }, 450);
+  });
+  svg.addEventListener('pointermove', e => { if (pourStart && Math.hypot(e.clientX - pourStart.x, e.clientY - pourStart.y) > 10) stopPour(); });
+  window.addEventListener('pointerup', stopPour);
+  window.addEventListener('pointercancel', stopPour);
 }
 function renderClaimsOnly() {
   document.querySelectorAll('[data-claim-name]').forEach(inp => {
@@ -5514,6 +5769,18 @@ function sfxClatter() {
     src.connect(f); f.connect(g); g.connect(ac.destination); src.start(ac.currentTime + off);
   });
 }
+function sfxTurnSting() {
+  if (!sfxOn()) return;
+  const ac = ensureAudio(); if (!ac) return;
+  // a short two-note horn call — distinct from the victory chime and the dice clatter
+  [[392, 0], [523.25, 0.11]].forEach(([fr, off]) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = fr;
+    const t = ac.currentTime + off;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.38);
+  });
+}
 function sfxChime() {
   if (!sfxOn()) return;
   const ac = ensureAudio(); if (!ac) return;
@@ -5535,11 +5802,16 @@ function onBattleFx(e, st) {
   if (e.captured) setTimeout(() => capturePulse(e.to), 80);
 }
 function showDice(e, st) {
-  const now = performance.now(); if (now - LAST_DICE < 850) return; LAST_DICE = now;
+  // consume this battle's defender FIRST (noteRecap queued them in event order) — even a
+  // throttled-away display must not misalign the queue for the next battle
+  const queuedDef = DEF_QUEUE.length ? DEF_QUEUE.shift() : undefined;
+  const now = performance.now(); if (now - LAST_DICE < 520) return; LAST_DICE = now;
   const ov = $('dice-overlay'); if (!ov) return;
   sfxClatter();
+  const defPid = queuedDef !== undefined ? queuedDef : (st.terr[e.to] ? st.terr[e.to].owner : null);
   $('dice-atk-who').textContent = `${dispName(st, e.player)} ⚔ ${terrName(e.to)}`;
-  $('dice-def-who').textContent = `${terrName(e.to)} garrison`;
+  $('dice-def-who').textContent = defPid && defPid !== 'unknown' ? `${dispName(st, defPid)} defends` : `${terrName(e.to)} garrison`;
+  $('dice-verdict').textContent = '';
   const mk = rolls => rolls.map(r => `<span class="die">${DICE_FACES[r - 1] || '⚀'}</span>`).join('');
   $('dice-atk').innerHTML = mk(e.atkRolls); $('dice-def').innerHTML = mk(e.defRolls);
   ov.classList.remove('hidden'); ov.classList.add('rolling');
@@ -5553,9 +5825,13 @@ function showDice(e, st) {
     const pairs = Math.min(e.atkRolls.length, e.defRolls.length);
     const atkEls = $('dice-atk').children, defEls = $('dice-def').children;
     for (let i = 0; i < pairs; i++) { if (e.atkRolls[i] > e.defRolls[i]) atkEls[i].classList.add('win'); else defEls[i].classList.add('win'); }
+    // the verdict, said out loud (F6): who bled, and whether the land fell
+    $('dice-verdict').textContent = e.captured
+      ? `Attacker −${e.atkLoss} · Defender −${e.defLoss} — 🏴 ${terrName(e.to)} FALLS`
+      : `Attacker −${e.atkLoss} · Defender −${e.defLoss}`;
     clearTimeout(diceHideTimer);
-    diceHideTimer = setTimeout(() => ov.classList.add('hidden'), 1500);
-  }, 560);
+    diceHideTimer = setTimeout(() => ov.classList.add('hidden'), 1250);
+  }, 470);
 }
 function boardPulse(terrId, cls, radii) {
   const layer = $('ping-layer'); if (!layer) return;
