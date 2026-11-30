@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"/>
+<title>TEST MAP — War Between Worlds (sandbox)</title>
+<!-- TEST MAP (testmap lane): a standalone sandbox page, NOT part of the game.
+     The full Colossal Crusade board with the game's own camera and the game's own
+     attack arrows (arrowGeom / drawOneArrow, ported verbatim from client.js), but
+     no game: tap any territory and the arrows an attack from there would show are
+     drawn to every graph neighbour; tap a neighbour to hop. An ALL ROUTES toggle
+     draws every graph edge as a thin line. Purpose: a human can walk the whole
+     board and check every hop against the board in their head — in a real game
+     you only ever see arrows from land you own.
+     Data + art come from the sibling board-art.js (window.__LOB_MAP /
+     window.__LOB_BOARD_URI) in the deploy; in the source tree it falls back to
+     fetching map-cc-geo-candidate-v3.json + assets/board-earth-template-v3.png,
+     exactly like the dev client. The game never links here. -->
+<style>
+  :root{
+    --bronze:#8a6d2f; --bronze-hi:#c9a44a; --bronze-dk:#5d4a1e;
+    --gold:#d4af37; --gold-hi:#f0c75e;
+    --cream:#efe6cc; --cream-dim:#b3a888;
+    --danger:#e5484d;
+    --font-head:'Cinzel','Alegreya',Georgia,serif;
+    --tm-rh:118px;
+  }
+  html,body{margin:0; padding:0; height:100%; background:#171106; overflow:hidden;}
+  body{font-family:Arial, Helvetica, sans-serif; color:var(--cream);}
+  button{font-family:var(--font-head); cursor:pointer;}
+  .ghost-btn{background:linear-gradient(180deg,#2b2110,#1d1608); color:var(--cream); border:2px solid var(--bronze-dk);
+    border-radius:8px; padding:5px 11px; font-size:14px; box-shadow:0 2px 0 #000;}
+  .ghost-btn:active{transform:translateY(1px);}
+  /* ---- board chrome: the game's own structure (#game-screen > #board-region >
+     #game-flow > #board-panel > svg#board + .board-tools), so the game's camera
+     code (flowCap / flowBox / wireBoardGestures) runs unmodified. ---- */
+  #game-screen{position:fixed; left:0; right:0; top:0; bottom:calc(var(--tm-rh) + env(safe-area-inset-bottom));
+    display:flex; flex-direction:column;}
+  #board-region{position:relative; flex:1 1 auto; min-height:0; display:flex;}
+  #game-flow{flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; gap:4px;}
+  #board-panel{flex:1 1 auto; min-width:0; min-height:0; padding:4px 6px; display:flex; flex-direction:column;}
+  svg#board{flex:1 1 auto; min-height:0; width:100%; height:100%; display:block; border-radius:6px; touch-action:none; cursor:grab;
+    background:radial-gradient(700px 380px at 50% 40%, #e6d7ae 0%, #d9c69a 70%, #cbb582 100%);}
+  svg#board.dragging{cursor:grabbing;}
+  #board-panel, #board-region, #game-screen{touch-action:none;}
+  svg#board{user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;}
+  .board-tools{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:4px;}
+  .board-tools .ghost-btn{touch-action:manipulation;}
+  .board-tools .hint{flex:1 1 160px; font-size:11.5px; color:var(--cream-dim); line-height:1.3;}
+  /* portrait flow — the game's rules (index.html), verbatim where they touch the board */
+  #game-screen.flow{padding:3px 0;}
+  #game-screen.flow #game-flow{display:block; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:none;}
+  #game-screen.flow #game-flow::-webkit-scrollbar{display:none;}
+  #game-screen.flow #board-panel{display:block; padding:0; border:0; border-radius:0; background:none; box-shadow:none;}
+  #game-screen.flow svg#board{width:100%; height:56vh; border-radius:0;}
+  #game-screen.flow .board-tools{padding:3px 8px 0;}
+  /* ---- board SVG pieces: the game's styles (index.html), verbatim ---- */
+  svg#board .edge{stroke:#7a6535; stroke-width:1.3; opacity:.65;}
+  svg#board .edge.sea{stroke:#5d7290; stroke-width:1.6; stroke-dasharray:6 5; fill:none; opacity:.8;}
+  svg#board .terr-hit{fill:transparent; cursor:pointer;}
+  svg#board .terr-hit:active{fill:rgba(240,199,94,.28);}
+  svg#board .sel-ring{fill:none; stroke:#8a6d2f; stroke-width:3.4; pointer-events:none;}
+  svg#board .tgt-ring{fill:none; stroke:var(--danger); stroke-width:2.4; stroke-dasharray:4 3; pointer-events:none;}
+  svg#board .decor{pointer-events:none;}
+  svg#board .move-arrow{fill:#d4af37; stroke:#241a08; stroke-width:1.1; stroke-linejoin:round; pointer-events:none;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
+  /* ---- test-map-only pieces ---- */
+  svg#board .tm-hit{fill:#000; fill-opacity:0; stroke:none; cursor:pointer; pointer-events:all;}
+  svg#board .tm-route{stroke:#ffe14d; stroke-width:1.3; opacity:.55; pointer-events:none;}
+  svg#board .tm-route.sea{fill:none; stroke:#7fd4ff; stroke-width:1.6; stroke-dasharray:5 4; opacity:.75;}
+  .tm-toggle{display:inline-flex; align-items:center; gap:6px; font-family:var(--font-head); font-size:13.5px;
+    color:var(--cream); background:linear-gradient(180deg,#2b2110,#1d1608); border:2px solid var(--bronze-dk);
+    border-radius:8px; padding:4px 10px 4px 7px; box-shadow:0 2px 0 #000; cursor:pointer; touch-action:manipulation;}
+  .tm-toggle input{width:19px; height:19px; accent-color:var(--gold); margin:0;}
+  .tm-toggle.on{border-color:var(--gold-hi); color:#ffe9a3;}
+  /* ---- the readout: a fixed bar under the board, always visible ---- */
+  #tm-readout{position:fixed; left:0; right:0; bottom:0; height:calc(var(--tm-rh) + env(safe-area-inset-bottom));
+    box-sizing:border-box; padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#2b2110,#1d1608); border-top:2px solid var(--bronze-dk); z-index:50;}
+  #tm-line1{display:flex; align-items:baseline; gap:9px; white-space:nowrap; overflow:hidden;}
+  #tm-name{font-family:var(--font-head); font-size:21px; font-weight:700; color:var(--gold-hi); letter-spacing:.03em;
+    overflow:hidden; text-overflow:ellipsis;}
+  #tm-count{font-size:12.5px; color:var(--cream-dim); white-space:nowrap;}
+  #tm-line2{font-size:11px; color:var(--cream-dim); margin-top:1px;}
+  #tm-nbs{font-size:13.5px; line-height:1.35; color:var(--cream); margin-top:3px; max-height:56px; overflow-y:auto;}
+</style>
+</head>
+<body>
+<div id="game-screen">
+  <div id="board-region">
+    <div id="game-flow">
+      <div class="panel" id="board-panel">
+        <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="board-tools" id="tm-tools">
+          <button class="ghost-btn" id="btn-zoom-out">−</button>
+          <button class="ghost-btn" id="btn-zoom-in">+</button>
+          <button class="ghost-btn" id="btn-zoom-reset">Reset view</button>
+          <label class="tm-toggle" id="tm-routes-wrap"><input type="checkbox" id="tm-routes"/> All routes</label>
+          <div class="hint" id="tm-hint">TEST MAP — no game. Tap a land: its attack arrows draw. Tap a neighbour to hop there.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="tm-readout">
+  <div id="tm-line1"><span id="tm-name">Test Map</span><span id="tm-count"></span></div>
+  <div id="tm-line2"><span id="tm-id">nothing selected</span></div>
+  <div id="tm-nbs">Tap any territory — its arrows point to every neighbour it can attack. Tap a neighbour to hop there and keep walking the board.</div>
+</div>
+
+<script src="board-art.js"></script>
+<script>
+'use strict';
+/* ================= helpers + state (client.js) ================= */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+
+let MAP = null;                 // window.__LOB_MAP (deploy) or the fetched dev JSON
+let POS = {};                   // display positions — on the art map these ARE the data anchors
+let BASE_VB = { x: 0, y: 0, w: 1010, h: 570 };
+let POS_MAP = null;
+let viewBox = null, VIEW_MODE = 'cover', VIEW_FITTED = true;
+let SUPPRESS_CLICK = 0;
+const wrapDist = () => BASE_VB.w * 0.5;
+
+/* ================= the painted board frame (client.js, verbatim) ================= */
+function boardArtUri() { return window.__LOB_BOARD_URI || (window.__LOB_ASSETS && window.__LOB_ASSETS['board/earth-template-v3.png']) || 'assets/board-earth-template-v3.png'; }
+const ART_FRAME = { srcW: 1179, srcH: 663, x0: 3, spanX: 1171 };
+function artRect() {
+  const k = BASE_VB.w / ART_FRAME.spanX;
+  return { x: BASE_VB.x - ART_FRAME.x0 * k, y: BASE_VB.y, width: ART_FRAME.srcW * k, height: BASE_VB.h };
+}
+function polyPath(polys) {
+  if (!polys || !polys.length) return '';
+  return polys.map(ring => {
+    if (!ring || ring.length < 3) return '';
+    return 'M ' + ring.map(p => `${(+p[0]).toFixed(1)} ${(+p[1]).toFixed(1)}`).join(' L ') + ' Z';
+  }).join(' ');
+}
+/* computeLayout, art-map branch (client.js, verbatim): static board — anchors ARE
+   the layout, no spread, no Voronoi, no drift. (This page only ever loads the
+   Colossal Crusade art map, so the legacy-layout branch is not carried over.) */
+function computeLayout() {
+  if (POS_MAP === MAP && Object.keys(POS).length) return;
+  POS_MAP = MAP;
+  POS = {}; 
+  MAP.territories.forEach(t => { POS[t.id] = { x: t.x, y: t.y, ox: t.x, oy: t.y }; });
+  BASE_VB = { x: 0, y: 0, w: (MAP.board && MAP.board.width) || 1000, h: (MAP.board && MAP.board.height) || 600 };
+}
+/* neighboursOf (client.js, verbatim): borders plus reverse borders — the exact
+   set an attack fan-out is drawn over. */
+function neighboursOf(id) {
+  const out = new Set();
+  const byId = {}; MAP.territories.forEach(t => byId[t.id] = t);
+  const t = byId[id];
+  if (t) (t.borders || []).forEach(b => out.add(b));
+  MAP.territories.forEach(o => { if ((o.borders || []).includes(id)) out.add(o.id); });
+  return [...out];
+}
+
+/* ================= the move arrow (client.js, verbatim — arrows2) ================= */
+let ARROW_LAYER = null, ARROW_TOKEN = 0;
+function clearArrow() { ARROW_TOKEN++; if (ARROW_LAYER) ARROW_LAYER.innerHTML = ''; }
+function arrowGeom(a, b, vb, isWrap) {
+  const R1 = arr => arr.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]);
+  const build = (T, P, u) => {
+    const n = { x: -u.y, y: u.x };
+    const len = Math.hypot(P.x - T.x, P.y - T.y);
+    const headLen = Math.min(len, Math.min(14, Math.max(4.5, len * 0.45)));
+    const H = { x: P.x - u.x * headLen, y: P.y - u.y * headLen };
+    const headHW = Math.min(6.2, headLen * 0.55 + 1.2);
+    const shaftH = Math.min(3.0, headHW * 0.55), tailH = shaftH * 0.7;
+    return { pts: R1([[T.x + n.x * tailH, T.y + n.y * tailH], [H.x + n.x * shaftH, H.y + n.y * shaftH], [H.x + n.x * headHW, H.y + n.y * headHW], [P.x, P.y], [H.x - n.x * headHW, H.y - n.y * headHW], [H.x - n.x * shaftH, H.y - n.y * shaftH], [T.x - n.x * tailH, T.y - n.y * tailH]]),
+      tip: P, headBase: H, tail: T, dir: u, headLen };
+  };
+  if (isWrap) {
+    const dirOut = a.x < b.x ? -1 : 1;
+    const edgeOut = dirOut < 0 ? vb.x + 1 : vb.x + vb.w - 1;
+    const edgeIn = dirOut < 0 ? vb.x + vb.w - 1 : vb.x + 1;
+    const sx = a.x + dirOut * Math.min(14.5, Math.abs(edgeOut - a.x) * 0.5);
+    const exitPts = R1([[sx, a.y - 2.3], [edgeOut, a.y - 2.0], [edgeOut, a.y + 2.0], [sx, a.y + 2.3]]);
+    const enter = build({ x: edgeIn, y: b.y }, { x: b.x - dirOut * 20.5, y: b.y }, { x: dirOut, y: 0 });
+    return { kind: 'wrap', dirOut, exit: { pts: exitPts }, enter };
+  }
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+  const u = { x: dx / d, y: dy / d };
+  const tailOff = Math.min(14.5, d * 0.32), tipOff = Math.min(20.5, d * 0.38);
+  const g = build({ x: a.x + u.x * tailOff, y: a.y + u.y * tailOff }, { x: b.x - u.x * tipOff, y: b.y - u.y * tipOff }, u);
+  return { kind: 'arrow', pts: g.pts, tip: g.tip, headBase: g.headBase, tail: g.tail, dir: g.dir, headLen: g.headLen };
+}
+function isWrapPair(fromId, toId) {
+  const wl = MAP && MAP.wrap_edges;
+  if (wl && wl.length) return wl.some(([x, y]) => (x === fromId && y === toId) || (x === toId && y === fromId));
+  return Math.abs(POS[toId].x - POS[fromId].x) > wrapDist();
+}
+function drawOneArrow(fromId, toId) {
+  if (!ARROW_LAYER || !POS[fromId] || !POS[toId]) return;
+  const g = arrowGeom(POS[fromId], POS[toId], BASE_VB, isWrapPair(fromId, toId));
+  const P = pts => pts.map(p => p[0] + ',' + p[1]).join(' ');
+  if (g.kind === 'wrap') {
+    svgEl('polygon', { points: P(g.exit.pts), class: 'move-arrow wrap-stub', 'data-wrap': 'exit', 'data-edge': g.dirOut < 0 ? 'left' : 'right' }, ARROW_LAYER);
+    svgEl('polygon', { points: P(g.enter.pts), class: 'move-arrow wrap-stub', 'data-wrap': 'enter', 'data-edge': g.dirOut < 0 ? 'right' : 'left' }, ARROW_LAYER);
+  } else {
+    svgEl('polygon', { points: P(g.pts), class: 'move-arrow' }, ARROW_LAYER);
+  }
+}
+function buildArrowLayer(svg) {
+  ARROW_LAYER = svgEl('g', { id: 'arrow-layer' }, svg);
+}
+
+/* ================= the camera (client.js, verbatim) ================= */
+function applyViewBox() {
+  if (!viewBox) return;
+  const svg = $('board'); if (!svg) return;
+  if (flowOn()) flowBox(); else svg.style.height = '';
+  svg.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+}
+function coverView(b) {
+  const svg = $('board'); const r = svg ? svg.getBoundingClientRect() : null;
+  if (!r || r.width < 10 || r.height < 10) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  if (flowOn()) {
+    const cap = flowCap(); if (cap <= 0) return { x: b.x, y: b.y, w: b.w, h: b.h };
+    const w = Math.min(BASE_VB.w, b.w, b.h * r.width / cap);
+    const h = Math.min(w * cap / r.width, BASE_VB.h);
+    return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
+  }
+  const a = r.width / r.height, ba = b.w / b.h;
+  let w, h;
+  if (a < ba) { h = b.h; w = b.h * a; } else { w = b.w; h = b.w / a; }
+  return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
+}
+function containView(b) {
+  const svg = $('board'); const r = svg ? svg.getBoundingClientRect() : null;
+  if (!r || r.width < 10 || r.height < 10) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  if (flowOn()) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  const a = r.width / r.height, ba = b.w / b.h;
+  let w, h;
+  if (a > ba) { w = b.h * a; h = b.h; } else { w = b.w; h = b.w / a; }
+  return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
+}
+function fittedView() { return VIEW_MODE === 'contain' ? containView(BASE_VB) : coverView(BASE_VB); }
+function defaultView() { VIEW_FITTED = true; return fittedView(); }
+function flowOn() { const g = $('game-screen'); return !!(g && g.classList.contains('flow')); }
+function syncFlow() { const g = $('game-screen'); if (!g) return false; const on = window.innerWidth < window.innerHeight; g.classList.toggle('flow', on); return on; }
+function flowCap() {
+  const fl = $('game-flow'), svg = $('board'), panel = $('board-panel');
+  if (!fl || !svg || !panel || !fl.clientHeight) return 0;
+  return Math.max(120, fl.clientHeight - (panel.offsetHeight - svg.getBoundingClientRect().height));
+}
+function flowBox() {
+  const svg = $('board'); if (!svg || !viewBox) return false;
+  const W = svg.getBoundingClientRect().width, cap = flowCap(); if (W < 10 || cap <= 0) return false;
+  viewBox.w = Math.min(viewBox.w, BASE_VB.w);
+  const hpx = Math.round(Math.min(cap, W * BASE_VB.h / viewBox.w));
+  svg.style.height = hpx + 'px';
+  viewBox.h = viewBox.w * hpx / W;
+  return true;
+}
+function clampView() {
+  if (!viewBox) return;
+  if (viewBox.w >= BASE_VB.w) viewBox.x = BASE_VB.x + (BASE_VB.w - viewBox.w) / 2;
+  else viewBox.x = clamp(viewBox.x, BASE_VB.x - viewBox.w * 0.75, BASE_VB.x + BASE_VB.w - viewBox.w * 0.25);
+  if (viewBox.h >= BASE_VB.h) viewBox.y = BASE_VB.y + (BASE_VB.h - viewBox.h) / 2;
+  else viewBox.y = clamp(viewBox.y, BASE_VB.y - viewBox.h * 0.75, BASE_VB.y + BASE_VB.h - viewBox.h * 0.25);
+}
+function fitViewBox(soft) {
+  const svg = $('board'); if (!svg || !viewBox) return;
+  const r = svg.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
+  if (flowOn()) {
+    if (VIEW_FITTED && soft !== true) { viewBox = fittedView(); applyViewBox(); return; }
+    flowBox(); clampView(); applyViewBox(); return;
+  }
+  if (VIEW_FITTED) { viewBox = fittedView(); applyViewBox(); return; }
+  viewBox.h = viewBox.w * (r.height / r.width);
+  clampView(); applyViewBox();
+}
+function resetZoom() {
+  syncFlow();
+  VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = containView(BASE_VB); applyViewBox();
+  const fl = $('game-flow'); if (fl && flowOn()) fl.scrollTop = 0;
+}
+function zoomBy(f, px, py) {
+  if (!viewBox) return;
+  VIEW_FITTED = false;
+  const cx = px != null ? px : viewBox.x + viewBox.w / 2, cy = py != null ? py : viewBox.y + viewBox.h / 2;
+  if (flowOn()) {
+    const fx = (cx - viewBox.x) / viewBox.w, fy = (cy - viewBox.y) / viewBox.h;
+    viewBox.w = clamp(viewBox.w * f, 130, BASE_VB.w); flowBox();
+    viewBox.x = cx - fx * viewBox.w; viewBox.y = cy - fy * viewBox.h;
+    clampView(); applyViewBox();
+    if (viewBox.w >= BASE_VB.w - 0.5) { VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = fittedView(); applyViewBox(); }
+    return;
+  }
+  const nw = clamp(viewBox.w * f, 130, fittedView().w), s = nw / viewBox.w;
+  viewBox.x = cx - (cx - viewBox.x) * s; viewBox.y = cy - (cy - viewBox.y) * s; viewBox.w = nw;
+  fitViewBox();
+}
+/* ---- board gestures (client.js, verbatim): pointer-capture pan + snapshot pinch;
+   a tap is re-driven on pointerup to the territory under the DOWN target. ---- */
+function wireBoardGestures(svg) {
+  const pointers = new Map(); let pinchBase = null, dragMoved = 0, dragStart = null, dragVB = null;
+  let framePending = 0, framePan = null, framePinch = false;
+  const raf = cb => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : setTimeout(cb, 16));
+  const caf = id => (typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id));
+  const svgPoint = (clientX, clientY) => {
+    const r = svg.getBoundingClientRect();
+    return { x: viewBox.x + (clientX - r.left) / r.width * viewBox.w, y: viewBox.y + (clientY - r.top) / r.height * viewBox.h };
+  };
+  const applyPinch = (base, d, midClientX, midClientY, r) => {
+    VIEW_FITTED = false;
+    const maxW = flowOn() ? BASE_VB.w : fittedView().w;
+    viewBox.w = clamp(base.w * base.d / d, 130, maxW);
+    if (flowOn()) flowBox(); else viewBox.h = viewBox.w * (r.height / r.width);
+    viewBox.x = base.world.x - (midClientX - r.left) / r.width * viewBox.w;
+    viewBox.y = base.world.y - (midClientY - r.top) / r.height * viewBox.h;
+    clampView(); applyViewBox();
+    if (flowOn() && viewBox.w >= BASE_VB.w - 0.5) { VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = fittedView(); applyViewBox(); }
+  };
+  const applyFrame = () => {
+    framePending = 0;
+    const pan = framePan, pinch = framePinch; framePan = null; framePinch = false;
+    if (!viewBox) return;
+    const r = svg.getBoundingClientRect(); if (r.width < 10) return;
+    if (pinch && pointers.size === 2 && pinchBase && pinchBase.world) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d > 0 && pinchBase.d > 0) applyPinch(pinchBase, d, (a.x + b.x) / 2, (a.y + b.y) / 2, r);
+    } else if (pan && pointers.size === 1 && dragStart && dragVB) {
+      viewBox.x = dragVB.x - (pan.x - dragStart.x) * dragVB.w / r.width;
+      viewBox.y = dragVB.y - (pan.y - dragStart.y) * dragVB.w / r.width;
+      clampView(); applyViewBox();
+    }
+  };
+  const schedule = () => { if (!framePending) framePending = raf(applyFrame); };
+  const flushFrame = () => { if (framePending) { caf(framePending); applyFrame(); } };
+  svg.addEventListener('wheel', e => { if (!viewBox) return; e.preventDefault(); const p = svgPoint(e.clientX, e.clientY); zoomBy(Math.exp(e.deltaY * 0.0016), p.x, p.y); }, { passive: false });
+  const noBrowserZoom = e => { e.preventDefault(); };
+  [svg, svg.closest ? svg.closest('#board-panel') : null, svg.closest ? svg.closest('#board-region') : null].forEach(t => { if (t) ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => t.addEventListener(n, noBrowserZoom, { passive: false })); });
+  svg.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
+  const slopFor = t => (t === 'mouse' ? 5 : 12);
+  let downType = 'touch';
+  let tapDown = null, noTap = false, promoted = false;
+  const terrOf = t => { const n = t && (t.dataset && t.dataset.terr ? t : (t.closest ? t.closest('[data-terr]') : null)); return n && n.dataset ? n.dataset.terr : null; };
+  svg.addEventListener('pointerdown', e => {
+    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { promoted = false; noTap = false; downType = e.pointerType || 'touch'; tapDown = e.button > 0 ? null : { id: e.pointerId, target: e.target, x: e.clientX, y: e.clientY, type: downType }; }
+    else { noTap = true; tapDown = null; }
+    dragMoved = 0;
+    if (pointers.size === 1) { dragStart = { x: e.clientX, y: e.clientY }; dragVB = viewBox ? { ...viewBox } : null; }
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchBase = { d: Math.hypot(a.x - b.x, a.y - b.y), w: viewBox ? viewBox.w : 0, world: viewBox ? svgPoint((a.x + b.x) / 2, (a.y + b.y) / 2) : null }; }
+  });
+  const grabCapture = () => pointers.forEach((_, id) => { try { svg.setPointerCapture(id); } catch (err) { /* noop */ } });
+  svg.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId) || !viewBox) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = svg.getBoundingClientRect(); if (r.width < 10) return;
+    if (pointers.size === 2) {
+      framePinch = true; schedule(); promoted = true; tapDown = null;
+      SUPPRESS_CLICK = Date.now() + 300; svg.classList.add('dragging'); grabCapture();
+    } else if (pointers.size === 1) {
+      if (!dragStart || !dragVB) return;
+      dragMoved = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
+      if (dragMoved > slopFor(downType)) {
+        promoted = true; tapDown = null;
+        VIEW_FITTED = false;
+        framePan = { x: e.clientX, y: e.clientY }; schedule();
+        SUPPRESS_CLICK = Date.now() + 300; svg.classList.add('dragging'); grabCapture();
+      }
+    }
+  });
+  const endPointer = e => {
+    flushFrame(); pointers.delete(e.pointerId);
+    if (!pointers.size) { svg.classList.remove('dragging'); pinchBase = null; dragMoved = 0; dragStart = null; dragVB = null; }
+    else if (pointers.size === 1 && pinchBase) {
+      const rest = [...pointers.values()][0];
+      pinchBase = null; dragStart = { x: rest.x, y: rest.y }; dragVB = viewBox ? { ...viewBox } : null; dragMoved = 1e9;
+    }
+  };
+  svg.addEventListener('pointerup', e => {
+    const td = tapDown; tapDown = null;
+    if (td && td.id === e.pointerId && !noTap && !promoted && pointers.size === 1 && pointers.has(e.pointerId)) {
+      const ux = Number.isFinite(e.clientX) ? e.clientX : pointers.get(e.pointerId).x, uy = Number.isFinite(e.clientY) ? e.clientY : pointers.get(e.pointerId).y;
+      const tid = Math.hypot(ux - td.x, uy - td.y) <= slopFor(td.type) ? terrOf(td.target) : null;
+      if (tid) { onTerrClick(tid, e); SUPPRESS_CLICK = Math.max(SUPPRESS_CLICK, Date.now() + 60); }
+    }
+    endPointer(e);
+  });
+  svg.addEventListener('pointercancel', e => { tapDown = null; endPointer(e); });
+  window.addEventListener('pointerup', endPointer);
+  return pointers;
+}
+
+/* ================= the sandbox board build =================
+   buildBoardStatic's art branch (client.js), verbatim where it draws: the art,
+   the faint sea-route lines and the wrap stubs the game itself draws. The
+   territory nodes differ on purpose (see buildTestTerrNodes). */
+let TM_NODES = {};
+let ROUTES_LAYER = null;
+function buildTestBoard() {
+  const svg = $('board'); svg.innerHTML = '';
+  computeLayout();
+  VIEW_MODE = window.innerWidth >= window.innerHeight ? 'contain' : 'cover';
+  viewBox = defaultView(); applyViewBox();
+  const ar = artRect();
+  const img = svgEl('image', { href: boardArtUri(), x: ar.x, y: ar.y, width: ar.width, height: ar.height, preserveAspectRatio: 'none', class: 'board-art decor' }, svg);
+  try { img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', boardArtUri()); } catch (e) { /* href alone is enough in modern browsers */ }
+  const byIdA = {}; MAP.territories.forEach(t => byIdA[t.id] = t);
+  const SEA_LINE_ROUTES = new Set(('borneo|java borneo|luzon borneo|mindanao borneo|sulawesi borneo|sumatra britain|france britain|iceland britain|ireland california|hawaii central-siberia|yamal central-america|cuba cuba|puerto-rico cuba|southeast cuba|southern-mexico eastern-siberia|lena-delta greenland|iceland greenland|quebec gulf-of-guinea|northeast-brazil iceland|norway japan-north|japan-south japan-north|sakhalin japan-south|korea java|mindanao java|sulawesi java|sumatra luzon|mindanao luzon|southern-china madagascar|mozambique maghreb|spain manchuria|sakhalin mindanao|sulawesi myanmar|sumatra new-guinea|queensland new-guinea|sulawesi north-island|south-island northern-india|sri-lanka sakha|sakhalin south-island|southeast-australia south-island|tasmania southeast-australia|tasmania sri-lanka|sumatra').split(' '));
+  const gE = svgEl('g', {}, svg);
+  const seenA = new Set();
+  MAP.territories.forEach(t => (t.borders || []).forEach(b => {
+    const key = [t.id, b].sort().join('|'); if (seenA.has(key) || !byIdA[b]) return; seenA.add(key);
+    const o = byIdA[b], pt = POS[t.id], po = POS[b];
+    if (Math.abs(t.x - o.x) > wrapDist()) {
+      const midY = (pt.y + po.y) / 2 - 26;
+      const left = pt.x < po.x ? pt : po, right = pt.x < po.x ? po : pt;
+      svgEl('path', { d: `M ${left.x} ${left.y} Q ${BASE_VB.x + 6} ${midY} ${BASE_VB.x - 26} ${midY}`, class: 'edge sea' }, gE);
+      svgEl('path', { d: `M ${BASE_VB.x + BASE_VB.w + 26} ${midY} Q ${BASE_VB.x + BASE_VB.w - 6} ${midY} ${right.x} ${right.y}`, class: 'edge sea' }, gE);
+    } else if (SEA_LINE_ROUTES.has(key)) {
+      svgEl('line', { x1: pt.x, y1: pt.y, x2: po.x, y2: po.y, class: 'edge', opacity: 0.26 }, gE);
+    }
+  }));
+  const gTerrA = svgEl('g', { id: 'terr-layer' }, svg);
+  buildTestTerrNodes(gTerrA);
+  ROUTES_LAYER = buildRoutesLayer(svg);
+  buildArrowLayer(svg);
+}
+/* Territory nodes for the sandbox: NO chips, NO owners — the traced polygon is
+   the tap target (the game taps chips; here the whole landmass must be tappable,
+   including the big Russian territories whose chip is a speck on the land), plus
+   the game's own anchor hit circle (r15) and the game's sel/tgt rings. */
+function buildTestTerrNodes(layer) {
+  TM_NODES = {};
+  MAP.territories.forEach(t => {
+    const p = POS[t.id] || t;
+    const g = svgEl('g', {}, layer);
+    svgEl('path', { d: polyPath(t.polys), class: 'tm-hit', 'data-terr': t.id }, g);
+    const selRing = svgEl('circle', { cx: p.x, cy: p.y, r: 19, class: 'sel-ring' }, g); selRing.style.display = 'none';
+    const tgtRing = svgEl('circle', { cx: p.x, cy: p.y, r: 17, class: 'tgt-ring' }, g); tgtRing.style.display = 'none';
+    svgEl('circle', { cx: p.x, cy: p.y, r: 15, class: 'terr-hit', 'data-terr': t.id }, g);
+    TM_NODES[t.id] = { selRing, tgtRing };
+  });
+}
+/* ALL ROUTES: every graph edge as a thin line over the art — land borders
+   included. Wrap edges run off the frame edge and back in, the way the board's
+   own printed stubs run. Lines, never arrows (239 edges of arrows = hairball). */
+function buildRoutesLayer(svg) {
+  const g = svgEl('g', { id: 'routes-layer' }, svg);
+  g.style.display = 'none';
+  const seen = new Set();
+  MAP.territories.forEach(t => (t.borders || []).forEach(b => {
+    const key = [t.id, b].sort().join('|'); if (seen.has(key) || !POS[b]) return; seen.add(key);
+    const pt = POS[t.id], po = POS[b];
+    if (Math.abs(t.x - byIdTerr(b).x) > wrapDist()) {
+      const midY = (pt.y + po.y) / 2 - 26;
+      const left = pt.x < po.x ? pt : po, right = pt.x < po.x ? po : pt;
+      svgEl('path', { d: `M ${left.x} ${left.y} Q ${BASE_VB.x + 6} ${midY} ${BASE_VB.x - 26} ${midY}`, class: 'tm-route sea' }, g);
+      svgEl('path', { d: `M ${BASE_VB.x + BASE_VB.w + 26} ${midY} Q ${BASE_VB.x + BASE_VB.w - 6} ${midY} ${right.x} ${right.y}`, class: 'tm-route sea' }, g);
+    } else {
+      svgEl('line', { x1: pt.x, y1: pt.y, x2: po.x, y2: po.y, class: 'tm-route' }, g);
+    }
+  }));
+  return g;
+}
+const TM_BY_ID = {};
+function byIdTerr(id) { return TM_BY_ID[id] || { x: 0, y: 0, name: id }; }
+
+/* ================= selection: the sandbox's only verb =================
+   Mirrors the game's attack fan-out (armFanout): select -> gold sel-ring on the
+   source, dashed tgt-rings on the targets, one real arrow per target. Here every
+   graph neighbour is a target, and tapping any territory simply re-selects —
+   so tapping a neighbour IS the hop. */
+let SEL = null;
+function onTerrClick(id, ev) {
+  if (Date.now() < SUPPRESS_CLICK) return; // that "click" was the end of a pan/pinch drag
+  selectTerr(id);
+}
+function selectTerr(id) {
+  if (!TM_NODES[id]) return;
+  SEL = id;
+  for (const tid in TM_NODES) { TM_NODES[tid].selRing.style.display = 'none'; TM_NODES[tid].tgtRing.style.display = 'none'; }
+  TM_NODES[id].selRing.style.display = '';
+  clearArrow();
+  const nbs = neighboursOf(id);
+  nbs.forEach(n => {
+    if (TM_NODES[n]) TM_NODES[n].tgtRing.style.display = '';
+    drawOneArrow(id, n);
+  });
+  const t = byIdTerr(id);
+  $('tm-name').textContent = t.name;
+  $('tm-count').textContent = nbs.length + (nbs.length === 1 ? ' neighbour' : ' neighbours');
+  $('tm-id').textContent = 'id: ' + id;
+  $('tm-nbs').textContent = nbs.map(n => byIdTerr(n).name).join('  ·  ');
+  window.__TM_STATE = { sel: id, neighbours: nbs.slice() };
+}
+
+/* ================= boot ================= */
+async function boot() {
+  try {
+    if (window.__LOB_MAP) MAP = window.__LOB_MAP;
+    else {
+      const res = await fetch('map-cc-geo-candidate-v3.json');
+      if (!res.ok) throw new Error('map fetch failed: ' + res.status);
+      MAP = await res.json();
+    }
+  } catch (e) {
+    $('tm-name').textContent = 'Test Map failed to load';
+    $('tm-nbs').textContent = String(e && e.message || e);
+    return;
+  }
+  MAP.territories.forEach(t => TM_BY_ID[t.id] = t);
+  syncFlow();
+  buildTestBoard();
+  wireBoardGestures($('board'));
+  $('btn-zoom-in').addEventListener('click', () => zoomBy(0.78));
+  $('btn-zoom-out').addEventListener('click', () => zoomBy(1.28));
+  $('btn-zoom-reset').addEventListener('click', resetZoom);
+  $('tm-routes').addEventListener('change', e => {
+    if (ROUTES_LAYER) ROUTES_LAYER.style.display = e.target.checked ? '' : 'none';
+    $('tm-routes-wrap').classList.toggle('on', !!e.target.checked);
+    window.__TM_ROUTES = !!e.target.checked;
+  });
+  window.addEventListener('resize', () => { syncFlow(); fitViewBox(); });
+  window.addEventListener('load', () => fitViewBox());
+  window.__TM_STATE = { sel: null, neighbours: [] };
+  window.__TM_READY = true;
+}
+boot();
+</script>
+</body>
+</html>
