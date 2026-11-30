@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261130T032043Z-cf66108f -->
-<script>window.__WBW_BUILD="wbw-20261130T032043Z-cf66108f";</script>
+<!-- WBW_BUILD wbw-20261130T105724Z-b2e96d65 -->
+<script>window.__WBW_BUILD="wbw-20261130T105724Z-b2e96d65";</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -78,7 +78,6 @@
   .gold-btn.gated:hover, .ghost-btn.gated:hover{border-color:var(--bronze); color:#ffe9a3;}
   /* press states: every tap answers within a frame — there is no hover on touch */
   .gold-btn:active:not(:disabled):not(.gated), .ghost-btn:active:not(:disabled):not(.gated){transform:translateY(2px); box-shadow:0 1px 0 #000, inset 0 1px 0 #ffe9a333;}
-  .rail-tab:active{transform:translateY(2px);}
   .slot:active{transform:translateY(1px);}
   .mode-card:active{transform:translateY(2px) !important;}
   .map-card:active, .map-tab:active, .chat-tab:active, .stamp-btn:active, .gif-tile:active,
@@ -396,7 +395,19 @@
   #game-head{display:flex; align-items:center; gap:10px; margin:0 2px 2px; flex:0 0 auto; position:relative; z-index:60;}
   #game-head #btn-home{flex:0 0 auto; padding:5px 11px; min-height:34px; display:inline-flex; align-items:center; gap:6px; font-family:var(--font-head); letter-spacing:.08em;}
   #game-title{font-size:17px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  #board-region{position:relative; flex:1 1 auto; min-height:0; display:flex; gap:6px;}
+  /* THE TAB ROW (v2.0.4, Tom 19:12): CHAT / CARDS / LOG / TABLE / ARCADE ride the header row, right-aligned — icon + label.
+     It sits above the board region (outside the drawer's anchor), so with a drawer open the other tabs stay tappable. */
+  #tab-row{display:flex; gap:3px; margin-left:auto; flex:0 0 auto; position:relative; z-index:61;}
+  .hd-tab{position:relative; width:38px; padding:2px 0 1px; background:linear-gradient(180deg,var(--wood2),var(--wood));
+    border:2px solid var(--bronze-dk); border-radius:8px; color:var(--cream); box-shadow:0 2px 0 #000;}
+  .hd-tab .ic-svg{width:16px; height:16px; display:block; margin:0 auto;}
+  .hd-tab label{display:block; font-size:7px; letter-spacing:.02em; font-weight:700; color:var(--cream-dim); margin-top:1px; line-height:1; font-family:var(--font-head); text-align:center; white-space:nowrap; pointer-events:none;}
+  .hd-tab.on{border-color:var(--gold-hi); color:#ffe9a3;}
+  .hd-tab:active{transform:translateY(2px);}
+  /* v2.0.4: no rail column — #board-region is the drawer's anchor, #game-flow is the board screen's flow (board panel, then the
+     player table section). Desktop/landscape: a fixed-height column exactly as before (the panel flexes, the table is capped). */
+  #board-region{position:relative; flex:1 1 auto; min-height:0; display:flex;}
+  #game-flow{flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; gap:4px;}
   #board-panel{flex:1 1 auto; min-width:0; min-height:0; padding:4px 6px; display:flex; flex-direction:column;}
   svg#board{flex:1 1 auto; min-height:0; width:100%; height:100%; display:block; border-radius:6px; touch-action:none; cursor:grab;
     background:radial-gradient(700px 380px at 50% 40%, #e6d7ae 0%, #d9c69a 70%, #cbb582 100%);}
@@ -412,13 +423,8 @@
   svg#board .units{font-family:Arial, Helvetica, sans-serif; font-weight:800; fill:#fff; text-anchor:middle; pointer-events:none;
     paint-order:stroke; stroke:#000; stroke-width:2px;}
   svg#board .badge{stroke:#241a08; stroke-width:1.6; cursor:pointer;}
-  svg#board .tlabel{font-family:var(--font-body); font-weight:600; fill:#fff6da; text-anchor:middle; pointer-events:none;
-    paint-order:stroke; stroke:#2a1e08; stroke-width:3px; stroke-linejoin:round; letter-spacing:.02em;}
-  svg#board .hl-mark{fill:rgba(255,205,46,.30); stroke:#ffcf3f; stroke-width:3.2; pointer-events:none;
+  svg#board .hl-mark{fill:none; stroke:#ffcf3f; stroke-width:3.2; pointer-events:none;
     filter:drop-shadow(0 0 5px rgba(255,190,30,.85));}
-  svg#board:not(.show-names) .tlabel{display:none;}
-  svg#board.vb-nolabels .tlabel{display:none;}
-  svg#board.vb-noclabels .clabel{display:none;}
   svg#board .sel-ring{fill:none; stroke:#8a6d2f; stroke-width:3.4; pointer-events:none;}
   svg#board .tgt-ring{fill:none; stroke:var(--danger); stroke-width:2.4; stroke-dasharray:4 3; pointer-events:none;}
   svg#board .clabel{font-family:var(--font-head); fill:#3a2a10; text-anchor:middle; pointer-events:none; opacity:.95;
@@ -428,10 +434,10 @@
      the TABLE drawer now. The hint takes its own slim line under the row. */
   .board-tools{display:flex; gap:6px; align-items:center; padding:3px 4px 0; flex-wrap:wrap; flex:0 0 auto;}
   .board-tools .ghost-btn{padding:5px 10px; font-size:12.5px;}
-  /* PLAYER TABLE (v2.0.2 Item 15, Tom 18:25): in-flow in the tools row. Portrait = a strip of presence lights that rides the
-     free space right of the tool buttons (ZERO added height — the board-share floor holds); tap expands the full table UP over
-     the board. Desktop = the full table, in flow under the hint. */
-  #ptable{flex:1 1 0; min-width:0; order:0;}
+  /* PLAYER TABLE (v2.0.2 Item 15, Tom 18:25; v2.0.4 Item 7: re-homed). A SECTION of the board screen's flow, directly under the
+     board panel (board -> table). Portrait = the strip of presence lights, tap expands the full table IN FLOW (no overlay).
+     Desktop = the full table, under the board panel, capped at 26vh. */
+  #ptable{flex:0 0 auto; min-width:0; padding:0 6px;}
   #pt-strip{display:flex; align-items:center; gap:2px; width:100%; min-width:0; padding:5px 6px; overflow:hidden;}
   #pt-strip b{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; margin-left:3px;}
   .pt-lt{flex:0 0 auto; width:8px; height:8px; border-radius:50%; border:2px solid var(--c); box-sizing:border-box; display:inline-block;}
@@ -439,7 +445,7 @@
   .pt-lt.cur{box-shadow:0 0 0 2px var(--gold-hi);}
   .pt-lt.dead{opacity:.35;}
   #pt-full{display:none; font-size:12px; background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk); border-radius:8px; padding:3px 6px;}
-  #ptable.open #pt-full{display:block; position:absolute; left:0; right:0; bottom:100%; margin-bottom:4px; z-index:38; box-shadow:0 4px 14px #000a;}
+  #ptable.open #pt-full{display:block; margin-top:4px;}
   .pt-r{display:grid; grid-template-columns:18px 14px minmax(0,1fr) 38px 58px 78px 74px; gap:5px; align-items:center; padding:2px 0; line-height:16px;}
   .pt-r>*{font-style:normal; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .pt-r b{font-weight:700;}
@@ -453,28 +459,14 @@
     .board-tools .ghost-btn{padding:5px 8px; font-size:12px;}
     .board-tools .bt-txt{display:none;} /* icon-only My land / Ping on phones — the row fits on one line */
   }
-  #terr-chip{position:absolute; left:8px; top:8px; z-index:34; max-width:min(330px,78%); display:flex; gap:8px; align-items:flex-start;
-    background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk); border-radius:9px;
-    box-shadow:0 4px 14px #000; padding:9px 11px; font-size:13.5px;}
-  #terr-chip button{padding:2px 8px;}
   #turn-card{position:absolute; top:10px; left:50%; transform:translateX(-50%); width:min(330px,92%); z-index:45;
     margin:0; cursor:pointer; box-shadow:0 10px 30px #000c; animation:cardin .3s ease-out;}
   @keyframes cardin{from{opacity:0; transform:translateX(-50%) translateY(-10px) scale(.96); box-shadow:0 0 0 3px var(--gold-hi), 0 10px 30px #000c;} to{opacity:1; transform:translateX(-50%) translateY(0) scale(1); box-shadow:0 10px 30px #000c;}}
   body.reduce-motion #turn-card{animation:none;}
-  /* the rail is DOCKED (v2.0.1): a slim in-flow strip beside the board — the
-     board flexes narrower and NOTHING overlays the map. It still rides above
-     the drawer (z 37 > 36): with a drawer open the other tabs stay tappable
-     and swap the drawer directly — no close-first dance */
-  #tab-rail{flex:0 0 46px; z-index:37; display:flex; flex-direction:column; gap:6px; justify-content:center;}
-  .rail-tab{position:relative; width:46px; padding:6px 1px 5px; background:linear-gradient(180deg,var(--wood2),var(--wood));
-    border:2px solid var(--bronze-dk); border-radius:9px; color:var(--cream); box-shadow:0 3px 0 #000;}
-  .rail-tab .ic-svg{width:19px; height:19px;}
-  .rail-tab label{display:block; font-size:8.5px; letter-spacing:.1em; font-weight:700; color:var(--cream-dim); margin-top:2px; font-family:var(--font-head);}
-  .rail-tab.on{border-color:var(--gold-hi); color:#ffe9a3;}
-  .rail-badge{position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; border-radius:10px; background:#a33c2a;
-    color:#ffe9c9; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 5px; border:1.5px solid #120b04;}
-  /* width leaves the 46px docked rail strip (+ gap) exposed on phones, so the drawer never covers its own rail */
-  #drawer{position:absolute; top:0; right:0; bottom:0; width:min(345px, calc(100% - 54px)); z-index:36; transform:translateX(106%);
+  .tab-badge{position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; border-radius:9px; background:#a33c2a; z-index:2;
+    color:#ffe9c9; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 4px; border:1.5px solid #120b04;}
+  /* v2.0.4: the tabs live in the header row now (above this region), so the drawer needs no exposed strip */
+  #drawer{position:absolute; top:0; right:0; bottom:0; width:min(345px, calc(100% - 10px)); z-index:36; transform:translateX(106%);
     transition:transform .25s ease; display:flex; flex-direction:column; background:linear-gradient(180deg,#170e04,#0d0903);
     border-left:3px solid var(--bronze-dk); box-shadow:-8px 0 24px #000a;}
   #drawer.open{transform:none;}
@@ -499,6 +491,10 @@
   #tbar-hand .card-chip small{display:inline; font-size:10.5px; line-height:14px;}
   #tbar-hand.set-ready .card-chip{border-color:var(--gold-hi);}
   #tbar-row2.hidden{display:none;} /* row 2 collapses entirely when nothing contextual exists */
+  /* v2.0.4 Item 5: row 2 in its FULLEST state (Cards + placed readout + Drop + Apply + Undo All) is wider than a phone, so the
+     draft cluster is ONE unit (#tbar-draft) that wraps under Cards as a whole — never clipped, never split mid-cluster. */
+  #tbar-row2{flex-wrap:wrap; column-gap:6px; row-gap:3px;}
+  #tbar-draft{display:flex; align-items:center; gap:5px; min-width:0; flex:0 1 auto;}
   #tbar-phases{display:flex; gap:0; border:2px solid var(--bronze-dk); border-radius:8px; overflow:hidden; flex:0 0 auto;}
   .tseg{background:linear-gradient(180deg,#2b2110,#1d1608); color:var(--cream-dim); border:0; border-right:1.5px solid var(--bronze-dk);
     padding:6px 11px; font-weight:700; font-size:12.5px; letter-spacing:.05em; box-shadow:none; border-radius:0; font-family:var(--font-head); white-space:nowrap;}
@@ -523,7 +519,11 @@
   @media (max-width:760px){
     #tbar-clock{font-size:13.5px;}
     .tseg{padding:6px 8px; font-size:11.5px;}
-    #tbar-placed{font-size:11.5px;}
+    #tbar-placed{font-size:11px;}
+    #tbar-cards{padding:4px 7px; font-size:11.5px;}
+    #tbar-inc-wrap{font-size:11px; gap:3px;}
+    #tbar-inc{padding:2px 3px; font-size:12px;}
+    #tbar-apply, #tbar-remove, #tbar-cancel{padding:4px 8px; font-size:11.5px;}
   }
   /* ---------- THE MOVE PANEL (v2.0) ---------- */
   #move-panel{position:absolute; z-index:60; width:min(318px,94%); padding:10px 12px;
@@ -706,7 +706,7 @@
   @keyframes boardshake{0%{transform:translate(0,0);} 20%{transform:translate(-3px,1px);} 45%{transform:translate(3px,-1px);} 70%{transform:translate(-1.5px,0);} 100%{transform:translate(0,0);}}
   .die.settled{animation:dicesettle .3s ease-out;}
   @keyframes dicesettle{0%{transform:translateY(-7px) scale(1.14);} 55%{transform:translateY(1px) scale(.95);} 100%{transform:translateY(0) scale(1);}}
-  .rail-badge.pop{animation:badgepop .45s ease;}
+  .tab-badge.pop{animation:badgepop .45s ease;}
   @keyframes badgepop{0%{transform:scale(1);} 40%{transform:scale(1.5);} 100%{transform:scale(1);}}
   #bot-chip{position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:44; pointer-events:none;
     background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk); border-radius:20px;
@@ -788,12 +788,29 @@
     .home-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(440px,1fr));}
     .home-sub{grid-template-columns:repeat(3,1fr);} }
 
+  /* ---------- v2.0.4 PORTRAIT FLOW (Tom 19:12-19:16, WarGear's phone layout) ----------
+     #game-screen.flow is set by the client when innerWidth < innerHeight. The board is FULL-BLEED (no frame, no side padding)
+     and lives in a FLOWING column, not a fixed-height box: board panel -> player table (then CHAT, which stays the CHAT tab).
+     The client sizes the svg's HEIGHT from the view (natural aspect at full-fit, capped at the screen's height when zoomed in),
+     so the art never sits in a box taller than itself — no parchment bands. */
+  #game-screen.flow{padding:3px 0;}
+  #game-screen.flow #game-head{margin:0 6px 2px; gap:6px;}
+  #game-screen.flow #game-head #btn-home{padding:5px 8px; gap:4px;}
+  @media (max-width:480px){ #game-screen.flow #game-title{display:none;} } /* the five tabs own the header row's right side; HOME + tabs = 293px at 360 */
+  #game-screen.flow #turn-bar{margin:0 4px 4px; padding:3px 6px;}
+  #game-screen.flow #replay-bar{margin-left:4px; margin-right:4px;}
+  #game-screen.flow #game-flow{display:block; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-width:none;}
+  #game-screen.flow #game-flow::-webkit-scrollbar{display:none;}
+  #game-screen.flow #board-panel{display:block; padding:0; border:0; border-radius:0; background:none; box-shadow:none;}
+  #game-screen.flow svg#board{width:100%; height:56vh; border-radius:0;}
+  #game-screen.flow .board-tools{padding:3px 8px 0;}
+  #game-screen.flow #ptable{margin-top:4px; padding-bottom:8px;}
+
   /* ---------- desktop / widescreen (min-width:1024px): USE the space ----------
      One build, two form factors — the phone composition above is untouched.
      Menus widen, the select stage breathes, and the drawer becomes a true side
      panel: the board panel yields 392px and the DOCKED rail rides the panel's
-     new right edge with it (v2.0.1: the rail is in-flow, so it shifts by
-     margin rather than by right offset). */
+     new right edge with it (v2.0.4: the rail is gone — the flow column yields the margin). */
   @media (min-width:1024px){
     .shell{max-width:1240px;}
     .fit-screen .shell{padding:16px 22px 18px;}
@@ -814,18 +831,14 @@
     #cont-list{max-height:46vh;}
     .record-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
     #drawer{width:380px;}
-    #ptable{flex:1 1 100%; order:2;}
     #pt-strip{display:none;}
     #pt-full{display:block; max-height:26vh; overflow-y:auto;}
-    #board-panel{transition:margin-right .25s ease;}
-    #board-region.drawer-open #board-panel{margin-right:392px;}
-    #tab-rail{transition:margin-right .25s ease;}
-    #board-region.drawer-open #tab-rail{margin-right:392px;}
+    #game-flow{transition:margin-right .25s ease;}
+    #board-region.drawer-open #game-flow{margin-right:392px;}
     /* the arcade drawer widens on desktop — the cabinet presents at a usable
        size instead of a phone-width strip (the phone drawer is untouched) */
     #drawer.arcade-wide{width:548px;}
-    #board-region.arcade-open #board-panel{margin-right:560px;}
-    #board-region.arcade-open #tab-rail{margin-right:560px;}
+    #board-region.arcade-open #game-flow{margin-right:560px;}
     #dice-overlay{bottom:calc(20px + env(safe-area-inset-bottom));}
   }
   @media (min-width:1600px){
@@ -857,7 +870,7 @@
 <section id="screen-title" class="screen">
   <div class="montage" id="title-montage"></div>
   <div class="montage-shade"></div>
-  <div class="version-tag">Ver. 2.0.3</div>
+  <div class="version-tag">Ver. 2.0.4</div>
   <div class="title-inner">
     <img class="hero-logo" src="data:image/jpeg;base64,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" alt="WAR BETWEEN WORLDS"
          onerror="this.style.display='none';document.getElementById('title-fallback').classList.remove('hidden')">
@@ -866,7 +879,7 @@
     </div>
     <div class="press-start chiseled">CLICK TO CONTINUE</div>
   </div>
-  <div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.3</div>
+  <div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.4</div>
 </section>
 
 <!-- ================= 0 · HOME (the landing screen — FLOW.md "The home screen") ================= -->
@@ -1199,9 +1212,6 @@
         <div class="fld"><label>MUSIC</label>
           <label class="chk"><input type="checkbox" id="app-music"> War Between Worlds loop</label>
         </div>
-        <div class="fld"><label>TERRITORY NAMES</label>
-          <label class="chk"><input type="checkbox" id="app-terrnames"> Show names on the board</label>
-        </div>
         <div class="fld"><label>SOUND EFFECTS</label>
           <label class="chk"><input type="checkbox" id="app-sfx"> Dice rolls and battle sounds</label>
         </div>
@@ -1311,7 +1321,7 @@
 
 <!-- ================= 7 · THE GAME ================= -->
 <div id="game-screen" class="hidden">
-  <div id="game-head"><button class="ghost-btn" id="btn-home"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v9.5h4.5v-5.5h3v5.5H18V10"/></svg> HOME</button><div id="game-title" class="chiseled"></div></div>
+  <div id="game-head"><button class="ghost-btn" id="btn-home"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v9.5h4.5v-5.5h3v5.5H18V10"/></svg> HOME</button><div id="game-title" class="chiseled"></div><div id="tab-row"><button class="hd-tab" data-drawer="chat"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H9.5L5 19.5v-3.5H4z"/><path d="M7.5 9.5h9M7.5 12.5h5.5"/></svg><span class="tab-badge hidden" id="badge-chat">0</span><label>CHAT</label></button><button class="hd-tab" data-drawer="cards"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><rect x="5.5" y="3.8" width="12.5" height="16.5" rx="2" transform="rotate(-4 12 12)"/><circle cx="11.5" cy="11.5" r="2.2"/></svg><span class="tab-badge hidden" id="badge-cards">!</span><label>CARDS</label></button><button class="hd-tab" data-drawer="log"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v3l3 .5V10z"/><path d="M7 10.2 18.5 5.5v13L7 13.8"/><path d="M10 14.5c.3 2.3 1.3 3.8 3 4.5"/></svg><label>LOG</label></button><button class="hd-tab" data-drawer="players"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><path d="M7 4v7.5h9V4"/><path d="M7 11.5V20M16 11.5V20M7 15.5h9"/></svg><label>TABLE</label></button><button class="hd-tab" data-drawer="arcade"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M7.5 7h9"/><circle cx="9.3" cy="14.8" r="1.7"/><path d="M9.3 13.1v-1.6M15 12.8h.01M17.2 15.4h.01M14.6 16.8h.01"/></svg><label>ARCADE</label></button></div></div>
   <!-- THE TURN BAR (v2.0, Tom's ruling — a hybrid: WarGear's utility grafted onto
        our chrome; v2.0.1: two rows, and the ONLY phase UI — the legacy bottom
        action bar is gone). Row 1: the phase segment with live counts + the
@@ -1332,16 +1342,18 @@
     </div>
     <div class="tbar-row" id="tbar-row2">
       <button id="tbar-cards" title="Your troop cards">Cards (0)</button>
-      <span id="tbar-placed"></span>
-      <label id="tbar-inc-wrap" class="hidden">Drop
-        <select id="tbar-inc" aria-label="Units per tap">
-          <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-          <option value="5">5</option><option value="10">10</option><option value="25">25</option>
-          <option value="50">50</option><option value="ALL">ALL</option>
-        </select>
-      </label>
-      <button class="apply-btn hidden" id="tbar-apply">Apply</button>
-      <button class="ghost-btn hidden" id="tbar-remove">Undo All</button>
+      <div id="tbar-draft" class="hidden">
+        <span id="tbar-placed"></span>
+        <label id="tbar-inc-wrap" class="hidden">Drop
+          <select id="tbar-inc" aria-label="Units per tap">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="5">5</option><option value="10">10</option><option value="25">25</option>
+            <option value="50">50</option><option value="ALL">ALL</option>
+          </select>
+        </label>
+        <button class="apply-btn hidden" id="tbar-apply">Apply</button>
+        <button class="ghost-btn hidden" id="tbar-remove">Undo All</button>
+      </div>
       <span style="flex:1"></span>
       <button class="ghost-btn hidden" id="tbar-cancel">Cancel</button>
     </div>
@@ -1373,6 +1385,7 @@
   </div>
 
   <div id="board-region">
+    <div id="game-flow">
     <div class="panel" id="board-panel">
       <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
       <div id="bot-feed" class="hidden" title="Tap to skip to the end of this turn">
@@ -1385,9 +1398,10 @@
         <button class="ghost-btn" id="btn-zoom-reset">Reset view</button>
         <button class="ghost-btn" id="btn-myland" title="Frame your own lands"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><path d="M12 2.8v3.8M12 17.4v3.8M2.8 12h3.8M17.4 12h3.8"/></svg><span class="bt-txt" id="myland-txt"> My land</span></button>
         <button class="ghost-btn" id="btn-ping" title="Arm a ping, then tap a territory — the table sees the marker"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-6.2-5.6-6.2-10.4a6.2 6.2 0 1 1 12.4 0C18.2 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/></svg><span class="bt-txt"> Ping</span></button>
-        <div id="ptable" class="hidden"><button class="ghost-btn" id="pt-strip" aria-expanded="false"></button><div id="pt-full"></div></div>
         <div class="hint" id="board-hint"></div>
       </div>
+    </div>
+    <div id="ptable" class="hidden"><button class="ghost-btn" id="pt-strip" aria-expanded="false"></button><div id="pt-full"></div></div>
     </div>
 
     <!-- THE MOVE PANEL (v2.0): attack options / Transfer / Fortify — one panel,
@@ -1395,14 +1409,6 @@
     <div id="move-panel" class="hidden">
       <div id="mp-head"><span id="mp-title"></span><button class="ghost-btn" id="mp-x" aria-label="Close"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div id="mp-body"></div>
-    </div>
-
-    <div id="terr-chip" class="hidden">
-      <div style="flex:1;min-width:0">
-        <div id="terr-info">Tap a territory to inspect it.</div>
-        <div id="terr-actions" class="hidden" style="margin-top:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"></div>
-      </div>
-      <button class="ghost-btn" id="terr-chip-x"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
 
     <div id="turn-card" class="panel hidden">
@@ -1415,13 +1421,6 @@
 
     <div id="bot-chip" class="hidden"></div>
 
-    <div id="tab-rail">
-      <button class="rail-tab" data-drawer="chat"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H9.5L5 19.5v-3.5H4z"/><path d="M7.5 9.5h9M7.5 12.5h5.5"/></svg><span class="rail-badge hidden" id="badge-chat">0</span><label>CHAT</label></button>
-      <button class="rail-tab" data-drawer="cards"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><rect x="5.5" y="3.8" width="12.5" height="16.5" rx="2" transform="rotate(-4 12 12)"/><circle cx="11.5" cy="11.5" r="2.2"/></svg><span class="rail-badge hidden" id="badge-cards">!</span><label>CARDS</label></button>
-      <button class="rail-tab" data-drawer="log"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5v3l3 .5V10z"/><path d="M7 10.2 18.5 5.5v13L7 13.8"/><path d="M10 14.5c.3 2.3 1.3 3.8 3 4.5"/></svg><label>LOG</label></button>
-      <button class="rail-tab" data-drawer="players"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><path d="M7 4v7.5h9V4"/><path d="M7 11.5V20M16 11.5V20M7 15.5h9"/></svg><label>TABLE</label></button>
-      <button class="rail-tab" data-drawer="arcade"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3" width="15" height="18" rx="2"/><path d="M7.5 7h9"/><circle cx="9.3" cy="14.8" r="1.7"/><path d="M9.3 13.1v-1.6M15 12.8h.01M17.2 15.4h.01M14.6 16.8h.01"/></svg><label>ARCADE</label></button>
-    </div>
 
     <div id="drawer">
       <div class="drawer-head"><span id="drawer-title" class="chiseled">Panel</span><button class="ghost-btn" id="drawer-close"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1887,6 +1886,26 @@
     var s = state.settings;
     var t;
 
+    // HOTFIX F-2: every territory id an action carries must be a real
+    // territory of THIS game's map. Territory lookups (state.terr[id],
+    // the adjacency map) are plain-object dictionaries, so an id that
+    // resolves through the prototype chain ("__proto__", "constructor",
+    // "toString", ...) used to pass the unknown-territory / ownership /
+    // adjacency checks below, create phantom territories, and write
+    // onto Object.prototype. Validate against the map's id set — this
+    // closes the whole class, not a blocklist of names.
+    var terrIds = Object.create(null);
+    for (var ti = 0; ti < state.map.territories.length; ti++) {
+      terrIds[state.map.territories[ti].id] = true;
+    }
+    var idFields = ["terr", "from", "to"];
+    for (var fi = 0; fi < idFields.length; fi++) {
+      var idv = action[idFields[fi]];
+      if (idv !== undefined && idv !== null && terrIds[idv] !== true) {
+        return fail("unknown territory");
+      }
+    }
+
     switch (action.type) {
       case "place":
         if (state.phase !== "place" && state.phase !== "attack") {
@@ -1951,6 +1970,18 @@
         return OK;
 
       case "trade":
+        // HOTFIX F-1: trade yield lands in toPlace, and `place` is legal
+        // only in the place/attack phases (audit 3.7 — attack-phase
+        // placement exists so trade units can be placed mid-turn). A
+        // fortify-phase trade stranded the units: endTurn and endPhase
+        // both reject while toPlace > 0 and fortifying never spends
+        // them, so with backToAttack:false (the CC preset) the game
+        // bricked permanently. Gate trade to the phases where its yield
+        // can be placed. Forced post-elimination trades call
+        // performTrade directly and are unaffected.
+        if (state.phase !== "place" && state.phase !== "attack") {
+          return fail("can only trade during place/attack phase");
+        }
         if (!findTrade(cur.cards)) return fail("no valid card set to trade");
         return OK;
 
@@ -3070,7 +3101,7 @@
  *   { schema: 1,
  *     legacyClaimedBy: emailLower | null,   // who inherited the pre-profile device settings
  *     profiles: { [emailLower]: { v: 1, updatedAt: ms, prefs: {
- *         music: bool (default FALSE), territoryNames: bool (default false),
+ *         music: bool (default FALSE),  (territoryNames was retired in v2.0.4 — territory labels no longer exist; a stored value is dropped on load)
  *         volume: 0-100 (55), sfx: bool (default FALSE),
  *         musicChosen / sfxChosen: bool (false) — v2.0.2 audio-off ruling: written ONLY by an actual toggle
  *         (speaker button / Settings); a stored music/sfx value with no marker is a legacy auto-saved
@@ -3085,7 +3116,7 @@
 (function (global) {
   'use strict';
   var KEY = 'wbw_prefs_v1', SCHEMA = 1;
-  var DEFAULTS = { music: false, musicChosen: false, territoryNames: false, volume: 55, sfx: false, sfxChosen: false, brightness: 100, largeText: false, calm: false, speed: 'cinematic' };
+  var DEFAULTS = { music: false, musicChosen: false, volume: 55, sfx: false, sfxChosen: false, brightness: 100, largeText: false, calm: false, speed: 'cinematic' };
   var SPEEDS = ['cinematic', 'fast', 'instant'];
 
   function defaults() { return JSON.parse(JSON.stringify(DEFAULTS)); }
@@ -3094,7 +3125,7 @@
   /* coerce anything stored into a valid prefs object (unknown keys dropped, bad values -> default) */
   function sanitize(p) {
     var o = defaults(); p = (p && typeof p === 'object') ? p : {};
-    ['music', 'territoryNames', 'sfx', 'largeText', 'calm', 'musicChosen', 'sfxChosen'].forEach(function (k) { if (typeof p[k] === 'boolean') o[k] = p[k]; });
+    ['music', 'sfx', 'largeText', 'calm', 'musicChosen', 'sfxChosen'].forEach(function (k) { if (typeof p[k] === 'boolean') o[k] = p[k]; });
     /* audio is OFF unless the player deliberately chose it: a channel value without its chosen-marker is a legacy default */
     if (o.musicChosen !== true) o.music = false;
     if (o.sfxChosen !== true) o.sfx = false;
@@ -5457,8 +5488,9 @@
    WAR BETWEEN WORLDS — client
    Flow: Title → Modes → Character Select → Galaxy (star chart) → Map Select
          → Settings (War Ledger) → Board.  Music loop runs across all screens.
-   Engine: window.LOB_ENGINE (engine.js). If it failed to load, a bundled
-   fallback engine speaking the SAME contract keeps the draft playable.
+   Engine: window.LOB_ENGINE (engine.js) is the ONLY engine. There is no bundled
+   copy: if engine.js failed to load, the game stops visibly (engineStop) and
+   never starts.
    ========================================================================== */
 'use strict';
 
@@ -5590,168 +5622,8 @@ function buildFallbackMap() {
     territories: raw.map(r => ({ id: r[0], name: r[0].replace(/([a-z])([A-Z])/g, '$1 $2'), continent: contOf[r[0]], x: r[2], y: r[3], borders: r[4] })) };
 }
 
-/* ---------------- fallback engine (REAL engine.js contract) ---------------- */
-const FALLBACK_ENGINE = (() => {
-  const DEFAULT_SETTINGS = { incomeDivisor: 3, incomeMin: 5, cardValues: [5], handLimit: 5, elimBonus: 10,
-    cardCapture: true, reserveCapture: true, fortifyCount: 3, fortifyType: 'bordered', backToAttack: true,
-    fog: 'medium', deckSuits: 3, deckPerSuit: 14, wilds: 2, maxReserves: 15 };
-  const clone = o => JSON.parse(JSON.stringify(o));
-  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function incomeFor(state, pid) {
-    const owned = Object.keys(state.terr).filter(id => state.terr[id].owner === pid);
-    let inc = Math.max(state.settings.incomeMin, Math.floor(owned.length / state.settings.incomeDivisor));
-    (state.map.continents || []).forEach(c => { if (c.territories.every(t => state.terr[t] && state.terr[t].owner === pid)) inc += c.bonus; });
-    return inc;
-  }
-  function isSet(a, b, c) {
-    const cards = [a, b, c]; if (cards.includes('W')) return true;
-    return (a === b && b === c) || (a !== b && b !== c && a !== c);
-  }
-  function findTrade(cards) {
-    for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) for (let k = j + 1; k < cards.length; k++)
-      if (isSet(cards[i], cards[j], cards[k])) return [cards[i], cards[j], cards[k]];
-    return null;
-  }
-  const tradeValue = state => state.settings.cardValues[Math.min(state.tradesUsed, state.settings.cardValues.length - 1)];
-  function createGame(map, players, settings, seed) {
-    const st = { map, settings: Object.assign({}, DEFAULT_SETTINGS, settings || {}), players: [], terr: {},
-      turnIdx: 0, phase: 'place', toPlace: 0, tradesUsed: 0, fortifiesUsed: 0, capturedThisTurn: false,
-      lastCapture: null, deck: [], discard: [], rngState: (seed == null ? 1234567 : seed) >>> 0, winner: null, log: [] };
-    const rand = rng(st.rngState);
-    const suits = ['A', 'B', 'C'].slice(0, st.settings.deckSuits);
-    suits.forEach(s => { for (let i = 0; i < st.settings.deckPerSuit; i++) st.deck.push(s); });
-    for (let i = 0; i < st.settings.wilds; i++) st.deck.push('W');
-    for (let i = st.deck.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [st.deck[i], st.deck[j]] = [st.deck[j], st.deck[i]]; }
-    st.players = players.map(p => ({ id: p.id, name: p.name, color: p.color, cards: [], reserves: 0, alive: true }));
-    const ids = map.territories.map(t => t.id);
-    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-    const per = Math.floor(ids.length / st.players.length);
-    ids.forEach((id, i) => {
-      if (i < per * st.players.length) st.terr[id] = { owner: st.players[i % st.players.length].id, units: 3 };
-      else st.terr[id] = { owner: 'neutral', units: 2 };
-    });
-    st.toPlace = incomeFor(st, st.players[0].id);
-    st.rngState = Math.floor(rand() * 4294967296);
-    return st;
-  }
-  function err(state, reason, action) { return { state, events: [{ type: 'error', reason, action }] }; }
-  function applyAction(state, action) {
-    const s = clone(state); const ev = [];
-    const me = s.players[s.turnIdx]; if (!me || s.winner) return err(state, 'game over', action);
-    const P = id => s.players.find(p => p.id === id);
-    const rand = rng(s.rngState); const roll = () => 1 + Math.floor(rand() * 6);
-    const finish = () => { s.rngState = Math.floor(rand() * 4294967296); s.log = (s.log || []).concat(ev); return { state: s, events: ev }; };
-    const borders = (a, b) => { const t = s.map.territories.find(x => x.id === a); return t && t.borders.includes(b); };
-    const doTrade = (player, forced) => {
-      const set = findTrade(player.cards); if (!set) return false;
-      set.forEach(c => { player.cards.splice(player.cards.indexOf(c), 1); s.discard.push(c); });
-      const v = tradeValue(s); s.tradesUsed++;
-      if (player.id === me.id) s.toPlace += v; else player.reserves += v;
-      ev.push({ type: 'trade', player: player.id, cards: set, value: v, forced: !!forced }); return true;
-    };
-    switch (action.type) {
-      case 'place': {
-        if (s.phase !== 'place' && s.phase !== 'attack') return err(state, 'cannot place now', action);
-        const t = s.terr[action.terr];
-        if (!t || t.owner !== me.id || action.n < 1 || action.n > s.toPlace) return err(state, 'illegal placement', action);
-        t.units += action.n; s.toPlace -= action.n; ev.push({ type: 'place', player: me.id, terr: action.terr, n: action.n }); return finish();
-      }
-      case 'attack': {
-        if (s.phase !== 'attack' || s.toPlace > 0) return err(state, 'must finish placing first', action);
-        const f = s.terr[action.from], t = s.terr[action.to];
-        if (!f || !t || f.owner !== me.id || t.owner === me.id || f.units < 2 || !borders(action.from, action.to)) return err(state, 'illegal attack', action);
-        s.lastCapture = null;
-        // v2.0 dice commitment, clamped to the same bounds the real engine enforces
-        const atkN = action.dice != null ? Math.max(1, Math.min(3, action.dice, f.units - 1)) : Math.min(3, f.units - 1), defN = Math.min(2, t.units);
-        const atkRolls = Array.from({ length: atkN }, roll).sort((a, b) => b - a);
-        const defRolls = Array.from({ length: defN }, roll).sort((a, b) => b - a);
-        let atkLoss = 0, defLoss = 0;
-        for (let i = 0; i < Math.min(atkN, defN); i++) { if (atkRolls[i] > defRolls[i]) defLoss++; else atkLoss++; }
-        f.units -= atkLoss; t.units -= defLoss;
-        const captured = t.units === 0;
-        ev.push({ type: 'battle', player: me.id, from: action.from, to: action.to, atkRolls, defRolls, atkLoss, defLoss, captured });
-        if (captured) {
-          const victim = P(t.owner); const moveIn = atkN; f.units -= moveIn; t.owner = me.id; t.units = moveIn;
-          s.capturedThisTurn = true; s.lastCapture = { from: action.from, to: action.to };
-          ev.push({ type: 'capture', player: me.id, from: action.from, to: action.to, moveIn });
-          if (victim && victim.id !== 'neutral' && !Object.values(s.terr).some(x => x.owner === victim.id)) {
-            victim.alive = false;
-            let bonus = s.settings.elimBonus, rc = 0;
-            if (s.settings.reserveCapture) { rc = victim.reserves; bonus += rc; victim.reserves = 0; }
-            let lost = 0;
-            if (s.settings.maxReserves != null && me.reserves + bonus > s.settings.maxReserves) { lost = me.reserves + bonus - s.settings.maxReserves; bonus -= lost; }
-            me.reserves += bonus;
-            let cc = 0;
-            if (s.settings.cardCapture) { cc = victim.cards.length; me.cards.push(...victim.cards); victim.cards = []; }
-            ev.push({ type: 'elimination', player: victim.id, by: me.id, bonus: s.settings.elimBonus, reservesCaptured: rc, reservesLost: lost, cardsCaptured: cc });
-            while (me.cards.length > s.settings.handLimit && doTrade(me, true)) { /* forced cascade */ }
-          }
-          const aliveLeft = s.players.filter(p => p.alive);
-          if (aliveLeft.length === 1) { s.winner = aliveLeft[0].id; ev.push({ type: 'win', player: s.winner }); }
-        }
-        return finish();
-      }
-      case 'moveIn': {
-        if (!s.lastCapture) return err(state, 'no capture to reinforce', action);
-        const f = s.terr[s.lastCapture.from], t = s.terr[s.lastCapture.to];
-        if (action.n < 1 || f.units - 1 < action.n) return err(state, 'illegal move-in', action);
-        f.units -= action.n; t.units += action.n;
-        ev.push({ type: 'moveIn', player: me.id, from: s.lastCapture.from, to: s.lastCapture.to, n: action.n });
-        s.lastCapture = null; return finish();
-      }
-      case 'fortify': {
-        if (s.phase !== 'fortify') return err(state, 'not the fortify phase', action);
-        if (s.fortifiesUsed >= s.settings.fortifyCount) return err(state, 'no fortifies left', action);
-        const f = s.terr[action.from], t = s.terr[action.to];
-        if (!f || !t || f.owner !== me.id || t.owner !== me.id || action.n < 1 || f.units - 1 < action.n) return err(state, 'illegal fortify', action);
-        // v2.0.2 ONE HOP (Tom 18:36): adjacency only, regardless of settings.fortifyType (mirrors engine.js)
-        const ok = borders(action.from, action.to);
-        if (!ok) return err(state, 'no path for fortify', action);
-        f.units -= action.n; t.units += action.n; s.fortifiesUsed++; s.lastCapture = null;
-        ev.push({ type: 'fortify', player: me.id, from: action.from, to: action.to, n: action.n }); return finish();
-      }
-      case 'trade': {
-        if (!doTrade(me, false)) return err(state, 'no tradeable set', action);
-        return finish();
-      }
-      case 'endPhase': {
-        s.lastCapture = null;
-        if (s.phase === 'place') { if (s.toPlace > 0) return err(state, 'units still to place', action); s.phase = 'attack'; }
-        else if (s.phase === 'attack') s.phase = 'fortify';
-        else if (s.phase === 'fortify' && s.settings.backToAttack) s.phase = 'attack';
-        else return err(state, 'fortify is the last phase; use endTurn', action);
-        ev.push({ type: 'phase', player: me.id, phase: s.phase }); return finish();
-      }
-      case 'endTurn': {
-        if (s.capturedThisTurn && s.deck.length) { const card = s.deck.pop(); me.cards.push(card); ev.push({ type: 'draw', player: me.id, card }); }
-        let idx = s.turnIdx;
-        do { idx = (idx + 1) % s.players.length; } while (!s.players[idx].alive);
-        s.turnIdx = idx; const np = s.players[idx];
-        const inc = incomeFor(s, np.id); const conv = np.reserves; np.reserves = 0;
-        s.toPlace = inc + conv; s.phase = 'place'; s.fortifiesUsed = 0; s.capturedThisTurn = false; s.lastCapture = null;
-        ev.push({ type: 'income', player: np.id, amount: inc, reservesConverted: conv });
-        ev.push({ type: 'turn', player: np.id });
-        return finish();
-      }
-    }
-    return err(state, 'unknown action', action);
-  }
-  function viewFor(state, pid) {
-    const s = clone(state); const fog = s.settings.fog;
-    if (!fog || fog === 'none' || !pid) return s;
-    const mine = new Set(Object.keys(s.terr).filter(id => s.terr[id].owner === pid));
-    const near = new Set(mine);
-    mine.forEach(id => { const t = s.map.territories.find(x => x.id === id); (t ? t.borders : []).forEach(b => near.add(b)); });
-    Object.keys(s.terr).forEach(id => {
-      if (!near.has(id)) { s.terr[id].units = -1; if (fog === 'heavy') s.terr[id].owner = 'unknown'; }
-    });
-    return s;
-  }
-  return { createGame, applyAction, incomeFor, findTrade, viewFor, DEFAULT_SETTINGS, NEUTRAL_ID: 'neutral', WILD: 'W' };
-})();
-
-const ENGINE = window.LOB_ENGINE || FALLBACK_ENGINE;
-const USING_FALLBACK_ENGINE = !window.LOB_ENGINE;
+/* ---------------- engine binding: engine.js only — no bundled copy; missing engine = visible stop (engineStop) ---------------- */
+const ENGINE = window.LOB_ENGINE;
 
 /* ---------------- game / flow state ---------------- */
 let MAP = null;                 // loaded map json (or fallback)
@@ -5784,6 +5656,7 @@ const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').
 let PLACE_INC = 1;                     // staged-placement increment per tap: 1|2|3|5|10|25|50|'ALL'
 let DRAFT = {};                        // terrId -> staged units awaiting Apply
 let MOVE_PANEL = null;                 // open move panel: {kind:'attack'|'transfer'|'fortify', from, to, n}
+let TRANSFER_LOCK = null;              // {pair, at, gid}: the capture whose move-in is DECIDED (Tom 22:36 — one decision per capture, any amount)
 let FANOUT = null;                     // v2.0.1: an armed move source {kind:'attack'|'fortify', from, targets:[ids]} — arrows fan out to every legal target
 let TURN_GATES = { ep: false, et: false, epReason: '', etReason: '' }; // phase-line gates, computed in refresh(), painted by renderTurnBar()
 let VIS_CIRCLES = {};                  // terrId -> total rendered as a provisional CIRCLE chip (draft + open transfer/fortify panel)
@@ -6054,6 +5927,7 @@ function showGame() {
   $('game-screen').classList.remove('hidden');
   document.body.classList.add('noscroll'); // the board screen is a fixed app shell — the page itself never scrolls
   window.scrollTo(0, 0);
+  syncFlow();
   requestAnimationFrame(() => fitViewBox());
 }
 const bgm = () => $('bgm');
@@ -6385,7 +6259,7 @@ function enterBoard() {
   $('link-panel-blurb').textContent = MODE === 'online'
     ? 'When your turn is done, copy the link and send it to the next general. Their board wakes up exactly where you left it.'
     : 'Finished your turn? Copy the link and send it to the next general — their board updates from it.';
-  resetZoom(); // first entry lands on the fitted view (A0-6) — the board fills its frame
+  openView(); // v2.0.4: ANY game (new or resumed) opens FILLED — the full-fit (RESET VIEW) is the on-demand view, not the opening one
   maybePassScreen(true);
   if (!isBotId(curId(S))) { if (PASS_OPEN) PENDING_TURN_CARD = curId(S); else showTurnCard(curId(S)); }
   refresh(true);
@@ -6431,6 +6305,7 @@ function frameIds(ids) {
   if (viewBox.w < 220) { // the tap-target floor: never frame tighter than 220 units across
     const cx = viewBox.x + viewBox.w / 2, cy = viewBox.y + viewBox.h / 2, a = viewBox.w / viewBox.h;
     viewBox.w = 220; viewBox.h = 220 / a; viewBox.x = cx - 110; viewBox.y = cy - viewBox.h / 2;
+    if (flowOn() && flowBox()) viewBox.y = cy - viewBox.h / 2; // the flow sizes its own box — re-centre on the framed lands
   }
   clampView(); applyViewBox();
 }
@@ -6612,14 +6487,28 @@ function buildBoardStatic() {
   viewBox = defaultView(); applyViewBox();
   if (mapIsArt()) {
     /* THE PAINTED BOARD: the image is the map — continent tints, continent
-       lettering and the ocean are baked in. The client draws only the graph
-       edges (faint, as before), the territory nodes (borders from polys,
-       chips on anchors), the move arrow and the FX layer. No Voronoi, no
-       owner-colour land fill: ownership reads from the chip alone. */
+       lettering and the ocean are baked in. The client draws only the SEA
+       routes' edges (faint, as before), the territory nodes (borders from
+       polys, chips on anchors), the move arrow and the FX layer. No Voronoi,
+       no owner-colour land fill: ownership reads from the chip alone.
+       Item 5 (Tom 22:45): NO drawn line between LAND neighbours — a straight
+       anchor-to-anchor line across a shared border reads as a jump to a
+       territory it does not border; the shared border IS the connection, as
+       on the real board. Lines remain only for the open-water routes (the
+       ones the art itself prints as dot chains). The traced rings cannot
+       classify this on their own — at straits they nearly touch (Britain–
+       France ring distance 1.26 units vs a genuine land border at 0.57), so
+       the route list is explicit: the sea routes of the match-pass audit
+       (GEOMETRY-REPORT §5, post-Caribbean-fix), minus the 3 wrap routes
+       (drawn as stubs above) and minus the 2 contact crossings
+       (anatolia↔eastern-balkans at the Bosphorus, horn-of-africa↔yemen at
+       Bab el-Mandeb) whose coasts touch in the art — an anchor line there
+       would lie across land, the exact defect being removed. */
     const ar = artRect();
     const img = svgEl('image', { href: boardArtUri(), x: ar.x, y: ar.y, width: ar.width, height: ar.height, preserveAspectRatio: 'none', class: 'board-art decor' }, svg);
     try { img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', boardArtUri()); } catch (e) { /* href alone is enough in modern browsers */ }
     const byIdA = {}; MAP.territories.forEach(t => byIdA[t.id] = t);
+    const SEA_LINE_ROUTES = new Set(('borneo|java borneo|luzon borneo|mindanao borneo|sulawesi borneo|sumatra britain|france britain|iceland britain|ireland california|hawaii central-siberia|yamal central-america|cuba cuba|puerto-rico cuba|southeast cuba|southern-mexico eastern-siberia|lena-delta greenland|iceland greenland|quebec gulf-of-guinea|northeast-brazil iceland|norway japan-north|japan-south japan-north|sakhalin japan-south|korea java|mindanao java|sulawesi java|sumatra luzon|mindanao luzon|southern-china madagascar|mozambique maghreb|spain manchuria|sakhalin mindanao|sulawesi myanmar|sumatra new-guinea|queensland new-guinea|sulawesi north-island|south-island northern-india|sri-lanka sakha|sakhalin south-island|southeast-australia south-island|tasmania southeast-australia|tasmania sri-lanka|sumatra').split(' '));
     const gE = svgEl('g', {}, svg);
     const seenA = new Set();
     MAP.territories.forEach(t => (t.borders || []).forEach(b => {
@@ -6630,7 +6519,7 @@ function buildBoardStatic() {
         const left = pt.x < po.x ? pt : po, right = pt.x < po.x ? po : pt;
         svgEl('path', { d: `M ${left.x} ${left.y} Q ${BASE_VB.x + 6} ${midY} ${BASE_VB.x - 26} ${midY}`, class: 'edge sea' }, gE);
         svgEl('path', { d: `M ${BASE_VB.x + BASE_VB.w + 26} ${midY} Q ${BASE_VB.x + BASE_VB.w - 6} ${midY} ${right.x} ${right.y}`, class: 'edge sea' }, gE);
-      } else {
+      } else if (SEA_LINE_ROUTES.has(key)) {
         svgEl('line', { x1: pt.x, y1: pt.y, x2: po.x, y2: po.y, class: 'edge', opacity: 0.26 }, gE);
       }
     }));
@@ -6721,14 +6610,11 @@ function buildTerrNodes(layer) {
        puffs are gone. Fog on the painted board is the flat dark veil on the
        wash alone (see renderBoard). */
     const unitsTx = svgEl('text', { x: p.x, y: p.y + 4.8, 'font-size': 13, class: 'units' }, g);
-    // name anchor: the painted board's data carries its own (nameX/nameY, the
-    // proof's placement); legacy maps hang the name under the chip
-    const nameTx = svgEl('text', { x: ART && t.nameX != null ? t.nameX : p.x, y: ART && t.nameY != null ? t.nameY + 11 : p.y + 24, 'font-size': 10.5, class: 'tlabel' }, g);
-    nameTx.textContent = t.name || '';
+    // v2.0.4 (Tom 19:13): NO territory-name labels on any board — the only words on a map are continent names
     const selRing = svgEl('circle', { cx: p.x, cy: p.y, r: 19, class: 'sel-ring' }, g);
     const tgtRing = svgEl('circle', { cx: p.x, cy: p.y, r: 17, class: 'tgt-ring' }, g);
     const hit = svgEl('circle', { cx: p.x, cy: p.y, r: ART ? 15 : 24, class: 'terr-hit', 'data-terr': t.id }, g);
-    TERR_NODES[t.id] = { g, wash, hl, badge, halo, badgeCirc, unitsTx, nameTx, selRing, tgtRing, hit, p };
+    TERR_NODES[t.id] = { g, wash, hl, badge, halo, badgeCirc, unitsTx, selRing, tgtRing, hit, p };
     badge.addEventListener('click', ev => onTerrClick(t.id, ev));
     badgeCirc.addEventListener('click', ev => onTerrClick(t.id, ev));
     badge.addEventListener('contextmenu', ev => onTerrUnstage(t.id, ev));
@@ -6740,11 +6626,9 @@ function buildTerrNodes(layer) {
 function applyViewBox() {
   if (!viewBox) return;
   const svg = $('board'); if (!svg) return;
+  // v2.0.4: territory names are gone, so nothing yields to the continent words any more — they stay up at every zoom
+  if (flowOn()) flowBox(); else svg.style.height = '';   // portrait flow: the box is sized from the view (see flowBox)
   svg.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
-  // name tags are for playable zooms; at deep zoom-out they collide into noise and yield
-  // to the continent labels, which yield in turn at full-map fit (WarGear standard).
-  svg.classList.toggle('vb-nolabels', viewBox.w > 560);
-  svg.classList.toggle('vb-noclabels', viewBox.w > 880);
 }
 /* A0-6 THE FIT: the default view COVERS the frame with the painted world.
    BASE_VB is the land bounding box + its painted margin (computeLayout clips the
@@ -6759,6 +6643,12 @@ function applyViewBox() {
 function coverView(b) {
   const svg = $('board'); const r = svg ? svg.getBoundingClientRect() : null;
   if (!r || r.width < 10 || r.height < 10) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  if (flowOn()) { // portrait flow: the box is sized from the view (flowBox), so "cover" = fill the screen-height cap
+    const cap = flowCap(); if (cap <= 0) return { x: b.x, y: b.y, w: b.w, h: b.h };
+    const w = Math.min(BASE_VB.w, b.w, b.h * r.width / cap);
+    const h = Math.min(w * cap / r.width, BASE_VB.h);
+    return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
+  }
   const a = r.width / r.height, ba = b.w / b.h;
   let w, h;
   if (a < ba) { h = b.h; w = b.h * a; } else { w = b.w; h = b.w / a; }
@@ -6769,11 +6659,17 @@ function coverView(b) {
    on the box, i.e. the Atlantic); pan reaches everything. CONTAIN is the
    full-board fit — RESET VIEW's framing, and the default on landscape /
    desktop. VIEW_MODE remembers which fitted framing is active so resizes and
-   drawer refits restore the same one. */
+   drawer refits restore the same one.
+   v2.0.4 (Items 2 + 8): on PORTRAIT the board lives in a flowing column
+   (#game-screen.flow), not a fixed-height box. 'contain' there is the FULL-FIT
+   — the whole board, width = screen width exactly, height = its natural aspect.
+   The svg's own height follows the view (flowBox): min(screen cap, W * BASE_h / view.w),
+   so the art can never sit in a box taller than itself. */
 let VIEW_MODE = 'cover';
 function containView(b) {
   const svg = $('board'); const r = svg ? svg.getBoundingClientRect() : null;
   if (!r || r.width < 10 || r.height < 10) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  if (flowOn()) return { x: b.x, y: b.y, w: b.w, h: b.h };
   const a = r.width / r.height, ba = b.w / b.h;
   let w, h;
   if (a > ba) { w = b.h * a; h = b.h; } else { w = b.w; h = b.w / a; }
@@ -6781,6 +6677,35 @@ function containView(b) {
 }
 function fittedView() { return VIEW_MODE === 'contain' ? containView(BASE_VB) : coverView(BASE_VB); }
 function defaultView() { VIEW_FITTED = true; return fittedView(); }
+/* ---- portrait flow (v2.0.4) ---- */
+function flowOn() { const g = $('game-screen'); return !!(g && g.classList.contains('flow')); }
+/* #game-screen.flow <=> portrait (innerWidth < innerHeight) — the same test the opening view uses */
+function syncFlow() { const g = $('game-screen'); if (!g) return false; const on = window.innerWidth < window.innerHeight; g.classList.toggle('flow', on); return on; }
+/* the tallest the board may be: the flow column's visible height minus the rest of the board panel (bot strip + tools row) */
+function flowCap() {
+  const fl = $('game-flow'), svg = $('board'), panel = $('board-panel');
+  if (!fl || !svg || !panel || !fl.clientHeight) return 0;
+  return Math.max(120, fl.clientHeight - (panel.offsetHeight - svg.offsetHeight));
+}
+/* size the board's box for viewBox.w and derive viewBox.h from it. Width is the panel width (full-bleed). Zoomed-out views are
+   as tall as their natural aspect; zoomed-in views stop growing at the cap (the page below scrolls). Returns false while hidden. */
+function flowBox() {
+  const svg = $('board'); if (!svg || !viewBox) return false;
+  const W = svg.getBoundingClientRect().width, cap = flowCap(); if (W < 10 || cap <= 0) return false;
+  viewBox.w = Math.min(viewBox.w, BASE_VB.w);
+  const hpx = Math.round(Math.min(cap, W * BASE_VB.h / viewBox.w));
+  svg.style.height = hpx + 'px';
+  viewBox.h = viewBox.w * hpx / W;
+  return true;
+}
+/* v2.0.4: EVERY game opens FILLED (new, resumed, imported): cover on portrait, contain on landscape/desktop. Nothing about the
+   previous view survives into a new open — the view is never persisted, and this is the single entry that sets it. */
+function openView() {
+  syncFlow();
+  VIEW_MODE = window.innerWidth >= window.innerHeight ? 'contain' : 'cover';
+  const fl = $('game-flow'); if (fl) fl.scrollTop = 0;
+  viewBox = defaultView(); applyViewBox();
+}
 function clampView() {
   if (!viewBox) return;
   // P0-2 (playtest: the map panned clean off into empty beige and was unrecoverable).
@@ -6793,14 +6718,27 @@ function clampView() {
   if (viewBox.h >= BASE_VB.h) viewBox.y = BASE_VB.y + (BASE_VB.h - viewBox.h) / 2;
   else viewBox.y = clamp(viewBox.y, BASE_VB.y - viewBox.h * 0.75, BASE_VB.y + BASE_VB.h - viewBox.h * 0.25);
 }
-function fitViewBox() {
+/* soft = the CHROME around the board changed height (bot strip, hand strip, draft row wrapping) — keep the player's scale AND
+   the top-left of what they see (nothing under their thumb moves); only the box height follows. Hard (resize/orientation/open)
+   = a fitted view refits itself to the frame, in its own mode (cover/contain). */
+function fitViewBox(soft) {
   const svg = $('board'); if (!svg || !viewBox) return;
   const r = svg.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
-  if (VIEW_FITTED) { viewBox = fittedView(); applyViewBox(); return; } // the fitted view refits itself to the frame, in its own mode (cover/contain)
+  if (flowOn()) {
+    if (VIEW_FITTED && soft !== true) { viewBox = fittedView(); applyViewBox(); return; }
+    flowBox(); clampView(); applyViewBox(); return;
+  }
+  if (VIEW_FITTED) { viewBox = fittedView(); applyViewBox(); return; }
   viewBox.h = viewBox.w * (r.height / r.width);
   clampView(); applyViewBox();
 }
-function resetZoom() { VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = containView(BASE_VB); applyViewBox(); } // RESET VIEW = the full-board contain fit (v2.0.1 §E)
+/* RESET VIEW = the FULL-FIT (Item 8). Portrait: board width = screen width exactly, height = natural aspect, zero bands, and the
+   page flows board -> table beneath it. Landscape/desktop: the contain fit inside the widened panel (v2.0.1 §E). */
+function resetZoom() {
+  syncFlow();
+  VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = containView(BASE_VB); applyViewBox();
+  const fl = $('game-flow'); if (fl && flowOn()) fl.scrollTop = 0;
+}
 function centerViewOn(pid) {
   // open on the general's own lands (their own holdings are never secret from themselves),
   // framed by bounding box via frameIds (audit2 F-A).
@@ -6812,10 +6750,99 @@ function zoomBy(f, px, py) {
   if (!viewBox) return;
   VIEW_FITTED = false;
   const cx = px != null ? px : viewBox.x + viewBox.w / 2, cy = py != null ? py : viewBox.y + viewBox.h / 2;
+  if (flowOn()) {
+    // portrait flow: zooming OUT stops at the FULL-FIT (board width = screen width, natural height) — that is the minimum zoom.
+    // The anchor keeps its fractional place in the box as the box itself grows/shrinks with the view.
+    const fx = (cx - viewBox.x) / viewBox.w, fy = (cy - viewBox.y) / viewBox.h;
+    viewBox.w = clamp(viewBox.w * f, 130, BASE_VB.w); flowBox();
+    viewBox.x = cx - fx * viewBox.w; viewBox.y = cy - fy * viewBox.h;
+    clampView(); applyViewBox();
+    if (viewBox.w >= BASE_VB.w - 0.5) { VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = fittedView(); applyViewBox(); } // landed on the full-fit
+    return;
+  }
   // zooming out stops at the active fitted view (cover or contain, per VIEW_MODE)
   const nw = clamp(viewBox.w * f, 130, fittedView().w), s = nw / viewBox.w;
   viewBox.x = cx - (cx - viewBox.x) * s; viewBox.y = cy - (cy - viewBox.y) * s; viewBox.w = nw;
   fitViewBox();
+}
+
+/* ---- board gestures (Session C, iOS pinch recipe) ----
+   Pointer Events stay the SINGLE source of camera motion. Added on top of them:
+   (1) gesturestart/gesturechange/gestureend preventDefault, { passive: false } — iOS Safari ignores touch-action:none for
+       its own page-zoom gesture and ignores user-scalable=no; these handlers only suppress the browser's zoom, nothing else.
+       Registered on the board svg AND its panel (a gesture can land on the tools/strip row of the panel; the zoom is
+       suppressed there too). Safari fires both event families; these do not touch the camera.
+   (2) pointermove (pan + pinch) records the latest pointer state and schedules ONE camera apply per animation frame.
+       Pan is anchored to dragStart/dragVB (absolute => coalescing-safe). Pinch applies zoomBy(pinchD/d, mid) once per frame
+       from the CURRENT pointer positions, then pinchD = d — the ratios telescope, so the zoom factor equals the product of the
+       un-coalesced ratios (the zoom anchor is the frame's mid; see V204-GESTURE-ADDENDUM.md for the exact equivalence).
+       The deadzone, SUPPRESS_CLICK, the 'dragging' class and grabCapture stay synchronous (a click must be suppressed
+       the instant a drag is real). Wheel zoom is discrete and stays synchronous.
+   Returns the live pointers map (the long-press-unstage wiring reads its size). */
+function wireBoardGestures(svg) {
+  const pointers = new Map(); let pinchD = 0, dragMoved = 0, dragStart = null, dragVB = null;
+  let framePending = 0, framePan = null, framePinch = false; // the one-per-frame camera apply: latest pan point / pinch flag
+  const raf = cb => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : setTimeout(cb, 16));
+  const caf = id => (typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id));
+  const svgPoint = (clientX, clientY) => {
+    const r = svg.getBoundingClientRect();
+    return { x: viewBox.x + (clientX - r.left) / r.width * viewBox.w, y: viewBox.y + (clientY - r.top) / r.height * viewBox.h };
+  };
+  const applyFrame = () => {
+    framePending = 0;
+    const pan = framePan, pinch = framePinch; framePan = null; framePinch = false;
+    if (!viewBox) return;
+    const r = svg.getBoundingClientRect(); if (r.width < 10) return;
+    if (pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const mid = svgPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
+      if (pinchD > 0 && d > 0) zoomBy(pinchD / d, mid.x, mid.y);
+      pinchD = d;
+    } else if (pan && pointers.size === 1 && dragStart && dragVB) {
+      viewBox.x = dragVB.x - (pan.x - dragStart.x) * dragVB.w / r.width;
+      viewBox.y = dragVB.y - (pan.y - dragStart.y) * dragVB.w / r.width;
+      clampView(); applyViewBox();
+    }
+  };
+  const schedule = () => { if (!framePending) framePending = raf(applyFrame); };
+  const flushFrame = () => { if (framePending) { caf(framePending); applyFrame(); } }; // a release never loses the last move
+  svg.addEventListener('wheel', e => { if (!viewBox) return; e.preventDefault(); const p = svgPoint(e.clientX, e.clientY); zoomBy(Math.exp(e.deltaY * 0.0016), p.x, p.y); }, { passive: false });
+  const noBrowserZoom = e => { e.preventDefault(); };
+  [svg, svg.closest ? svg.closest('#board-panel') : null].forEach(t => { if (t) ['gesturestart', 'gesturechange', 'gestureend'].forEach(n => t.addEventListener(n, noBrowserZoom, { passive: false })); });
+  svg.addEventListener('pointerdown', e => {
+    // NO pointer capture here: capturing on pointerdown retargets the click to the svg and kills territory taps.
+    // Capture engages only once a real drag/pinch is underway (see pointermove), when the click is suppressed anyway.
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    dragMoved = 0;
+    if (pointers.size === 1) { dragStart = { x: e.clientX, y: e.clientY }; dragVB = viewBox ? { ...viewBox } : null; }
+    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchD = Math.hypot(a.x - b.x, a.y - b.y); }
+  });
+  const grabCapture = () => pointers.forEach((_, id) => { try { svg.setPointerCapture(id); } catch (err) { /* noop */ } });
+  svg.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId) || !viewBox) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = svg.getBoundingClientRect(); if (r.width < 10) return;
+    if (pointers.size === 2) {
+      framePinch = true; schedule();
+      SUPPRESS_CLICK = Date.now() + 300; svg.classList.add('dragging'); grabCapture();
+    } else if (pointers.size === 1) {
+      if (!dragStart || !dragVB) return;
+      // 8px deadzone (audit2 F-C): tremor never moves the map; past it, the pan
+      // is anchored to the drag start so nothing is lost or doubled
+      dragMoved = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
+      if (dragMoved > 8) {
+        VIEW_FITTED = false; // a manual pan leaves the fitted view behind
+        framePan = { x: e.clientX, y: e.clientY }; schedule();
+        SUPPRESS_CLICK = Date.now() + 300; svg.classList.add('dragging'); grabCapture();
+      }
+    }
+  });
+  const endPointer = e => { flushFrame(); pointers.delete(e.pointerId); if (!pointers.size) { svg.classList.remove('dragging'); pinchD = 0; dragMoved = 0; dragStart = null; dragVB = null; } };
+  svg.addEventListener('pointerup', endPointer);
+  svg.addEventListener('pointercancel', endPointer);
+  window.addEventListener('pointerup', endPointer); // backstop: a drag released outside the board never sticks
+  return pointers;
 }
 
 let PASS_OPEN = false, BOT_RUNNING = false;
@@ -6848,7 +6875,7 @@ function renderBoard() {
       node.wash.style.display = '';
       if (owner === 'unknown') { node.wash.setAttribute('fill', '#0a1220'); node.wash.setAttribute('opacity', 0.62); }
       else if (units === -1) { node.wash.setAttribute('fill', '#0a1220'); node.wash.setAttribute('opacity', 0.34); }
-      else { node.wash.setAttribute('fill', '#ffffff'); node.wash.setAttribute('opacity', 0); }
+      else { node.wash.setAttribute('fill', 'none'); node.wash.setAttribute('opacity', 0); } // Item 4: NO fill at all on visible printed land — the art shows exactly as printed; ownership is the chip
     }
     else {
       // P0-1 readability: owned land carries the owner's colour at near-full strength over the
@@ -6961,7 +6988,6 @@ function refresh() {
   // v2.0.1 (§A): the legacy bottom action bar is GONE — the turn bar is the
   // only phase UI. Player identity lives in the banner above (name + colour)
   // and in the TABLE drawer's player list (colour dots, current highlighted).
-  if (!SEL) $('terr-chip').classList.add('hidden');
   // FOG RULE (Tom, 2026-11-29: "Fog it if needed"): this box is the VIEWER's own
   // income, computed from the fogged VIEW through the same ENGINE.viewFor path the
   // Continents panel uses — never the acting player's true breakdown. On a bot's
@@ -7016,7 +7042,9 @@ function refresh() {
   }
   // F-G: End Turn is gated while trade units are still in hand, reason attached
   TURN_GATES.et = !!(myTurnHuman && S.toPlace > 0);
-  TURN_GATES.etReason = `Place your ${S.toPlace} trade unit${S.toPlace === 1 ? '' : 's'} first.`;
+  TURN_GATES.etReason = S.phase === 'place'
+    ? `Place your remaining ${S.toPlace} unit${S.toPlace === 1 ? '' : 's'} first.`
+    : `Place your ${S.toPlace} trade unit${S.toPlace === 1 ? '' : 's'} first.`;
   // a staged placement draft blocks the phase lines until it is Applied or
   // undone (v2.0): you cannot attack, fortify or end the turn over an open draft
   if (myTurnHuman && !REPLAY_MODE && draftTotal() > 0) {
@@ -7045,7 +7073,6 @@ function refresh() {
   $('log').innerHTML = LOG.map(l => { const o = typeof l === 'string' ? { cls: '', html: esc(l) } : l; return `<div class="li ${o.cls}">${o.html}</div>`; }).join('');
   $('log').scrollTop = $('log').scrollHeight;
   $('board-hint').textContent = hintText();
-  if (SEL) showTerrInfo(SEL);
 }
 /* Turn-start moment (UX audit B2/F1): income is a MOMENT, not a drawer. The card shows
    YOUR TURN + the full income breakdown at the instant the turn lands, then fades. */
@@ -7095,10 +7122,17 @@ function hideBotChip() { const c = $('bot-chip'); if (c) c.classList.add('hidden
 function turnClockText() {
   if (!S) return '';
   if (MODE === 'online') {
-    const tt = S.turnTimer; if (!tt) return '';
-    if (tt.vacation) return 'VACATION';
-    const left = Math.max(0, (tt.deadline || 0) - Date.now());
-    return fmtHMS(left);
+    const tt = S.turnTimer;
+    if (tt) {
+      if (tt.vacation) return 'VACATION';
+      return fmtHMS(Math.max(0, (tt.deadline || 0) - Date.now()));
+    }
+    /* no server clock object rides the state yet (it arrives with the backend):
+       fall back to the same 24-hour countdown updateClock() paints on the clock
+       line — TURN_STARTED_AT + 24h — so the top bar never sits blank in an
+       online war (reviewer #9: S.turnTimer was read here but never set). */
+    if (VACATION[curId(S)]) return 'VACATION';
+    return fmtHMS(Math.max(0, TURN_STARTED_AT + 24 * 3600 * 1000 - Date.now()));
   }
   const tt = GAME_SETTINGS_SNAP && GAME_SETTINGS_SNAP.turnTimer;
   if (tt) { const left = Math.max(0, tt - (Date.now() - TURN_STARTED_AT) / 1000); return fmtHMS(left * 1000); }
@@ -7150,6 +7184,7 @@ function renderTurnBar(myTurnHuman) {
   $('tbar-placed').textContent = (placing || staged > 0) && myTurnHuman ? `${staged} / ${S.toPlace} units placed` : '';
   $('tbar-apply').classList.toggle('hidden', !(myTurnHuman && staged > 0));
   $('tbar-remove').classList.toggle('hidden', !(myTurnHuman && staged > 0));
+  $('tbar-draft').classList.toggle('hidden', !(placing || (myTurnHuman && staged > 0))); // the draft cluster wraps as ONE unit (Item 5)
   // Cancel (Addendum 1 §4): while a move source is armed or a move panel is
   // open, the bar offers the disarm — WarGear puts it in the bar
   $('tbar-cancel').classList.toggle('hidden', !(myTurnHuman && (FANOUT || MOVE_PANEL)));
@@ -7264,6 +7299,8 @@ function roundDist(ad, dd) {
   // second moments ride along: the Luck Ledger prices variance (σ) from the same exact enumeration
   return (ROUND_DIST[key] = { counts, total, eAtk: eA / total, eDef: eD / total, eAtk2: eA2 / total, eDef2: eD2 / total, eCross: eX / total });
 }
+/* v2.0.4 (Tom 19:13): the territory info card is gone — a tap stages/arms and nothing covers the board.
+   captureProb survives the card: the odds block it priced is re-homed in the attack panel (Tom 20:54). */
 const CAP_MEMO = {};
 function captureProb(a, d) {
   if (d <= 0) return 1;
@@ -7277,53 +7314,6 @@ function captureProb(a, d) {
     p += (c / dist.total) * captureProb(a - al, d - dl);
   });
   return (CAP_MEMO[key] = p);
-}
-let CHIP_TERR = null, ATK_CTX = null; // the chip's territory, and its live attack context (from → to)
-function showTerrInfo(id) {
-  const t = (MAP.territories || []).find(x => x.id === id); if (!t) return;
-  CHIP_TERR = id; ATK_CTX = null;
-  $('terr-chip').classList.remove('hidden');
-  const cell = terrMap(VIEW)[id];
-  const cont = (MAP.continents || []).find(c => c.id === t.continent);
-  let ownerTxt = '—';
-  if (cell) ownerTxt = cell.owner === 'unknown' ? 'Shrouded in mist' : `${esc(dispName(VIEW, cell.owner))}${cell.units >= 0 ? ` · ${cell.units} units` : ' · strength hidden in the mist'}`;
-  // continent progress for the viewer's own holdings (F-J) — derived from their own view, fog-legal
-  let progTxt = '';
-  if (cont && cell) {
-    // Overlapping continents (nested sub-continents inside aggregates): `cont` above is the
-    // PRIMARY continent (display name + bonus); progress is computed over EVERY continent
-    // that contains this territory. On a disjoint map that is exactly [cont] — same output.
-    const vid = viewerId();
-    const vtm = terrMap(VIEW);
-    const containing = (MAP.continents || []).filter(c => c === cont || c.territories.includes(id));
-    containing.forEach(c => {
-      const held = c.territories.filter(x => { const c2 = vtm[x]; return c2 && c2.owner === vid; }).length;
-      if (held > 0) progTxt += `<br><span style="color:var(--cream-dim)">${esc(c.name)} — you hold ${held} of ${c.territories.length}</span>`;
-    });
-  }
-  // the odds block: shown when a live attack is actually being aimed at this territory
-  let oddsHtml = '';
-  const cid = S && !S.winner ? curId(S) : null;
-  if (S && !REPLAY_MODE && S.phase === 'attack' && SEL && SEL !== id && cid && !isBotId(cid)) {
-    const fromCell = terrMap(S)[SEL];
-    const fromT = (MAP.territories || []).find(x => x.id === SEL);
-    if (fromCell && fromT && fromCell.owner === cid && fromCell.units >= 2 && (fromT.borders || []).includes(id) && cell && cell.owner !== cid && cell.owner !== 'unknown') {
-      ATK_CTX = { from: SEL, to: id };
-      if (cell.units >= 0) {
-        const a = fromCell.units, d = cell.units;
-        const dist = roundDist(Math.min(3, a - 1), Math.min(2, d));
-        const p = Math.round(captureProb(a, d) * 100);
-        oddsHtml = `<div style="margin-top:5px;border-top:1px dotted #5d4a1e;padding-top:5px">One round: you lose ~${dist.eAtk.toFixed(1)} · they lose ~${dist.eDef.toFixed(1)}<br>Full commit — ${a} vs ${d}: <b style="color:var(--gold-hi)">${p}%</b> to take ${esc(t.name)}</div>`;
-      } else {
-        oddsHtml = `<div style="margin-top:5px;border-top:1px dotted #5d4a1e;padding-top:5px">Their strength is hidden in the mist — no honest price exists. Probe, or pay blind.</div>`;
-      }
-    }
-  }
-  $('terr-info').innerHTML = `<b style="color:var(--gold-hi)">${esc(t.name)}</b> — ${cont ? esc(cont.name) + ` (bonus +${cont.bonus})` : ''}<br>Owner: ${ownerTxt}${progTxt}${oddsHtml}<br>
-    <span style="color:var(--cream-dim)">Borders: ${(t.borders || []).map(b => esc(terrName(b))).join(', ')}</span>`;
-  // v2.0: no attack tools ride the chip any more — attacking runs through the
-  // anchored move panel (dice / A), which carries the commitment controls
-  $('terr-actions').classList.add('hidden');
 }
 
 /* ---------------- actions & input ---------------- */
@@ -7498,24 +7488,61 @@ function renderMovePanel() {
   const f = tm[mp.from], t = tm[mp.to];
   if (!f || !t) { closeMovePanel(); return; }
   if (mp.kind === 'attack') {
-    /* WarGear's menu shape (Addendum 1 §2): title names the attacking
-       general; Single Attack = one committed round; Multi Attack = a round
-       count (picking a count fires it) plus A = ALLOCATE (sim until victory,
-       then the Transfer panel decides the move-in) and T = TOTAL TROOPS (sim
-       all rounds, capture advances all but one, no Transfer panel).
+    /* WarGear's menu shape (Addendum 1 §2): the title names the DEFENDER —
+       WarGear's dialog reads "Attacking Neutral" (verified live; reviewer
+       #11: naming f.owner put the attacker's own name up there). Single
+       Attack = one committed round; Multi Attack = a round count (picking a
+       count fires it; the label is ALSO a button that fires the count as it
+       stands — the default 5 included, reviewer #12) plus A = ALLOCATE (sim
+       until victory, then the Transfer panel decides the move-in) and
+       T = TOTAL TROOPS (sim all rounds, capture advances all but one, no
+       Transfer panel).
        v2.0.2 (Tom 18:13): the letters were swapped — behaviors unchanged.
        Element ids #mp-push / #mp-blitz are letter-neutral legacy internals,
        left as-is: #mp-push is the A button, #mp-blitz is the T button. */
-    const owner = playerById(S, f.owner);
-    title.textContent = `Attacking ${owner ? owner.name : ''}`;
+    const defender = playerById(S, t.owner);
+    title.textContent = `Attacking ${defender ? defender.name : ''}`;
     const maxDice = Math.min(3, f.units - 1);
     const defShown = t.units >= 0 ? t.units : '?';
+    /* The odds block, re-homed from the deleted territory info card
+       (Tom 20:54) — strings verbatim, priced off the fog VIEW exactly as the
+       card priced them: a known defender strength gets the honest price, a
+       hidden one gets the fog variant. */
+    const vc = terrMap(VIEW)[mp.to];
+    let oddsHtml = '';
+    if (vc && vc.owner !== 'unknown' && vc.owner !== f.owner) {
+      if (vc.units >= 0) {
+        const a = f.units, d = vc.units;
+        const dist = roundDist(Math.min(3, a - 1), Math.min(2, d));
+        const p = Math.round(captureProb(a, d) * 100);
+        oddsHtml = `<div style="margin-top:5px;border-top:1px dotted #5d4a1e;padding-top:5px">One round: you lose ~${dist.eAtk.toFixed(1)} · they lose ~${dist.eDef.toFixed(1)}<br>Full commit — ${a} vs ${d}: <b style="color:var(--gold-hi)">${p}%</b> to take ${esc(terrName(mp.to))}</div>`;
+      } else {
+        oddsHtml = `<div style="margin-top:5px;border-top:1px dotted #5d4a1e;padding-top:5px">Their strength is hidden in the mist — no honest price exists. Probe, or pay blind.</div>`;
+      }
+    }
+    /* The card's other survivor: continent progress over EVERY continent
+       containing the target (the v2.0.3 nested-continent fix, computed from
+       the viewer's own fog view — fog-legal, strings verbatim). */
+    let progHtml = '';
+    const toTerr = (MAP.territories || []).find(x => x.id === mp.to);
+    const toCont = toTerr ? (MAP.continents || []).find(c => c.id === toTerr.continent) : null;
+    if (toCont && vc) {
+      const vid = viewerId();
+      const vtm = terrMap(VIEW);
+      let progTxt = '';
+      (MAP.continents || []).filter(c => c === toCont || c.territories.includes(mp.to)).forEach(c => {
+        const held = c.territories.filter(x => { const c2 = vtm[x]; return c2 && c2.owner === vid; }).length;
+        if (held > 0) progTxt += `<br><span style="color:var(--cream-dim)">${esc(c.name)} — you hold ${held} of ${c.territories.length}</span>`;
+      });
+      if (progTxt) progHtml = `<div>${progTxt}</div>`;
+    }
     const dbtn = d => `<button class="gold-btn mp-dice" data-dice="${d}" ${d > maxDice ? 'disabled' : ''}>${d}</button>`;
     const mopts = MULTI_COUNTS.map(v => `<option value="${v === Infinity ? 'inf' : v}" ${mp.multi === v ? 'selected' : ''}>${v === Infinity ? '∞' : v}</option>`).join('');
     body.innerHTML = `
       <div class="mp-counts"><span>${esc(terrName(mp.from))} <b>${f.units}</b></span><span>→</span><span>${esc(terrName(mp.to))} <b>${defShown}</b></span></div>
+      ${oddsHtml}${progHtml}
       <div class="mp-row"><span class="mp-unit-lbl">Single Attack</span>${dbtn(1)}${dbtn(2)}${dbtn(3)}</div>
-      <div class="mp-row"><span class="mp-unit-lbl">Multi Attack</span>
+      <div class="mp-row"><button class="gold-btn" id="mp-multi-go">Multi Attack</button>
         <select id="mp-multi" aria-label="Multi attack rounds">${mopts}</select>
         <button class="gold-btn" id="mp-push" title="Blitz until it falls, then choose the move-in">A</button>
         <button class="gold-btn" id="mp-blitz" title="Push all forward">T</button>
@@ -7524,16 +7551,18 @@ function renderMovePanel() {
     body.querySelectorAll('[data-dice]').forEach(b => b.addEventListener('click', () => resolveAttack(+b.dataset.dice)));
     const msel = body.querySelector('#mp-multi');
     if (msel) msel.addEventListener('change', () => { const v = msel.value; mp.multi = v === 'inf' ? Infinity : (parseInt(v, 10) || 2); resolveAttack('M'); });
+    const mg = body.querySelector('#mp-multi-go'); if (mg) mg.addEventListener('click', () => resolveAttack('M'));
     const pb = body.querySelector('#mp-push'); if (pb) pb.addEventListener('click', () => resolveAttack('A'));
     const tb = body.querySelector('#mp-blitz'); if (tb) tb.addEventListener('click', () => resolveAttack('T'));
   } else {
     const isT = mp.kind === 'transfer';
     title.textContent = isT ? 'Transfer' : 'Fortify';
     const max = f.units - 1;
-    if (mp.n == null) mp.n = isT ? 0 : 1;
-    mp.n = Math.max(0, Math.min(max, mp.n));
+    const min = isT ? 0 : 1; // a fortify commits >= 1 on EVERY path (reviewer #12): the floor lives in the clamp, the stepper and the option list alike — Transfer keeps its real 0
+    if (mp.n == null) mp.n = min;
+    mp.n = Math.max(min, Math.min(max, mp.n));
     const opts = [];
-    for (let i = 0; i <= max; i++) opts.push(`<option value="${i}" ${i === mp.n ? 'selected' : ''}>${i}</option>`);
+    for (let i = min; i <= max; i++) opts.push(`<option value="${i}" ${i === mp.n ? 'selected' : ''}>${i}</option>`);
     body.innerHTML = `
       <div class="mp-counts"><span>${esc(terrName(mp.from))} <b>${f.units - mp.n}</b></span><span>→</span><span>${esc(terrName(mp.to))} <b>${t.units + mp.n}</b></span></div>
       <div class="mp-row">
@@ -7548,7 +7577,7 @@ function renderMovePanel() {
         <button class="ghost-btn mp-step" id="mp-plus">+</button>
       </div>
       ${isT ? '<div class="mp-note">0 keeps only the occupying force — the troops that attacked.</div>' : '<div class="mp-note">A fortify moves at least 1 — the × calls it off.</div>'}`;
-    const setN = v => { mp.n = Math.max(0, Math.min(max, v)); syncVisCircles(); renderMovePanel(); positionMovePanel(mp.to); refresh(); };
+    const setN = v => { mp.n = Math.max(min, Math.min(max, v)); syncVisCircles(); renderMovePanel(); positionMovePanel(mp.to); refresh(); };
     const sel = body.querySelector('#mp-units');
     if (sel) sel.addEventListener('change', () => setN(+sel.value));
     const bind = (idq, fn) => { const b = body.querySelector(idq); if (b) b.addEventListener('click', fn); };
@@ -7624,7 +7653,14 @@ function commitTransfer() {
   MOVE_PANEL = null;
   const el = $('move-panel'); if (el) el.classList.add('hidden');
   clearArrow(); syncVisCircles();
+  /* Tom 22:36: choosing ANY amount — 0, some, or all — is the one decision
+     for this capture; the screen cannot be reopened or re-adjusted. The lock
+     is armed BEFORE the moveIn dispatches, because its afterAction would
+     otherwise re-offer the panel mid-commit (the engine retires lastCapture
+     only on the next unrelated action, and a 0-decision dispatches none). */
+  TRANSFER_LOCK = { pair: mp.from + '>' + mp.to, at: ACTION_LOG.length, gid: GAME_ID };
   if (extra > 0) doAction({ type: 'moveIn', n: extra });
+  if (S) S.lastCapture = null; // consume the capture itself: no refresh / pass-screen / resume path can re-offer it
   refresh();
 }
 function commitFortify() {
@@ -7653,6 +7689,11 @@ function maybeTransferPanel() {
   if (isBotId(curId(S))) return;
   const lc = S.lastCapture;
   if (!lc || !lc.from || !lc.to) return;
+  /* a decided capture stays decided (Tom 22:36): the same pair offered again
+     within a moveIn's distance of the decision's log position is the SAME
+     capture — a genuine recapture of the pair is a whole turn cycle away in
+     the log, and a new game resets the gid. */
+  if (TRANSFER_LOCK && TRANSFER_LOCK.gid === GAME_ID && TRANSFER_LOCK.pair === lc.from + '>' + lc.to && ACTION_LOG.length <= TRANSFER_LOCK.at + 1) return;
   const tm = terrMap(S);
   const from = tm[lc.from], to = tm[lc.to];
   if (!from || !to || from.owner !== curId(S) || to.owner !== curId(S)) return;
@@ -7720,9 +7761,9 @@ function onTerrClick(id, ev) {
        otherwise waits. Every other panel keeps the old "board waits". */
     if (MOVE_PANEL.kind === 'attack' && FANOUT && FANOUT.kind === 'attack' && FANOUT.from === MOVE_PANEL.from && S.phase === 'attack') {
       const from = MOVE_PANEL.from;
-      if (id === from) { closeMovePanel(); showTerrInfo(id); return; }
+      if (id === from) { closeMovePanel(); return; }
       if (id !== MOVE_PANEL.to && legalAttackTargets(from).includes(id)) {
-        MOVE_PANEL.to = id; SEL = from; showTerrInfo(id);
+        MOVE_PANEL.to = id; SEL = from;
         renderMovePanel(); positionMovePanel(id); refresh();
       }
     }
@@ -7731,36 +7772,36 @@ function onTerrClick(id, ev) {
   // placement (place phase, or mid-attack with trade units waiting): a click on
   // your own land STAGES the increment — nothing is committed until Apply
   if (placingNow()) {
-    if (cell.owner === cid) { SEL = id; stagePlace(id); showTerrInfo(id); return; }
-    SEL = id; showTerrInfo(id); refresh(); return;
+    if (cell.owner === cid) { SEL = id; stagePlace(id); return; }
+    SEL = id; refresh(); return;
   }
   if (S.phase === 'attack') {
     // fan-out first: a tap on a fanned target opens the panel on that pair;
     // a tap on the armed source itself disarms
     if (FANOUT && FANOUT.kind === 'attack') {
-      if (id === FANOUT.from) { clearFanout(); showTerrInfo(id); refresh(); return; }
-      if (FANOUT.targets.includes(id)) { const from = FANOUT.from; showTerrInfo(id); openMovePanel({ kind: 'attack', from, to: id }); return; } // v2.0.2: the fan-out stays armed behind the panel
+      if (id === FANOUT.from) { clearFanout(); refresh(); return; }
+      if (FANOUT.targets.includes(id)) { const from = FANOUT.from; openMovePanel({ kind: 'attack', from, to: id }); return; } // v2.0.2: the fan-out stays armed behind the panel
     }
     if (cell.owner === cid) {
-      if (cell.units < 2) { clearFanout(); toast('That garrison is too small to attack (needs 2+).'); SEL = id; showTerrInfo(id); refresh(); return; }
-      armFanout('attack', id); showTerrInfo(id); return;
+      if (cell.units < 2) { clearFanout(); toast('That garrison is too small to attack (needs 2+).'); SEL = id; refresh(); return; }
+      armFanout('attack', id); return;
     }
-    SEL = id; showTerrInfo(id); refresh(); return;
+    SEL = id; refresh(); return;
   }
   if (S.phase === 'fortify') {
     if (FANOUT && FANOUT.kind === 'fortify') {
-      if (id === FANOUT.from) { clearFanout(); SEL = id; showTerrInfo(id); refresh(); return; }
-      if (FANOUT.targets.includes(id)) { const from = FANOUT.from; clearFanout(); showTerrInfo(id); openMovePanel({ kind: 'fortify', from, to: id, n: 1 }); return; }
+      if (id === FANOUT.from) { clearFanout(); SEL = id; refresh(); return; }
+      if (FANOUT.targets.includes(id)) { const from = FANOUT.from; clearFanout(); openMovePanel({ kind: 'fortify', from, to: id, n: 1 }); return; }
     }
     if (cell.owner === cid) {
       // arm the fan-out when this stack can actually fortify; otherwise just select
-      if (cell.units >= 2 && (S.fortifiesUsed || 0) < (S.settings.fortifyCount || 0)) { armFanout('fortify', id); showTerrInfo(id); return; }
-      SEL = id; showTerrInfo(id); refresh(); return;
+      if (cell.units >= 2 && (S.fortifiesUsed || 0) < (S.settings.fortifyCount || 0)) { armFanout('fortify', id); return; }
+      SEL = id; refresh(); return;
     }
     clearFanout();
-    SEL = null; showTerrInfo(id); refresh(); return;
+    SEL = null; refresh(); return;
   }
-  SEL = id; showTerrInfo(id); refresh();
+  SEL = id; refresh();
 }
 
 /* (the slider prompt is gone in v2.0 — moveIn / fortify counts live in the
@@ -8028,7 +8069,7 @@ function enterBoardImport() {
   clearMoveState(); // a war arriving by link starts with no draft and no panel
   showGame();
   $('link-panel-title').textContent = 'Play-by-link — your move, then send it on';
-  resetZoom();
+  openView();
   LAST_TURN_PLAYER = curId(S);
   refresh();
   if (!S.winner && !isBotId(curId(S))) showTurnCard(curId(S)); // a turn arriving by link is a turn start too
@@ -8074,7 +8115,7 @@ function openDrawer(name) {
   const region = $('board-region'); if (region) region.classList.add('drawer-open');
   if (window.innerWidth >= 1024) setTimeout(fitViewBox, 270);
   document.querySelectorAll('.drawer-page').forEach(pg => pg.classList.toggle('hidden', pg.id !== 'page-' + name));
-  document.querySelectorAll('.rail-tab').forEach(b => b.classList.toggle('on', b.dataset.drawer === name));
+  document.querySelectorAll('.hd-tab').forEach(b => b.classList.toggle('on', b.dataset.drawer === name));
   $('drawer-title').textContent = DRAWER_TITLES[name] || 'Panel';
   if (name === 'chat') { renderChat(); updateChatBadge(); }
   if (name === 'cards') { CARDS_BADGE = false; updateCardsBadge(); }
@@ -8089,7 +8130,7 @@ function closeDrawer() {
   const d = $('drawer'); if (d) { d.classList.remove('open'); d.classList.remove('arcade-wide'); }
   const region = $('board-region'); if (region) { region.classList.remove('drawer-open'); region.classList.remove('arcade-open'); }
   if (window.innerWidth >= 1024) setTimeout(fitViewBox, 270);
-  document.querySelectorAll('.rail-tab').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.hd-tab').forEach(b => b.classList.remove('on'));
 }
 function updateCardsBadge() {
   const b = $('badge-cards'); if (!b) return;
@@ -8122,7 +8163,6 @@ function setMode(m) {
 function wire() {
   buildMontage();
   buildGalaxy();
-  $('engine-note').textContent = USING_FALLBACK_ENGINE ? 'Draft engine (bundled fallback) — engine.js not loaded.' : '';
   $('btn-mute').addEventListener('click', ev => {
     ev.stopPropagation();
     // v2.0.2 (Tom 18:52): a TRUE persisted toggle on the music channel — each click is an explicit choice (musicChosen)
@@ -8287,56 +8327,26 @@ function wire() {
     if (LAST_FINISHED && LAST_FINISHED.gid === GAME_ID) enterReplay(LAST_FINISHED.id, 'overlay');
     else toast('Replays unlock when the war ends.');
   });
-  // side-tab rail + drawer
-  document.querySelectorAll('.rail-tab').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.drawer)));
+  // header tab row + drawer
+  document.querySelectorAll('.hd-tab').forEach(b => b.addEventListener('click', () => openDrawer(b.dataset.drawer)));
   $('drawer-close').addEventListener('click', closeDrawer);
-  $('terr-chip-x').addEventListener('click', () => { SEL = null; $('terr-chip').classList.add('hidden'); if (S) refresh(); });
-  window.addEventListener('resize', () => { if (viewBox) fitViewBox(); });
+  window.addEventListener('resize', () => {
+    if (!viewBox) return;
+    const was = flowOn(); syncFlow();
+    if (was !== flowOn()) { VIEW_MODE = window.innerWidth >= window.innerHeight ? 'contain' : 'cover'; viewBox = defaultView(); applyViewBox(); } // rotated: re-open filled in the new geometry
+    else fitViewBox();
+  });
+  // the CHROME around the board changes height without a resize (bot strip in/out, hand strip, a draft's Apply row wrapping):
+  // follow it SOFTLY — same scale, same top-left — so the map never jumps under the player's thumb
+  if (window.ResizeObserver) {
+    let softRaf = 0;
+    const ro = new ResizeObserver(() => { if (softRaf) return; softRaf = requestAnimationFrame(() => { softRaf = 0; if (viewBox && flowOn()) fitViewBox(true); }); });
+    ['game-flow', 'bot-feed'].forEach(id => { const e = $(id); if (e) ro.observe(e); });
+    const bt = document.querySelector('.board-tools'); if (bt) ro.observe(bt);
+  }
   // board zoom + pan — wheel-zoom to cursor, drag-pan, pinch-zoom (the board layer transforms; the HUD never does)
   const svg = $('board');
-  const pointers = new Map(); let pinchD = 0, dragMoved = 0, dragStart = null, dragVB = null;
-  const svgPoint = (clientX, clientY) => {
-    const r = svg.getBoundingClientRect();
-    return { x: viewBox.x + (clientX - r.left) / r.width * viewBox.w, y: viewBox.y + (clientY - r.top) / r.height * viewBox.h };
-  };
-  svg.addEventListener('wheel', e => { if (!viewBox) return; e.preventDefault(); const p = svgPoint(e.clientX, e.clientY); zoomBy(Math.exp(e.deltaY * 0.0016), p.x, p.y); }, { passive: false });
-  svg.addEventListener('pointerdown', e => {
-    // NO pointer capture here: capturing on pointerdown retargets the click to the svg and kills territory taps.
-    // Capture engages only once a real drag/pinch is underway (see pointermove), when the click is suppressed anyway.
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    dragMoved = 0;
-    if (pointers.size === 1) { dragStart = { x: e.clientX, y: e.clientY }; dragVB = viewBox ? { ...viewBox } : null; }
-    if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchD = Math.hypot(a.x - b.x, a.y - b.y); }
-  });
-  const grabCapture = () => pointers.forEach((_, id) => { try { svg.setPointerCapture(id); } catch (err) { /* noop */ } });
-  svg.addEventListener('pointermove', e => {
-    if (!pointers.has(e.pointerId) || !viewBox) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    const r = svg.getBoundingClientRect(); if (r.width < 10) return;
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      const mid = svgPoint((a.x + b.x) / 2, (a.y + b.y) / 2);
-      if (pinchD > 0 && d > 0) zoomBy(pinchD / d, mid.x, mid.y);
-      pinchD = d; SUPPRESS_CLICK = Date.now() + 300; svg.classList.add('dragging'); grabCapture();
-    } else if (pointers.size === 1) {
-      if (!dragStart || !dragVB) return;
-      // 8px deadzone (audit2 F-C): tremor never moves the map; past it, the pan
-      // is anchored to the drag start so nothing is lost or doubled
-      dragMoved = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
-      if (dragMoved > 8) {
-        VIEW_FITTED = false; // a manual pan leaves the fitted view behind
-        viewBox.x = dragVB.x - (e.clientX - dragStart.x) * dragVB.w / r.width;
-        viewBox.y = dragVB.y - (e.clientY - dragStart.y) * dragVB.w / r.width;
-        clampView(); applyViewBox();
-        SUPPRESS_CLICK = Date.now() + 300; svg.classList.add('dragging'); grabCapture();
-      }
-    }
-  });
-  const endPointer = e => { pointers.delete(e.pointerId); if (!pointers.size) { svg.classList.remove('dragging'); pinchD = 0; dragMoved = 0; dragStart = null; dragVB = null; } };
-  svg.addEventListener('pointerup', endPointer);
-  svg.addEventListener('pointercancel', endPointer);
-  window.addEventListener('pointerup', endPointer); // backstop: a drag released outside the board never sticks
+  const pointers = wireBoardGestures(svg);
   /* v2.0 gesture audit: the hold-to-pour and hold-to-attack loops are GONE —
      single taps only (staged placement + the panel's A replaced them). The one
      press-and-hold that remains is not a move: long-press a STAGED territory
@@ -8362,7 +8372,14 @@ function wire() {
   svg.addEventListener('pointercancel', cancelUnstage);
 }
 /* ---------------- boot ---------------- */
+/* engine.js did not load: stop visibly — no screen, no game. The stop copy is Tom's own line (DECISIONS 20:55). */
+function engineStop() {
+  hideAllScreens();
+  $('auth-gate').classList.add('hidden');
+  $('engine-note').textContent = 'Your battle will be back as soon as possible.';
+}
 async function boot() {
+  if (!ENGINE) { engineStop(); return; }
   wire();
   fillStaticArt();
   refreshMuteBtn();
@@ -8679,7 +8696,7 @@ function wireTournaments() {
 /* Preferences live on the signed-in profile (prefs.js, keyed by account email). Before sign-in
    APPSET is the device mirror (LS_APP, last profile's values) so the music flag is known before
    any audio code runs; enterApp() replaces it with the account's own prefs. */
-let APPSET = Object.assign({ volume: 55, music: false, sfx: false, territoryNames: false, brightness: 100, largeText: false, calm: false, speed: 'cinematic' }, lsGet(LS_APP, {}));
+let APPSET = Object.assign({ volume: 55, music: false, sfx: false, brightness: 100, largeText: false, calm: false, speed: 'cinematic' }, lsGet(LS_APP, {}));
 if (window.WBW_PREFS) APPSET = window.WBW_PREFS.sanitize(APPSET); // legacy mirror values without a chosen-marker resolve OFF
 else { APPSET.music = APPSET.sfx = false; }
 /* MUSIC VOLUME is stepped (Tom's ruling, 2026-11-29): five fixed levels on the
@@ -8711,14 +8728,12 @@ function speedName() { return (APPSET.calm && APPSET.speed === 'cinematic') ? 'f
 function applyAppSettings() {
   const a = bgm();
   if (a) { a.volume = (APPSET.volume || 0) / 100; a.muted = !APPSET.music; if (!APPSET.music && !a.paused) a.pause(); }
-  const bd = $('board'); if (bd) bd.classList.toggle('show-names', !!APPSET.territoryNames);
   document.body.style.filter = APPSET.brightness === 100 ? '' : `brightness(${APPSET.brightness}%)`;
   document.documentElement.style.fontSize = APPSET.largeText ? '18px' : '';
   document.body.classList.toggle('reduce-motion', !!APPSET.calm);
   document.querySelectorAll('.vol-btn').forEach(b => b.classList.toggle('on', +b.dataset.vol === volStep()));
   const m = $('app-music'); if (m) m.checked = !!APPSET.music;
   const b = $('app-brightness'); if (b) b.value = APPSET.brightness;
-  const tn = $('app-terrnames'); if (tn) tn.checked = !!APPSET.territoryNames;
   const sx = $('app-sfx'); if (sx) sx.checked = !!APPSET.sfx;
   const lt = $('app-largetext'); if (lt) lt.checked = !!APPSET.largeText;
   const cm = $('app-calm'); if (cm) cm.checked = !!APPSET.calm;
@@ -8732,7 +8747,6 @@ function applyAppSettings() {
 function wireAppSettings() {
   document.querySelectorAll('.vol-btn').forEach(b => b.addEventListener('click', () => { APPSET.volume = +b.dataset.vol; applyAppSettings(); }));
   $('app-music').addEventListener('change', () => { APPSET.music = $('app-music').checked; APPSET.musicChosen = true; applyAppSettings(); if (APPSET.music) startMusic(); refreshMuteBtn(); });
-  $('app-terrnames').addEventListener('change', () => { APPSET.territoryNames = $('app-terrnames').checked; applyAppSettings(); });
   $('app-sfx').addEventListener('change', () => { APPSET.sfx = $('app-sfx').checked; APPSET.sfxChosen = true; applyAppSettings(); });
   $('app-brightness').addEventListener('input', () => { APPSET.brightness = +$('app-brightness').value; applyAppSettings(); });
   $('app-largetext').addEventListener('change', () => { APPSET.largeText = $('app-largetext').checked; applyAppSettings(); });
@@ -9024,7 +9038,12 @@ function addChatSys(scope, text) {
   appendChat(chatArr(scope, null), { id: ++CHAT_SEQ, from: null, name: '', color: '', text, ts: Date.now(), sys: true });
   renderChat();
 }
-function teamEnabled() { return !!(S && S.settings && S.settings.teamplay); }
+/* WO-10: the team scope exists only for a viewer who actually has teammates (teamSetOf size > 1) in a teamplay game */
+function teamEnabled() {
+  if (!(S && S.settings && S.settings.teamplay)) return false;
+  const me = chatSpeaker();
+  return !!me && teamSetOf(me).size > 1;
+}
 function renderChat() {
   if (!S) return;
   // tabs + unread
@@ -9076,6 +9095,7 @@ function sendChat() {
   const text = inp.value.trim();
   if (!text || !S) return;
   const me = chatSpeaker(); if (!me) return;
+  if (CHAT_TAB === 'team' && !teamEnabled()) return;
   if (CHAT_TAB === 'dm') {
     if (!CHAT_DM) return;
     addChatMsg('dm', CHAT_DM, me, text);
@@ -10092,6 +10112,7 @@ function enterApp(user) {
   armMusicResume();
 }
 function startFrontDoor() {
+  if (!ENGINE) { engineStop(); return; }
   if (!window.WBW_AUTH) { showAuthGate(); return; }
   hideAllScreens();
   AUTH_ADAPTER = window.WBW_AUTH.createDemoAdapter({});
