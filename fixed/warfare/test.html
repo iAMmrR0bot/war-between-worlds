@@ -61,7 +61,7 @@
 <div id="wrap">
   <svg id="board" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
     <g id="cam">
-      <image href="template-warfare.png" x="0" y="0" width="1000" height="600"/>
+      <image id="art" href="template-warfare.png" x="0" y="0" width="1000" height="600"/>
       <g id="lines"></g>
       <g id="polys"></g>
       <g id="dots"></g>
@@ -78,6 +78,10 @@
 <script>
 (function(){
   var MAP = window.__WBW_WARFARE_MAP, SEA = {};
+  // Board art: the data URI in board-art.js wins (the live push path is
+  // text-only, so the external template-warfare.png 404s on gh-pages; the
+  // file reference stays as the local-disk fallback).
+  if (window.__WBW_WARFARE_ART) document.getElementById('art').setAttribute('href', window.__WBW_WARFARE_ART);
   window.__WBW_WARFARE_SEA.forEach(function(p){ SEA[p[0]+'|'+p[1]] = 1; SEA[p[1]+'|'+p[0]] = 1; });
   var BY = {}, CONT = {};
   MAP.territories.forEach(function(t){ BY[t.id] = t; });
