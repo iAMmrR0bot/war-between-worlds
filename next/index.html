@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261201T123427Z-93488c1d -->
-<script>window.__WBW_BUILD="wbw-20261201T123427Z-93488c1d";</script>
+<!-- WBW_BUILD wbw-20261201T202015Z-69b1cd20 -->
+<script>window.__WBW_BUILD="wbw-20261201T202015Z-69b1cd20";</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -846,6 +846,8 @@
   .overlay h2{font-size:30px; margin:10px 0 4px;}
   .overlay p{color:var(--cream-dim);}
   .luck-line{font-style:italic; color:#ffd9a8 !important; font-size:14.5px; margin:8px 0 2px;}
+  .taunt-line{color:var(--gold-hi); font-weight:600; font-size:15.5px; margin:8px 0 2px;}
+  .taunt-line:empty{display:none;}
   /* Item 13 (resultline lane, Tom 2026-11-30; device-confirmed twice, second
      confirmation folded in): end-screen vertical rhythm — on the phone the
      Luck Ledger line ended ~2px above REMATCH and the three buttons wrapped
@@ -1052,6 +1054,30 @@
   #game-screen.flow svg#board{width:100%; height:56vh; border-radius:0;}
   #game-screen.flow .board-tools{padding:3px 8px 0;}
   #game-screen.flow #ptable{margin-top:4px; padding-bottom:8px;}
+
+  /* ---------- HAND-HELD CHROME TRIM (Tom's ruling, 2026-12-01, via the
+     reviewer): the board's 553px floor (@390x844) is NOT paid for by the
+     board — while the card hand strip is shown (body.hand-held, toggled by
+     renderTurnBar from the same showHand predicate that paints the strip),
+     the OTHER chrome compacts to fund it. Measured before: the strip's
+     arrival grew the turn bar 89->123px and flowCap fell 512->478px.
+     Phone portrait only; every rule below reverts the moment the strip
+     hides (empty hand / bot viewer / pass screen / war over). ---------- */
+  @media (max-width:760px){
+    body.hand-held header.top{padding-top:2px; padding-bottom:2px;}
+    body.hand-held header.top .ttl small{margin-top:0;}
+    body.hand-held #game-screen{padding-top:0;}
+    body.hand-held #game-screen.flow #game-head{margin-bottom:0;}
+    body.hand-held #game-screen.flow #game-head #btn-home{min-height:28px; padding-top:3px; padding-bottom:3px;}
+    body.hand-held #game-screen.flow #turn-bar{padding-top:1px; padding-bottom:1px; margin-bottom:0; gap:2px;}
+    body.hand-held #result-strip{height:15px;}
+    body.hand-held #game-screen.flow .board-tools{padding-top:0;}
+    body.hand-held #game-screen.flow .board-tools .ghost-btn{padding-top:2px; padding-bottom:2px;}
+    body.hand-held #game-screen.flow .board-tools .hint{font-size:11px; line-height:1.15;}
+    body.hand-held #game-screen.flow #ptable{margin-top:0; padding-bottom:2px;}
+    body.hand-held #pt-full{padding-top:2px; padding-bottom:2px;}
+    body.hand-held .pt-r{padding-top:0; padding-bottom:0; line-height:12px;}
+  }
 
   /* ---------- desktop / widescreen (min-width:1024px): USE the space ----------
      One build, two form factors — the phone composition above is untouched.
@@ -1807,8 +1833,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 <div id="defeat-overlay" class="overlay hidden">
 <div class="box panel">
 <div id="defeat-portrait" style="display:flex;justify-content:center"></div>
-<h2 class="chiseled" style="font-size:26px;line-height:1.25">YOU HAVE LOST THE BATTLE, GENERAL.</h2>
-<p>Your lands have fallen. The war continues without you — you may keep watching.</p>
+<h2 class="chiseled" id="defeat-title" style="font-size:26px;line-height:1.25">YOU HAVE LOST THE BATTLE, GENERAL.</h2>
+<p id="defeat-sub">Your lands have fallen. The war continues without you — you may keep watching.</p>
+<p class="taunt-line" id="defeat-taunt"></p>
 <p class="luck-line" id="defeat-luck"></p>
 <button class="gold-btn" id="btn-defeat-watch" style="font-size:16px;padding:12px 22px">Keep watching the war</button>
 <button class="ghost-btn" id="btn-defeat-replay" style="font-size:15px;padding:12px 20px;margin-left:8px">Replay</button>
@@ -3929,6 +3956,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       
       
       
+      
+      
       return { ok: true, demoCode: code };
     }
 
@@ -3968,7 +3997,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         var rec = load();
         var existing = rec.accounts[email];
         if (existing) {
-          return Promise.resolve(errResult(existing.activated ? 'email-taken' : 'email-taken-unactivated'));
+          if (existing.activated) return Promise.resolve(errResult('email-taken'));
+          
+          
+          
+          if (existing.pwDigest !== demoPwDigest(email, String(pw))) return Promise.resolve(errResult('bad-password'));
+          return Promise.resolve(errResult('email-taken-unactivated'));
         }
         rec.accounts[email] = {
           uid: uidFor(email), email: email, pwDigest: demoPwDigest(email, String(pw)),
@@ -4083,10 +4117,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     '.wbwa-title{font-family:var(--font-head,\'Cinzel\',serif);font-weight:700;text-align:center;',
     'font-size:15px;letter-spacing:3px;color:var(--parchment,#e9dcba);margin:6px 0 4px}',
     '.wbwa-flavor{text-align:center;font-style:italic;font-size:13.5px;color:var(--cream-dim,#b3a888);margin:0 0 16px}',
-    '.wbwa-demo{border:1px dashed var(--bronze-hi,#c9a44a);border-radius:8px;padding:8px 10px;',
-    'font-size:12.5px;text-align:center;color:var(--gold-hi,#f0c75e);margin:0 0 14px;',
-    'font-family:var(--font-head,\'Cinzel\',serif);letter-spacing:.4px}',
-    '.wbwa-demo b{color:#fff3c4}',
     '.wbwa-tabs{display:flex;gap:8px;margin:0 0 16px}',
     '.wbwa-tab{flex:1;min-height:44px;border-radius:8px;border:2px solid var(--bronze-dk,#5d4a1e);',
     'background:linear-gradient(180deg,#2b2110,#1d1608);color:var(--cream-dim,#b3a888);',
@@ -4183,7 +4213,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       email: '',             
       remember: true,
       nameMode: 'setup',     
-      lastDemoCode: null,    
+      heldCode: null,        
       resendAt: 0,           
       notice: null,
       busy: false
@@ -4228,14 +4258,20 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       parent.appendChild(el('div', 'wbwa-title', title));
       if (flavor) parent.appendChild(el('p', 'wbwa-flavor', flavor));
     }
-    function demoPlaque(parent, code) {
-      if (!adapter.demo) return;
-      var p = el('div', 'wbwa-demo');
-      var line = 'DEMO BUILD — accounts live on this device only.';
-      if (code) line += ' Your code is ';
-      p.textContent = line;
-      if (code) { var b = el('b', null, code); p.appendChild(b); }
-      parent.appendChild(p);
+     
+    function withLocalCode(sendFn, cb) {
+      Promise.resolve(sendFn()).then(function (res) {
+        if (res && res.demoCode) { cb(res); return; }
+        if (res && !res.ok && res.error === 'cooldown' && res.retryAfterMs) {
+          global.setTimeout(function () {
+            if (destroyed) return;
+            Promise.resolve(sendFn()).then(function (res2) { cb(res2 || errResult('adapter')); })
+              .catch(function () { cb(errResult('adapter')); });
+          }, res.retryAfterMs + 250);
+          return;
+        }
+        cb(res || errResult('adapter'));
+      }).catch(function () { cb(errResult('adapter')); });
     }
     function field(parent, label, input) {
       parent.appendChild(el('label', 'wbwa-label', label));
@@ -4258,7 +4294,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var card = el('div', 'wbwa-card');
       root.appendChild(card);
       header(card, state.mode === 'create' ? 'CREATE ACCOUNT' : 'SIGN IN');
-      demoPlaque(card, null);
 
       var tabs = el('div', 'wbwa-tabs');
       var tabIn = el('button', 'wbwa-tab' + (state.mode === 'signin' ? ' on' : ''), 'SIGN IN');
@@ -4316,13 +4351,29 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           if (!res || !res.ok) {
             var code = res && res.error;
             if (code === 'not-activated' || code === 'email-taken-unactivated') {
-              state.lastDemoCode = null;
+              if (adapter.demo) {
+                 
+                state.busy = true;
+                withLocalCode(function () { return adapter.sendActivation(state.email); }, function (sent) {
+                  state.busy = false;
+                  if (!sent || !sent.demoCode) { errs.show(sent && sent.error === 'cooldown' ? ERROR_TEXT.adapter : errorText(sent)); return; }
+                  Promise.resolve(adapter.verifyActivation(state.email, sent.demoCode, { remember: state.remember })).then(function (vres) {
+                    if (!vres || !vres.ok) { errs.show(errorText(vres)); return; }
+                    state.user = vres.user;
+                    emit('activated', { user: vres.user });
+                    emit('signed-in', { user: vres.user });
+                    afterSignedIn();
+                  }).catch(function () { errs.show(ERROR_TEXT.adapter); });
+                });
+                return;
+              }
+              state.heldCode = null;
               state.notice = 'This account still needs its activation code.';
               emit('needs-activation', { email: state.email });
                
               if (res.codeSent) { renderActivate(); return; }
               return Promise.resolve(adapter.sendActivation(state.email)).then(function (sent) {
-                if (sent && sent.demoCode) state.lastDemoCode = sent.demoCode;
+                if (sent && sent.demoCode) state.heldCode = sent.demoCode;
                 if (sent && !sent.ok && sent.error === 'cooldown') state.resendAt = nowFn() + (sent.retryAfterMs || 0);
                 if (sent && !sent.ok) state.notice = 'That code could not be sent just now — wait a moment, then use RESEND.';
                 renderActivate();
@@ -4334,9 +4385,21 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
             return;
           }
           if (state.mode === 'create') {
-            if (res.demoCode) state.lastDemoCode = res.demoCode;
             state.notice = null;
             emit('account-created', { email: state.email });
+            if (adapter.demo) {
+               
+              state.busy = true;
+              Promise.resolve(adapter.verifyActivation(state.email, res.demoCode, { remember: state.remember })).then(function (vres) {
+                state.busy = false;
+                if (!vres || !vres.ok) { errs.show(errorText(vres)); return; }
+                state.user = vres.user;
+                emit('activated', { user: vres.user });
+                emit('signed-in', { user: vres.user });
+                afterSignedIn();
+              }).catch(function () { state.busy = false; errs.show(ERROR_TEXT.adapter); });
+              return;
+            }
             renderActivate();
           } else {
             state.user = res.user;
@@ -4368,7 +4431,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       body.appendChild(el('b', null, state.email));
       body.appendChild(doc.createTextNode('. It expires in 15 minutes.'));
       card.appendChild(body);
-      demoPlaque(card, state.lastDemoCode);
 
       var codeIn = field(card, 'ACTIVATION CODE', textInput('numeric', 'one-time-code', ''));
       codeIn.classList.add('wbwa-code');
@@ -4395,7 +4457,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           state.busy = false; btn.disabled = false;
           if (!res || !res.ok) { errs.show(errorText(res)); codeIn.classList.add('bad'); codeIn.value = ''; return; }
           state.user = res.user;
-          state.lastDemoCode = null;
+          state.heldCode = null;
           emit('activated', { user: res.user });
           emit('signed-in', { user: res.user });
           afterSignedIn();
@@ -4433,22 +4495,21 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
             if (box) { box.textContent = errorText(res); box.classList.add('show'); }
             return;
           }
-          if (res.demoCode) state.lastDemoCode = res.demoCode;
           state.resendAt = nowFn() + RESEND_COOLDOWN_MS;
-          // Re-render so the fresh demo hint + restarted countdown show;
-          
+          // Re-render so the restarted countdown shows; the new screen's
+          // wireResend paints from state.resendAt.
           if (state.screen === 'activate') renderActivate(); else renderResetCode();
         }).catch(function () { state.busy = false; });
       });
     }
 
-     
+    /* ---------------- after sign-in routing ---------------- */
     function afterSignedIn() {
       if (state.user && !state.user.displayName) { state.nameMode = 'setup'; renderName(); }
       else renderSignedIn();
     }
 
-     
+    /* ---------------- screen: display name ---------------- */
     function renderName() {
       stopTimer();
       state.screen = 'name';
@@ -4494,7 +4555,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       });
     }
 
-     
+    /* ---------------- screen: signed in ---------------- */
     function renderSignedIn() {
       stopTimer();
       state.screen = 'signedin';
@@ -4502,7 +4563,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var card = el('div', 'wbwa-card');
       root.appendChild(card);
       header(card, 'SIGNED IN', null);
-      demoPlaque(card, null);
       var who = el('div', 'wbwa-who');
       who.appendChild(el('div', 'wbwa-name', (state.user && state.user.displayName) || 'Unnamed General'));
       who.appendChild(el('div', 'wbwa-mail', state.user ? state.user.email : ''));
@@ -4530,18 +4590,17 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       card.appendChild(out);
     }
 
-     
+    /* ---------------- screens: forgot password ---------------- */
     function renderResetEmail() {
       stopTimer();
       state.screen = 'reset-email';
       clear(root);
       var card = el('div', 'wbwa-card');
       root.appendChild(card);
-      header(card, 'FORGOT PASSWORD', 'It happens to generals. It is, statistically, the most human thing you will do today.');
-      demoPlaque(card, null);
+      header(card, 'FORGOT PASSWORD');
       var emailIn = field(card, 'EMAIL', textInput('email', 'email', state.email));
       var errs = errorBox(card);
-      var btn = el('button', 'wbwa-primary', 'SEND RESET CODE');
+      var btn = el('button', 'wbwa-primary', 'CONTINUE');
       card.appendChild(btn);
       var back = el('button', 'wbwa-link', 'Back to sign in');
       back.addEventListener('click', function () { renderAuth(); });
@@ -4553,16 +4612,16 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         if (eErr) { errs.show(eErr); return; }
         state.email = emailIn.value.trim();
         state.busy = true; btn.disabled = true;
-        Promise.resolve(adapter.sendReset(state.email)).then(function (res) {
+        /* Local accounts only (this screen is unreachable for the
+           passwordless online adapter): nothing is emailed — the reset
+           code the adapter issues is held in memory and used on the
+           next screen, never displayed (S1). */
+        withLocalCode(function () { return adapter.sendReset(state.email); }, function (res) {
           state.busy = false; btn.disabled = false;
-          if (!res || !res.ok) {
-            if (res && res.error === 'cooldown') { state.resendAt = nowFn() + (res.retryAfterMs || 0); renderResetCode(); return; }
-            errs.show(errorText(res)); return;
-          }
-          if (res.demoCode) state.lastDemoCode = res.demoCode;
-          state.resendAt = nowFn() + RESEND_COOLDOWN_MS;
+          if (!res || !res.demoCode) { errs.show(res && res.error === 'cooldown' ? ERROR_TEXT.adapter : errorText(res)); return; }
+          state.heldCode = res.demoCode;
           renderResetCode();
-        }).catch(function () { state.busy = false; btn.disabled = false; errs.show(ERROR_TEXT.adapter); });
+        });
       });
     }
 
@@ -4574,37 +4633,46 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       root.appendChild(card);
       header(card, 'SET A NEW PASSWORD', null);
       var body = el('p', 'wbwa-body');
-      body.textContent = 'We sent a 6-digit code to ';
+      body.textContent = 'Enter a new password for ';
       body.appendChild(el('b', null, state.email));
       body.appendChild(doc.createTextNode('.'));
       card.appendChild(body);
-      demoPlaque(card, state.lastDemoCode);
-      var codeIn = field(card, 'RESET CODE', textInput('numeric', 'one-time-code', ''));
-      codeIn.classList.add('wbwa-code');
-      codeIn.setAttribute('inputmode', 'numeric');
-      codeIn.setAttribute('maxlength', '6');
       var pwIn = field(card, 'NEW PASSWORD', textInput('password', 'new-password', ''));
       var errs = errorBox(card);
       var btn = el('button', 'wbwa-primary', 'SET PASSWORD');
       card.appendChild(btn);
-      var resend = el('button', 'wbwa-ghost', 'RESEND CODE');
-      card.appendChild(resend);
       var back = el('button', 'wbwa-link', 'Back to sign in');
-      back.addEventListener('click', function () { state.lastDemoCode = null; renderAuth(); });
+      back.addEventListener('click', function () { state.heldCode = null; renderAuth(); });
       card.appendChild(back);
-      wireResend(resend, function () { return adapter.sendReset(state.email); });
       btn.addEventListener('click', function () {
         if (state.busy) return;
-        errs.hide(); codeIn.classList.remove('bad');
-        var code = codeIn.value.trim();
-        if (!/^\d{6}$/.test(code)) { errs.show('Enter the 6-digit code from the email.'); codeIn.classList.add('bad'); return; }
+        errs.hide();
         var pErr = validatePassword(pwIn.value);
         if (pErr) { errs.show(pErr); return; }
         state.busy = true; btn.disabled = true;
-        Promise.resolve(adapter.verifyReset(state.email, code, pwIn.value)).then(function (res) {
+        /* The reset is confirmed with the code held from the previous
+           screen (state.heldCode) — the player never sees or types it.
+           If that code has gone stale (the screen sat open past its
+           15-minute life), issue a fresh one and retry once, still
+           without surfacing any code. */
+        var attempt = function (code) { return adapter.verifyReset(state.email, code, pwIn.value); };
+        Promise.resolve(attempt(state.heldCode)).then(function (res) {
+          if (res && !res.ok && (res.error === 'bad-code' || res.error === 'no-code' || res.error === 'code-expired')) {
+            return Promise.resolve(adapter.sendReset(state.email)).then(function (sent) {
+              if (sent && sent.demoCode) { state.heldCode = sent.demoCode; return attempt(sent.demoCode); }
+              return res;
+            });
+          }
+          return res;
+        }).then(function (res) {
           state.busy = false; btn.disabled = false;
-          if (!res || !res.ok) { errs.show(errorText(res)); if (res && (res.error === 'bad-code' || res.error === 'code-expired')) codeIn.classList.add('bad'); return; }
-          state.lastDemoCode = null;
+          if (!res || !res.ok) {
+            // Internal-code failures are the flow's own bookkeeping, not
+            
+            if (res && (res.error === 'bad-code' || res.error === 'no-code' || res.error === 'code-expired')) { errs.show(ERROR_TEXT.adapter); return; }
+            errs.show(errorText(res)); return;
+          }
+          state.heldCode = null;
           state.mode = 'signin';
           state.notice = 'Password changed. Sign in with the new one.';
           emit('reset-done', { email: state.email });
@@ -6598,33 +6666,111 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var pendingInvite = null; 
    
   var INVITE_STASH_KEY = 'wbw_pending_invite';
+  var INVITE_STASH_TTL_MS = 7 * 24 * 3600 * 1000;
   function stashInvite(inv) {
     if (!inv || !inv.gameId) return;
-    var rec = JSON.stringify({ gameId: inv.gameId, token: inv.token || null, ts: Date.now() });
+    var owner = inv.owner || myUid();
+    var rec = JSON.stringify({ gameId: inv.gameId, token: inv.token || null, ts: Date.now(), owner: owner || null });
     try { sessionStorage.setItem(INVITE_STASH_KEY, rec); } catch (e) {}
     try { localStorage.setItem(INVITE_STASH_KEY, rec); } catch (e) {}
   }
-  function readInviteStash() {
-    var raw = null;
-    try { raw = sessionStorage.getItem(INVITE_STASH_KEY) || localStorage.getItem(INVITE_STASH_KEY); } catch (e) {}
-    if (!raw) return null;
+  function parseInviteStash(raw) {
     try {
       var o = JSON.parse(raw);
       if (!o || !/^[0-9a-fA-F-]{36}$/.test(o.gameId || '')) return null;
-      return { gameId: o.gameId, token: o.token || null };
+      if (typeof o.ts !== 'number' || Date.now() - o.ts > INVITE_STASH_TTL_MS) return null;
+       
+      if (o.token != null && (typeof o.token !== 'string' || !/^[A-Za-z0-9_-]{1,200}$/.test(o.token))) return null;
+      return { gameId: o.gameId, token: o.token || null, owner: o.owner || null };
     } catch (e) { return null; }
+  }
+  function readInviteStash() {
+    var raws = [];
+    try { var s = sessionStorage.getItem(INVITE_STASH_KEY); if (s) raws.push(s); } catch (e) {}
+    try { var l = localStorage.getItem(INVITE_STASH_KEY); if (l) raws.push(l); } catch (e) {}
+    if (!raws.length) return null;
+    for (var i = 0; i < raws.length; i++) {
+      var rec = parseInviteStash(raws[i]);
+      if (rec) return rec;
+    }
+     
+    clearInviteStash();
+    return null;
   }
   function clearInviteStash() {
     try { sessionStorage.removeItem(INVITE_STASH_KEY); } catch (e) {}
     try { localStorage.removeItem(INVITE_STASH_KEY); } catch (e) {}
   }
+   
+  function noteSignOut() { pendingInvite = null; clearInviteStash(); }
   function resumeStashedInvite() {
-    if (pendingInvite) return pendingInvite;
+    var uid = myUid();
+    if (pendingInvite) {
+      if (!pendingInvite.owner || (uid && pendingInvite.owner === uid)) return pendingInvite;
+       
+      pendingInvite = null;
+      clearInviteStash();
+      return null;
+    }
     var st = readInviteStash();
-    if (st) pendingInvite = st;
+    if (!st) return null;
+    if (st.owner && st.owner !== uid) {
+       
+      if (uid) clearInviteStash();
+      return null;
+    }
+    if (!st.owner && uid) { st.owner = uid; stashInvite(st); } 
+    pendingInvite = st;
     return pendingInvite;
   }
+   
+  function routeStashIfSession() {
+    if (!SB() || !SB().session()) return false;
+    var inv = resumeStashedInvite();
+    if (inv) { showOnline(); openRoom(inv.gameId); return true; }
+     
+    return restoreCurrentGame();
+  }
+   
+  var CURRENT_GAME_KEY = 'wbw_current_game';
+  function stashCurrentGame(gid) {
+    if (!gid) return;
+    var rec = JSON.stringify({ gameId: gid, ts: Date.now() });
+    try { sessionStorage.setItem(CURRENT_GAME_KEY, rec); } catch (e) {}
+    try { localStorage.setItem(CURRENT_GAME_KEY, rec); } catch (e) {}
+  }
+  function readCurrentGameStash() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(CURRENT_GAME_KEY) || localStorage.getItem(CURRENT_GAME_KEY); } catch (e) {}
+    if (!raw) return null;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || !/^[0-9a-fA-F-]{36}$/.test(o.gameId || '')) return null;
+      return { gameId: o.gameId };
+    } catch (e) { return null; }
+  }
+  function clearCurrentGameStash() {
+    try { sessionStorage.removeItem(CURRENT_GAME_KEY); } catch (e) {}
+    try { localStorage.removeItem(CURRENT_GAME_KEY); } catch (e) {}
+  }
+   
+  function restoreCurrentGame() {
+    var st = readCurrentGameStash();
+    if (!st) return false;
+    fetchGameAndSeats(st.gameId).then(function (data) {
+      var g = data.game;
+      var seated = !!g && (data.seats || []).some(function (s) { return s.profile_id === myUid(); });
+      if (!g || !seated || g.status === 'finished' || g.status === 'abandoned') { clearCurrentGameStash(); showOnline(); return; }
+      showOnline();
+       
+      if (g.status === 'active') openGame(st.gameId); else openRoom(st.gameId);
+    }).catch(function () { showOnline(); });
+    return true;
+  }
   var currentRoom = null;   
+   
+  var bodyGen = 0;
+  function nextBodyGen() { return ++bodyGen; }
   var LEVELS = ['SQUIRE', 'KNIGHT', 'GENERAL', 'WARLORD'];
   var FOGS = ['none', 'light', 'medium', 'heavy', 'total'];
 
@@ -6634,12 +6780,22 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function bootedTag(p) { return (p && p.booted) ? ' <span class="online-sub" title="dropped their helmet">OUT — dropped their helmet</span>' : ''; }
   global.WBW_HELMET = { svg: HELMET_SVG, forPlayer: helmetFor, bootedTag: bootedTag };
 
+   
+  function n0(v) { var x = Number(v); return isFinite(x) ? x : 0; }
   function escS(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(id) { return document.getElementById(id); }
   function toastS(m) { try { toast(m); } catch (e) { console.log('[online]', m); } }
   function sessionActive() { return !!ONLINE_SESSION; }
 
    
+   
+  var PLACEHOLDER_NAME = /^player-[0-9a-f]{8}$/i;
+  function profileName(r) {
+    if (!r) return null;
+    if (r.username && !PLACEHOLDER_NAME.test(r.username)) return r.username;
+    if (r.display_name && String(r.display_name).trim()) return r.display_name;
+    return null;
+  }
   function fetchUsernames(ids) {
     var want = (ids || []).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
     if (!want.length || !SB()) return Promise.resolve({});
@@ -6648,14 +6804,14 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       if (!missing.length) return map;
       return Promise.all(missing.map(function (id) {
         return SB().rpc('get_public_profile', { p_id: id }).then(function (p) {
-          if (p && (p.username || p.display_name)) map[id] = p.username || p.display_name;
+          var nm = profileName(p); if (nm) map[id] = nm;
         }).catch(function () {});
       })).then(function () { return map; });
     }
     var q = 'profiles?select=id,username,display_name&id=in.(' + want.join(',') + ')';
     return SB().select(q).then(function (rows) {
       var map = {};
-      (rows || []).forEach(function (r) { if (r.username) map[r.id] = r.username; else if (r.display_name) map[r.id] = r.display_name; });
+      (rows || []).forEach(function (r) { var nm = profileName(r); if (nm) map[r.id] = nm; });
       return fillMissing(map);
     }).catch(function () { return fillMissing({}); });
   }
@@ -6667,9 +6823,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (!S || !nameMap) return;
     (seats || []).forEach(function (s) {
       if (!s.profile_id || s.is_bot) return;
-      var nm = nameMap[s.profile_id]; if (!nm) return;
       var pl = (S.players || []).find(function (p) { return p.id === s.engine_player_id; });
-      if (pl) pl.name = nm;
+      if (!pl) return;
+      var nm = nameMap[s.profile_id];
+      if (nm) { pl.name = nm; return; }
+       
+      if (PLACEHOLDER_NAME.test(pl.name || '') && s.general_id) pl.name = s.general_id;
     });
   }
   function myUid() { var u = SB() && SB().getUser(); return u ? u.id : null; }
@@ -6683,8 +6842,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     
     
     
-    var inv = currentInvite();
+    
+    
+    
+    var inv = resumeStashedInvite();
     if (inv) { showOnline(); openRoom(inv.gameId); return; }
+     
+    if (restoreCurrentGame()) return;
     showOnline();
   }
   function mountAuthGate() {
@@ -6696,13 +6860,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       adapter: global.WBW_AUTH.createSupabaseAdapter(),
       onEvent: function (name, detail) {
          
-        if (name === 'signed-out') { leaveSession(); }
+        if (name === 'signed-out') { leaveSession(); noteSignOut(); }
         if (name === 'continue' && detail.user) {
           gate.classList.add('hidden'); gate.innerHTML = '';
           if (authGateInst) { try { authGateInst.destroy(); } catch (e) {} authGateInst = null; }
           resumeStashedInvite();
           if (pendingInvite) { showOnline(); openRoom(pendingInvite.gameId); }
-          else showOnline();
+          else if (!restoreCurrentGame()) showOnline();
         }
       }
     });
@@ -6712,12 +6876,15 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
    
   function setBody(html) { var b = el('online-body'); if (b) b.innerHTML = html; }
    
+   
   var REG_KEY = 'wbw_online_registry_v1';
-  function regRead() { try { return JSON.parse(localStorage.getItem(REG_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function regKey() { var u = myUid(); return u ? REG_KEY + ':' + u : null; }
+  function regRead() { var k = regKey(); if (!k) return {}; try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function regWrite(games) {
     var reg = {};
     games.forEach(function (x) { reg[x.game.id] = { name: x.game.name, status: x.game.status, group: x.group, turn_number: x.game.turn_number || null, updatedAt: Date.now() }; });
-    try { localStorage.setItem(REG_KEY, JSON.stringify(reg)); } catch (e) {}
+    var k = regKey(); if (!k) return;
+    try { localStorage.setItem(k, JSON.stringify(reg)); } catch (e) {}
   }
   function groupOf(x) {
     var g = x.game;
@@ -6735,24 +6902,67 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function refreshLobby() {
     var uid = myUid(); if (!uid) { mountAuthGate(); return; }
     stopLobbyPoll();
+    var gen = nextBodyGen(); 
     var cached = regRead(); var cachedList = Object.keys(cached).map(function (id) { return { seat: {}, game: { id: id, name: cached[id].name, status: cached[id].status, turn_number: cached[id].turn_number }, group: cached[id].group, cached: true }; });
     if (cachedList.length) renderLobby(cachedList); 
     var cols = 'seat_index,engine_player_id,general_id,color,display_name,is_bot,game_id,games(id,name,status,map_id,map_version,current_seat,turn_number,version,host_id,created_at,turn_deadline)';
     SB().select('seats?select=' + encodeURIComponent(cols) + '&profile_id=eq.' + encodeURIComponent(uid) + '&order=game_id.desc').then(function (rows) {
+      if (gen !== bodyGen) return; 
       var games = (rows || []).map(function (r) { return { seat: r, game: r.games }; }).filter(function (x) { return x.game; });
       games.forEach(function (x) { x.group = groupOf(x); });
       var order = { 'YOUR TURN': 0, 'WAITING': 1, 'LOBBY': 2, 'FINISHED': 3 };
       games.sort(function (a, b) { return (order[a.group] - order[b.group]) || String(b.game.created_at || '').localeCompare(String(a.game.created_at || '')); });
       regWrite(games);
        
-      fetchUsernames([uid]).then(function (nm) { renderLobby(games, nm[uid] || null); });
-    }).catch(function (e) { if (!cachedList.length) setBody('<p>Could not load your games: ' + escS(e.message) + '</p>'); });
+      fetchUsernames([uid]).then(function (nm) { if (gen !== bodyGen) return; renderLobby(games, nm[uid] || null); });
+    }).catch(function (e) { if (gen !== bodyGen) return; if (!cachedList.length) setBody('<p>Could not load your games: ' + escS(e.message) + '</p>'); });
   }
    
-  var HOME_MAP_NAMES = { crusade: 'Colossal Crusade' };
+  var HOME_MAP_NAMES = { crusade: 'Colossal Crusade', warfare: 'Warfare', 'map-1v1-a': 'Pocket World A', 'map-1v1-b': 'Pocket World B' };
   function homeMapName(mapId) { return HOME_MAP_NAMES[mapId] || (mapId ? mapId.charAt(0).toUpperCase() + mapId.slice(1) : 'World'); }
+   
+  var ONLINE_MAPS = [
+    { id: 'crusade', version: 3 },
+    { id: 'warfare', version: 1 }
+  ];
+  function onlineMapById(id) { for (var i = 0; i < ONLINE_MAPS.length; i++) if (ONLINE_MAPS[i].id === id) return ONLINE_MAPS[i]; return ONLINE_MAPS[0]; }
+   
+  function presetFogFor(mapId) {
+    if (mapId === 'warfare') {
+      try { if (typeof PRESETS !== 'undefined' && PRESETS.warfare && PRESETS.warfare.s && PRESETS.warfare.s.fog) return PRESETS.warfare.s.fog; } catch (e) {}
+      return 'none';
+    }
+    return 'medium';
+  }
+   
+  var WARFARE_DECK_PER_SUIT = 18;
+  function onlineSettingsFor(mapId, fog) {
+    if (mapId !== 'warfare') return { fog: fog };
+    var base = null;
+    try { base = (typeof PRESETS !== 'undefined' && PRESETS.warfare && PRESETS.warfare.s) || null; } catch (e) {}
+    var s = {};
+    if (base) { for (var k in base) s[k] = base[k]; }
+    else {
+      s = { history: false, cardValues: [4, 6, 8, 10, 12, 14, 16], handLimit: 5, cardCapture: true, reserveCapture: false, elimBonus: 0, maxReserves: null, incomeDivisor: 3, incomeMin: 3, fortifyCount: 1, fortifyType: 'bordered', backToAttack: true };
+    }
+    if (Array.isArray(s.cardValues)) s.cardValues = s.cardValues.slice();
+    s.deckPerSuit = WARFARE_DECK_PER_SUIT;
+    s.fog = fog;
+    return s;
+  }
+   
+  function statusLabel(st) {
+    if (st === 'lobby') return 'WAITING FOR PLAYERS';
+    if (st === 'waiting') return 'WAITING to begin';
+    if (st === 'active') return 'Active';
+    return 'Finished'; 
+  }
   function homeStateOf(x, seats, nameMap) {
     var g = x.game;
+    if (g.status === 'waiting') {
+       
+      return { text: 'WAITING to begin', rank: 1, mine: false };
+    }
     if (g.status === 'lobby') {
       var filled = (seats || []).filter(function (s) { return s.profile_id || s.is_bot; }).length;
       var total = (seats || []).length;
@@ -6775,7 +6985,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       if (!row) return;
        
       var api = global.WBW_ONLINE || {};
-      if (row.dataset.status === 'active') (api.openGame || openGame)(row.dataset.onlineGame);
+      if (row.dataset.status === 'active' || row.dataset.status === 'finished') (api.openGame || openGame)(row.dataset.onlineGame);
       else (api.openRoom || openRoom)(row.dataset.onlineGame);
     });
   }
@@ -6816,9 +7026,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var g = x.game;
       var head = x.group !== lastGroup ? '<h4 class="online-h">' + escS(x.group || '') + '</h4>' : ''; lastGroup = x.group;
       var info = g.status === 'lobby' ? 'WAITING FOR PLAYERS' 
-        : g.status === 'active' ? ('Turn ' + (g.turn_number || 1) + ' · seat ' + ((g.current_seat || 0) + 1) + ' to move' + clockText(g)) : g.status;
-      return head + '<div class="online-row"><div class="grow"><b>' + escS(g.name) + '</b><div class="online-sub">' + escS(info) + (x.seat.general_id ? ' · you are ' + escS(myName || x.seat.general_id || '') : '') + '</div></div>' +
-        '<button class="ghost-btn" data-open-game="' + g.id + '" data-status="' + g.status + '">' + (g.status === 'active' ? 'ENTER GAME' : g.status === 'lobby' ? 'LOBBY ROOM' : 'VIEW') + '</button></div>';
+        : g.status === 'active' ? ('Turn ' + (g.turn_number || 1) + ' · seat ' + ((g.current_seat || 0) + 1) + ' to move' + clockText(g)) : statusLabel(g.status);
+      return head + '<div class="online-row"><div class="grow"><b>' + escS(g.name) + '</b><div class="online-sub">' + escS(info) + (g.map_id ? ' · ' + escS(homeMapName(g.map_id)) : '') + (x.seat.general_id ? ' · you are ' + escS(myName || x.seat.general_id || '') : '') + '</div></div>' +
+        '<button class="ghost-btn" data-open-game="' + escS(g.id) + '" data-status="' + escS(g.status) + '">' + (g.status === 'active' ? 'ENTER GAME' : g.status === 'lobby' ? 'LOBBY ROOM' : 'VIEW') + '</button></div>';
     }).join('');
     setBody(
       '<h3 class="online-h">MY GAMES</h3>' + (rows || '<p class="online-sub">No online games yet. Create one below, or open an invite link.</p>') +
@@ -6829,7 +7039,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       '<label class="online-l">SEATS (2-10) <input id="on-seats" type="number" min="2" max="10" value="4"></label>' +
       '<label class="online-l">FOG <select id="on-fog">' + FOGS.map(function (f) { return '<option value="' + f + '"' + (f === 'medium' ? ' selected' : '') + '>' + f.toUpperCase() + '</option>'; }).join('') + '</select></label>' +
       '<label class="online-l">TURN HOURS <input id="on-hours" type="number" min="1" value="24"></label>' +
-      '<p class="online-sub">Map: Colossal Crusade (crusade v3) — the only online map in v1.</p>' +
+      '<label class="online-l">MAP <select id="on-map">' + ONLINE_MAPS.map(function (m) { return '<option value="' + m.id + '">' + escS(homeMapName(m.id)) + '</option>'; }).join('') + '</select></label>' +
       '<button class="ghost-btn" id="on-create">CREATE LOBBY</button>' +
       '<h3 class="online-h">JOIN BY INVITE LINK</h3>' +
       '<textarea id="on-paste" placeholder="Paste an invite link (#o=...&invite=...)"></textarea>' +
@@ -6849,11 +7059,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         });
       });
     }
+    var mp = el('on-map'); if (mp) mp.addEventListener('change', function () { var fg = el('on-fog'); if (fg) fg.value = presetFogFor(mp.value); });
     var c = el('on-create'); if (c) c.addEventListener('click', createLobby);
     var j = el('on-join-paste'); if (j) j.addEventListener('click', function () { parseLink(el('on-paste').value); });
     var s = el('on-search-btn'); if (s) s.addEventListener('click', doSearch);
     document.querySelectorAll('[data-open-game]').forEach(function (b) { b.addEventListener('click', function () {
-      if (b.dataset.status === 'active') openGame(b.dataset.openGame); else openRoom(b.dataset.openGame);
+      if (b.dataset.status === 'active' || b.dataset.status === 'finished') openGame(b.dataset.openGame); else openRoom(b.dataset.openGame);
     }); });
   }
   function myDisplayName(fallback) {
@@ -6864,9 +7075,10 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var name = el('on-name').value.trim(), gen = el('on-general').value;
     var seats = Math.max(2, Math.min(10, parseInt(el('on-seats').value, 10) || 4));
     var fog = el('on-fog').value, hours = parseInt(el('on-hours').value, 10) || 24;
+    var om = onlineMapById(el('on-map') ? el('on-map').value : 'crusade');
     var g = generals()[generalIdx(gen)] || {};
-    SB().rpc('create_lobby', { p_name: name || 'Untitled War', p_map_id: 'crusade', p_map_version: 3,
-      p_settings: { fog: fog }, p_seat_count: seats, p_general_id: gen, p_color: g.color || '#888888',
+    SB().rpc('create_lobby', { p_name: name || 'Untitled War', p_map_id: om.id, p_map_version: om.version,
+      p_settings: onlineSettingsFor(om.id, fog), p_seat_count: seats, p_general_id: gen, p_color: g.color || '#888888',
       p_display_name: myDisplayName(''), p_turn_hours: hours }).then(function (gid) {
       toastS('Lobby created.'); openRoom(typeof gid === 'string' ? gid : gid);
     }).catch(function (e) { toastS('Could not create the lobby: ' + e.message); });
@@ -6886,7 +7098,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var START_IN_FLIGHT = false; 
   function openRoom(gid) {
     stopLobbyPoll();
+     
+    ROOM_INVITE = null;
+    var gen = nextBodyGen(); 
     fetchGameAndSeats(gid).then(function (data) {
+      if (gen !== bodyGen) return; 
       if (!data.game) {
          
         resumeStashedInvite();
@@ -6894,15 +7110,17 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         toastS('That game could not be found.'); refreshLobby(); return;
       }
       currentRoom = data;
-      humanNameMap(data.seats).then(function (nm) { ROOM_NAMES = nm; renderRoom(); });
+      humanNameMap(data.seats).then(function (nm) { if (gen !== bodyGen) return; ROOM_NAMES = nm; renderRoom(); });
       lobbyTimer = setInterval(function () {
         fetchGameAndSeats(gid).then(function (d2) {
+          if (gen !== bodyGen) { stopLobbyPoll(); return; } 
           if (!d2.game) return;
           var changed = d2.game.status !== currentRoom.game.status || d2.seats.length !== currentRoom.seats.length ||
             d2.seats.some(function (s, i) { return !currentRoom.seats[i] || s.profile_id !== currentRoom.seats[i].profile_id || s.is_bot !== currentRoom.seats[i].is_bot; });
           currentRoom = d2;
            
           humanNameMap(d2.seats).then(function (nm) {
+            if (gen !== bodyGen) return;
             var nameChanged = JSON.stringify(nm) !== JSON.stringify(ROOM_NAMES);
             ROOM_NAMES = nm;
             if ((changed || nameChanged) && !START_IN_FLIGHT) renderRoom();
@@ -6913,8 +7131,10 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   }
   function renderInvitePreview(gid) {
     showScreen('screen-online'); stopLobbyPoll();
+    var gen = nextBodyGen(); 
     var tok = pendingInvite.token;
     SB().rpc('invite_preview', { p_token: tok }).then(function (pv) {
+      if (gen !== bodyGen) return;
       var gs = generals();
       var canJoin = pv && (pv.status === 'lobby' || pv.status === 'waiting') && pv.seats_open > 0;
       var stateLine = !pv ? 'That invite link could not be read.'
@@ -6931,10 +7151,19 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       el('on-back').addEventListener('click', function () { refreshLobby(); });
       var jn = el('on-join-seat'); if (jn) jn.addEventListener('click', function () { claimInvite(pendingInvite, el('on-join-general').value); });
     }).catch(function (e) {
+      if (gen !== bodyGen) return;
       setBody('<button class="ghost-btn" id="on-back">← MY GAMES</button>' +
         '<h3 class="online-h">Invited war</h3><p class="online-sub">That invite link is not usable: ' + escS(e.message) + '</p>');
       el('on-back').addEventListener('click', function () { refreshLobby(); });
     });
+  }
+   
+  var ROOM_INVITE = null; 
+  function inviteBoxHtml(g) {
+    if (ROOM_INVITE && ROOM_INVITE.gameId === g.id) {
+      return '<textarea readonly id="on-invite-link">' + escS(ROOM_INVITE.link) + '</textarea><p class="online-sub">Send this link to a friend. It claims a seat in this lobby.</p>';
+    }
+    return '<button class="ghost-btn" id="on-invite">CREATE INVITE LINK</button>';
   }
   function renderRoom() {
     showScreen('screen-online');
@@ -6954,7 +7183,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         '<label class="online-l">GENERAL <select id="on-bot-general">' + gs.map(function (x) { return '<option value="' + escS(x.name) + '">' + escS(x.name) + '</option>'; }).join('') + '</select></label>' +
         '<label class="online-l">LEVEL <select id="on-bot-level">' + LEVELS.map(function (l) { return '<option>' + l + '</option>'; }).join('') + '</select></label>' +
         '<button class="ghost-btn" id="on-add-bot">ADD BOT</button>' +
-        '<h3 class="online-h">INVITE</h3><div id="on-invite-box"><button class="ghost-btn" id="on-invite">CREATE INVITE LINK</button></div>' +
+        '<h3 class="online-h">INVITE</h3><div id="on-invite-box">' + inviteBoxHtml(g) + '</div>' +
         
         
         
@@ -6969,10 +7198,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         '<button class="ghost-btn" id="on-join-seat">JOIN THIS WAR</button>';
     }
     var enterBtn = g.status === 'active' ? '<button class="ghost-btn" id="on-enter">ENTER GAME</button>'
-      : g.status === 'waiting' ? '<button class="ghost-btn" id="on-enter">VIEW GAME</button>' : '';
+      : g.status === 'waiting' ? '<button class="ghost-btn" id="on-enter">VIEW GAME</button>'
+      : g.status === 'finished' ? '<button class="ghost-btn" id="on-enter">VIEW GAME</button>' : '';
     var leaveBtn = (seated && !isHost && g.status === 'lobby') ? '<button class="ghost-btn" id="on-leave">LEAVE LOBBY</button>' : '';
     setBody('<button class="ghost-btn" id="on-back">← MY GAMES</button>' +
-      '<h3 class="online-h">' + escS(g.name) + '</h3><p class="online-sub">Status: ' + escS(g.status) + ' · Map: crusade v3 · Fog: ' + escS((g.settings && g.settings.fog) || 'medium') + (g.status === 'lobby' ? ' · WAITING FOR PLAYERS — the ' + (g.turn_hours || 24) + 'h clock starts when the game starts' : g.status === 'waiting' ? ' · WAITING — this war is set up and begins the moment every seat is claimed; no turn clock is running yet' : ' · Turn clock: ' + (g.turn_hours || 24) + 'h' + clockText(g)) + '</p>' +
+      '<h3 class="online-h">' + escS(g.name) + '</h3><p class="online-sub">Status: ' + escS(statusLabel(g.status)) + ' · Map: ' + escS(homeMapName(g.map_id)) + ' v' + (g.map_version || 1) + ' · Fog: ' + escS((g.settings && g.settings.fog) || 'medium') + (g.status === 'lobby' ? ' · WAITING FOR PLAYERS — the ' + (g.turn_hours || 24) + 'h clock starts when the game starts' : g.status === 'waiting' ? ' · WAITING — this war is set up and begins the moment every seat is claimed; no turn clock is running yet' : ' · Turn clock: ' + (g.turn_hours || 24) + 'h' + clockText(g)) + '</p>' +
       seatRows + hostControls + joinControls +
       '<div class="online-row">' + enterBtn + leaveBtn + '</div><div id="online-profile-panel"></div>');
     el('on-back').addEventListener('click', function () { stopLobbyPoll(); refreshLobby(); });
@@ -6987,7 +7217,10 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var iv = el('on-invite'); if (iv) iv.addEventListener('click', function () {
       SB().rpc('create_invite', { p_game_id: g.id }).then(function (token) {
         var link = location.origin + location.pathname + '#o=' + g.id + '&invite=' + token;
-        el('on-invite-box').innerHTML = '<textarea readonly id="on-invite-link">' + escS(link) + '</textarea><p class="online-sub">Send this link to a friend. It claims a seat in this lobby.</p>';
+         
+        ROOM_INVITE = { gameId: g.id, link: link };
+        var box = el('on-invite-box');
+        if (box && currentRoom && currentRoom.game.id === g.id) box.innerHTML = inviteBoxHtml(g);
       }).catch(function (e) { toastS('Could not create an invite: ' + e.message); });
     });
     var st = el('on-start'); if (st) st.addEventListener('click', function () {
@@ -7048,27 +7281,47 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   }
 
    
+  function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return null; } }
   function parseHash() {
     var h = location.hash || ''; if (h.indexOf('#o=') !== 0) return null;
-    var q = {}; h.slice(3).split('&').forEach(function (kv) { var p = kv.split('='); q[decodeURIComponent(p[0])] = decodeURIComponent(p.slice(1).join('=') || ''); });
+    var q = {}; var bad = false;
+    h.slice(3).split('&').forEach(function (kv) { var p = kv.split('='); var k = safeDecode(p[0]); var v = safeDecode(p.slice(1).join('=') || ''); if (k === null || v === null) { bad = true; return; } q[k] = v; });
     
-    var gid = (h.slice(3).split('&')[0] || '').split('='); var gameId = gid.length > 1 ? gid.slice(1).join('=') : gid[0];
-    return { gameId: decodeURIComponent(gameId || ''), token: q.invite || null };
+    var gid = (h.slice(3).split('&')[0] || '').split('='); var gameIdRaw = gid.length > 1 ? gid.slice(1).join('=') : gid[0];
+    var gameId = safeDecode(gameIdRaw || '');
+     
+    if (bad || gameId === null || !/^[0-9a-fA-F-]{36}$/.test(gameId)) return { malformed: true };
+     
+    var token = q.invite || null;
+    if (token !== null && !/^[A-Za-z0-9_-]{1,200}$/.test(token)) return { malformed: true };
+    return { gameId: gameId, token: token };
   }
   function parseLink(text) {
     var m = String(text || '').match(/#o=([0-9a-fA-F-]{36})(?:&invite=([A-Za-z0-9_-]+))?/);
     if (!m) { toastS('That does not look like an online invite link.'); return; }
+     
+    if (m[2] && m[2].length > 200) { toastS('That does not look like an online invite link.'); return; }
     routeInvite({ gameId: m[1], token: m[2] || null });
   }
   function routeInvite(inv) {
     if (!inv.gameId) return;
-    if (inv.token) { pendingInvite = inv; stashInvite(inv); }
+    if (inv.token) { inv.owner = myUid(); pendingInvite = inv; stashInvite(inv); }
     if (!SB() || !SB().session()) { mountAuthGate(); return; }
     showOnline();
     
     openRoom(inv.gameId);
   }
-  function routeFromHash() { var inv = parseHash(); if (inv && inv.gameId) { routeInvite(inv); return true; } return false; }
+  function routeFromHash() {
+    var inv = parseHash();
+    if (inv && inv.malformed) {
+       
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      toastS('That does not look like an online invite link.');
+      return false;
+    }
+    if (inv && inv.gameId) { routeInvite(inv); return true; }
+    return false;
+  }
 
    
   function doSearch() {
@@ -7076,7 +7329,10 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     SB().rpc('search_profiles', { p_query: q, p_limit: 20 }).then(function (rows) {
       var box = el('online-search-results');
       box.innerHTML = (rows || []).map(function (r) {
-        return '<div class="online-row"><div class="grow"><b>' + escS(r.display_name || r.username) + '</b><div class="online-sub">@' + escS(r.username) + ' · ' + (r.wins || 0) + 'W / ' + (r.losses || 0) + 'L online' + (r.rating != null ? ' · rating ' + Math.round(r.rating) : '') + '</div></div><button class="ghost-btn" data-profile="' + r.id + '">PROFILE</button></div>';
+         
+        var nm = (r.display_name && String(r.display_name).trim()) ? r.display_name : (profileName(r) || r.default_general || 'General');
+        var handle = (r.username && !PLACEHOLDER_NAME.test(r.username)) ? '@' + escS(r.username) + ' · ' : '';
+        return '<div class="online-row"><div class="grow"><b>' + escS(nm) + '</b><div class="online-sub">' + handle + n0(r.wins) + 'W / ' + n0(r.losses) + 'L online' + (r.rating != null ? ' · rating ' + Math.round(n0(r.rating)) : '') + '</div></div><button class="ghost-btn" data-profile="' + escS(r.id) + '">PROFILE</button></div>';
       }).join('') || '<p class="online-sub">No generals matched.</p>';
       box.querySelectorAll('[data-profile]').forEach(function (b) { b.addEventListener('click', function () { showProfile(b.dataset.profile); }); });
     }).catch(function (e) { toastS('Search failed: ' + e.message); });
@@ -7084,18 +7340,21 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function block(title, o, note) {
     if (!o) return '';
     return '<div class="online-block"><h4>' + title + '</h4><div class="online-sub">' + (note || '') + '</div>' +
-      '<div>Games ' + (o.games != null ? o.games : ((o.wins || 0) + (o.losses || 0))) + ' · Wins ' + (o.wins || 0) + ' · Losses ' + (o.losses || 0) +
-      (o.eliminations != null ? ' · Eliminations ' + o.eliminations : '') + '</div></div>';
+      '<div>Games ' + (o.games != null ? n0(o.games) : (n0(o.wins) + n0(o.losses))) + ' · Wins ' + n0(o.wins) + ' · Losses ' + n0(o.losses) +
+      (o.eliminations != null ? ' · Eliminations ' + n0(o.eliminations) : '') + '</div></div>';
   }
   function showProfile(id) {
     SB().rpc('get_public_profile', { p_id: id }).then(function (p) {
       var panel = el('online-profile-panel'); if (!panel || !p) return;
       var troph = (p.trophies || []).map(function (t) { return '<div class="online-sub">🏆 ' + escS(t.tournament_name) + ' — ' + escS(String(t.won_at || '').slice(0, 10)) + '</div>'; }).join('');
-      panel.innerHTML = '<div class="online-block"><h4>' + escS(p.display_name || p.username) + ' <span class="online-sub">@' + escS(p.username) + '</span></h4>' +
+       
+      var pnm = (p.display_name && String(p.display_name).trim()) ? p.display_name : (profileName(p) || p.default_general || 'General');
+      var phandle = (p.username && !PLACEHOLDER_NAME.test(p.username)) ? ' <span class="online-sub">@' + escS(p.username) + '</span>' : '';
+      panel.innerHTML = '<div class="online-block"><h4>' + escS(pnm) + phandle + '</h4>' +
         (p.default_general ? '<div class="online-sub">General: ' + escS(p.default_general) + '</div>' : '') +
         block('ONLINE', p.online, 'Server record — verified.') + block('QUICKPLAY', p.quickplay, 'Self-reported — unverified.') + block('TOTAL', p.total, '') +
-        (p.rating ? '<div>Rating: ' + Math.round(p.rating.rating) + ' (RD ' + Math.round(p.rating.rd || 0) + (p.rating.provisional ? ', provisional' : '') + ')</div>' : '') +
-        (p.nemesis_vs_me ? '<div>Nemesis vs you: ' + p.nemesis_vs_me.games + ' games · ' + p.nemesis_vs_me.wins + 'W / ' + p.nemesis_vs_me.losses + 'L · elims ' + p.nemesis_vs_me.eliminations_for + ' for / ' + p.nemesis_vs_me.eliminations_against + ' against</div>' : '') +
+        (p.rating ? '<div>Rating: ' + Math.round(n0(p.rating.rating)) + ' (RD ' + Math.round(n0(p.rating.rd)) + (p.rating.provisional ? ', provisional' : '') + ')</div>' : '') +
+        (p.nemesis_vs_me ? '<div>Nemesis vs you: ' + n0(p.nemesis_vs_me.games) + ' games · ' + n0(p.nemesis_vs_me.wins) + 'W / ' + n0(p.nemesis_vs_me.losses) + 'L · elims ' + n0(p.nemesis_vs_me.eliminations_for) + ' for / ' + n0(p.nemesis_vs_me.eliminations_against) + ' against</div>' : '') +
         troph + '</div>';
     }).catch(function (e) { toastS('Could not load that profile: ' + e.message); });
   }
@@ -7113,12 +7372,37 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     (view.players || []).forEach(function (p) { if (!Array.isArray(p.cards)) p.cards = []; });
     return view;
   }
+   
+  function ensureOnlineMap(mapId, mapVersion) {
+    if (!mapId) return Promise.resolve(null);
+    var hit = (typeof MAP_CACHE !== 'undefined' && MAP_CACHE[mapId]) || (typeof embeddedMap === 'function' ? embeddedMap(mapId) : null);
+    if (hit && hit.territories) {
+      try { MAP_CACHE[mapId] = hit; if (typeof normalizeAnchorMap === 'function') normalizeAnchorMap(hit); } catch (e) {}
+      return Promise.resolve(hit);
+    }
+    if (!SB()) return Promise.resolve(null);
+    var q = 'maps?select=map&map_id=eq.' + encodeURIComponent(mapId) + (mapVersion ? '&version=eq.' + encodeURIComponent(mapVersion) : '') + '&limit=1';
+    return SB().select(q).then(function (rows) {
+      var row = (rows || [])[0];
+      var m = null;
+      try { m = row ? (typeof row.map === 'string' ? JSON.parse(row.map) : row.map) : null; } catch (e) {}
+      if (m && m.territories) {
+        try { MAP_CACHE[mapId] = m; if (typeof normalizeAnchorMap === 'function') normalizeAnchorMap(m); } catch (e) {}
+        return m;
+      }
+      return null;
+    }).catch(function () { return null; });
+  }
   function applyView(viewRow, seats, nameMap) {
     var view = normalizeView(typeof viewRow.view === 'string' ? JSON.parse(viewRow.view) : viewRow.view);
      
-    var cmap = (typeof MAP_CACHE !== 'undefined' && MAP_CACHE['crusade']) || MAP;
+    var mid = (ONLINE_GAME_ROW && ONLINE_GAME_ROW.map_id) || 'crusade';
+    var cmap = (typeof MAP_CACHE !== 'undefined' && MAP_CACHE[mid]) || (typeof embeddedMap === 'function' ? embeddedMap(mid) : null) || MAP;
+    try { if (typeof MAP_CACHE !== 'undefined' && cmap && cmap.territories) MAP_CACHE[mid] = cmap; } catch (e) {}
+     
+    var prevView = S, prevPid = ONLINE_SESSION && ONLINE_SESSION.myPid;
     S = view; S.map = cmap; 
-    MAP = cmap; try { CUR_MAP_ID = (typeof mapIdOf === 'function') ? mapIdOf(cmap) : 'crusade'; } catch (e) {}
+    MAP = cmap; try { CUR_MAP_ID = (typeof mapIdOf === 'function') ? mapIdOf(cmap) : mid; } catch (e) {}
     try { LOCAL_GAME = false; } catch (e) {}
     MODE = 'online';
     PLAYER_META = {};
@@ -7135,25 +7419,70 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     }
     try { GAME_NAME = ONLINE_SESSION.name || GAME_NAME; } catch (e) {}
     RESULT_RECORDED = true; 
+    noteOnlineElimination(prevView, prevPid);
+  }
+   
+  function noteOnlineElimination(prevView, pid) {
+    if (!prevView || !pid || !S) return;
+    if (!ONLINE_SESSION || ONLINE_SESSION.elimVictimFor === pid) return;
+    var was = (prevView.players || []).find(function (p) { return p.id === pid; });
+    var now = (S.players || []).find(function (p) { return p.id === pid; });
+    if (!was || !now || !was.alive || now.alive) return;
+    var by = null;
+    var log = S.log || [];
+    for (var i = log.length - 1; i >= 0; i--) {
+      if (log[i] && log[i].type === 'elimination' && log[i].player === pid) { by = log[i].by || null; break; }
+    }
+    if (by === pid) by = null;
+    ONLINE_SESSION.elimVictimFor = pid;
+    ONLINE_SESSION.elimVictimAtVersion = ONLINE_SESSION.version;
+    var ev = { type: 'elimination', player: pid, by: by };
+    setTimeout(function () {
+      if (!S) return;
+      try {
+        if (ELIM_UI) { ELIM_VICTIM_PENDING = ev; return; }
+        showElimVictim(ev);
+      } catch (e) {}
+    }, 650);
   }
    
   function applyViewLive(viewRow, seats) {
-    applyView(viewRow, seats, (ONLINE_SESSION && ONLINE_SESSION.names) || null);
-    humanNameMap(seats).then(function (nm) {
-      if (!ONLINE_SESSION) return;
-      var changed = JSON.stringify(nm) !== JSON.stringify(ONLINE_SESSION.names || {});
-      ONLINE_SESSION.names = nm;
-      if (changed) { patchNames(nm, seats); try { refresh(); } catch (e) {} }
-    }).catch(function () {});
-    return Promise.resolve();
+     
+    var mid = (ONLINE_GAME_ROW && ONLINE_GAME_ROW.map_id) || 'crusade';
+    var mver = ONLINE_GAME_ROW && ONLINE_GAME_ROW.map_version;
+    return ensureOnlineMap(mid, mver).then(function () {
+      applyView(viewRow, seats, (ONLINE_SESSION && ONLINE_SESSION.names) || null);
+      humanNameMap(seats).then(function (nm) {
+        if (!ONLINE_SESSION) return;
+        var changed = JSON.stringify(nm) !== JSON.stringify(ONLINE_SESSION.names || {});
+        ONLINE_SESSION.names = nm;
+        if (changed) { patchNames(nm, seats); try { refresh(); } catch (e) {} }
+      }).catch(function () {});
+    });
   }
+   
+  var OPEN_VIEW_TRIES = 6, OPEN_VIEW_WAIT_MS = 1200;
   function openGame(gid) {
     stopPoll(); stopLobbyPoll();
+    openGameAttempt(gid, 0, bodyGen);
+  }
+  function openGameAttempt(gid, attempt, gen0) {
     Promise.all([fetchGameAndSeats(gid), fetchView(gid)]).then(function (r) {
+      if (bodyGen !== gen0) return; 
       var data = r[0], viewRow = r[1];
       if (!data.game) { toastS('That game could not be found.'); return; }
+       
+      if ((data.seats || []).some(function (s) { return s.profile_id === myUid(); })) stashCurrentGame(gid);
       if (data.game.status === 'lobby') { currentRoom = data; renderRoom(); return; }
-      if (!viewRow) { toastS('Your board is not ready yet — the runner prepares it when the game starts.'); currentRoom = data; renderRoom(); return; }
+      if (!viewRow) {
+        if (attempt < OPEN_VIEW_TRIES) {
+          pumpRunner(gid);
+          setTimeout(function () { openGameAttempt(gid, attempt + 1, gen0); }, OPEN_VIEW_WAIT_MS);
+          return;
+        }
+        toastS('Your board is not ready yet — the runner prepares it when the game starts.');
+        currentRoom = data; renderRoom(); return;
+      }
       ONLINE_GAME_ROW = data.game;
       ONLINE_SESSION = { gameId: gid, myPid: null, version: viewRow.version, name: data.game.name, lastGameVersion: viewRow.version };
       if (data.game.version > viewRow.version) pumpRunner(gid); 
@@ -7163,18 +7492,33 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         enterBoard();
         try { if (S && ONLINE_SESSION.myPid && curId(S) !== ONLINE_SESSION.myPid) hideTurnCard(); } catch (e) {}
         startPoll(gid);
+         
+        if (data.game.status === 'finished' && S && S.winner) {
+          if (ONLINE_SESSION && S.winner === ONLINE_SESSION.myPid) showVictory();
+          else if (typeof showOnlineDefeat === 'function') showOnlineDefeat();
+        }
       });
     }).catch(function (e) { toastS('Could not open the game: ' + e.message); });
   }
    
+   
+  var sessionDeathShown = false;
+  function onSessionDeath() {
+    if (sessionDeathShown) return;
+    sessionDeathShown = true;
+    stopPoll();
+    mountAuthGate();
+  }
   function startPoll(gid) {
     stopPoll();
+    sessionDeathShown = false;
     var applying = false; 
     pollTimer = setInterval(function () {
       if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) { stopPoll(); return; }
       var gs = document.getElementById('game-screen');
       if (gs && gs.classList.contains('hidden')) return; 
       if (applying) return;
+      if (!SB() || !SB().session()) { onSessionDeath(); return; }
       fetchGameAndSeats(gid).then(function (data) {
         if (!data.game || !ONLINE_SESSION) return;
         ONLINE_GAME_ROW = data.game;
@@ -7182,7 +7526,14 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         if (data.game.winner_player_id && S && !S.winner) {
           applying = true;
           fetchView(gid).then(function (vr) {
-            if (vr) { applyViewLive(vr, data.seats).then(function () { applying = false; refresh(); showVictory(); }); }
+            if (vr) { applyViewLive(vr, data.seats).then(function () {
+              applying = false; refresh();
+               
+              var winnerPid = (S && S.winner) || data.game.winner_player_id;
+              if (winnerPid && ONLINE_SESSION && winnerPid === ONLINE_SESSION.myPid) showVictory();
+              else if (ONLINE_SESSION && ONLINE_SESSION.elimVictimAtVersion != null && ONLINE_SESSION.elimVictimAtVersion === ONLINE_SESSION.version) {   }
+              else if (typeof showOnlineDefeat === 'function') showOnlineDefeat();
+            }); }
             else applying = false;
           }).catch(function () { applying = false; });
           stopPoll(); return;
@@ -7215,10 +7566,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
             }
           }).catch(function () {});
         }
-      }).catch(function () {});
+      }).catch(function (e) {
+         
+        if (e && e.status === 401) onSessionDeath();
+      });
     }, 4000);
   }
-  function leaveSession() { ONLINE_SESSION = null; stopPoll(); }
+  function leaveSession() { ONLINE_SESSION = null; stopPoll(); clearCurrentGameStash();   }
 
    
   function handleAction(action) {
@@ -7239,6 +7593,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           var vr = r[0];
           if (vr && vr.version >= target) {
             ONLINE_SESSION.lastGameVersion = r[1].game ? r[1].game.version : ONLINE_SESSION.lastGameVersion;
+             
+            if (r[1].game) ONLINE_GAME_ROW = r[1].game;
             applyViewLive(vr, r[1].seats).then(function () { afterAction(prev); }); 
           } else if (tries < 15) setTimeout(pollView, 700);
           else toastS('Move sent — waiting for the runner to settle the board.');
@@ -7247,13 +7603,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     }).catch(function (e) {
       if (e.code === 'WBW01' || /stale/i.test(e.message || '')) {
         toastS('The board moved under you — resyncing.');
-        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0]) { applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {});
+        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0]) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {});
       } else if (e.code === 'WBW02' || /pending_finalize/i.test(e.message || '')) {
          
         pumpRunner(gid);
         toastS('The board was still settling — one moment.');
         setTimeout(function () {
-          Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0]) { applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {});
+          Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0]) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {});
         }, 1200);
       } else toastS('Move refused: ' + e.message);
     });
@@ -7319,9 +7675,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     });
   }
 
-  global.WBW_ONLINE = { enter: enter, showOnline: showOnline, refreshLobby: refreshLobby, renderHomeSection: renderHomeSection, openRoom: openRoom, blitzRound: blitzRound,
+  global.WBW_ONLINE = { enter: enter, routeStashIfSession: routeStashIfSession, showOnline: showOnline, refreshLobby: refreshLobby, renderHomeSection: renderHomeSection, openRoom: openRoom, blitzRound: blitzRound,
     openGame: openGame, routeFromHash: routeFromHash, handleAction: handleAction, sessionActive: sessionActive,
-    leaveSession: leaveSession, _session: function () { return ONLINE_SESSION; } };
+    leaveSession: leaveSession, noteSignOut: noteSignOut, _session: function () { return ONLINE_SESSION; } };
   global.WBW_ONLINE_ACTIVE = sessionActive;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -7347,6 +7703,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
    0014) is the real fix; this is defense in depth so a bad value renders as
    a neutral grey instead of breaking out of the attribute. */
 function safeColor(c) { return /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : '#888888'; }
+/* src#9: numbers that reach innerHTML are coerced (a link-carried field may hold markup). */
+function num(n) { const v = Number(n); return Number.isFinite(v) ? v : 0; }
+/* src#9: ids that arrive from links/records are only ever plain tokens. */
+const SAFE_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
 /* Item 35: client error reporting. Catches window.onerror, unhandled
    promise rejections, and failed API requests (sb.js reports those through
@@ -7443,7 +7803,9 @@ const COMMANDERS = [
   { name: 'Spice Cadet',    color: '#F7E017', file: 'spice-cadet.png',    defName: '',
     flavor: 'His helmet is full of chilis and his heart is full of courage. One of those was a mistake.' },
 ];
-COMMANDERS.forEach(c => { if (!c.gender) c.gender = 'M'; }); // gender field per general — victory line says KING, or QUEEN when the winning general is female
+/* (The generals' gender field and the KING/QUEEN victory ending were
+   deleted by Tom's ruling of 2026-12-01: the victory line names the
+   winner instead — see victoryLine() at showVictory.) */
 const portraitHTML = (c, size) =>
   `<div class="portrait" style="width:${size}px;height:${size}px;background:${safeColor(c.color)}">
      <span class="initial" style="font-size:${Math.round(size * 0.44)}px;color:#fff">${esc(c.name[0])}</span>
@@ -7644,6 +8006,7 @@ let BOT_DIFF = 'KNIGHT';               // SQUIRE / KNIGHT / GENERAL / WARLORD
 let DEFEAT_SHOWN = new Set();          // human pids already given their (private) defeat screen
 let PROFILE_PID = null;                // which seat in the current game is the profile player
 let RESULT_RECORDED = true;            // guards one RECORD update per game
+let FINAL_VICTIM_PID = null;           // the seat eliminated by the war-ending blow (set by pushEvents on the finishing batch; read by showWarEnd)
 /* --- UX pass state (audit top-10) --- */
 const IS_TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 /* --- v2.0 MOVE FLOW state (Tom's ruling: the move flow is WarGear's) ---
@@ -7694,7 +8057,7 @@ const dispName = (st, pid) => { const p = playerById(st, pid); return p ? p.name
 const colorOf = (st, pid) => {
   if (pid === 'neutral') return '#8d8163';
   if (pid === 'unknown') return '#cfc4a5';
-  const p = playerById(st, pid); return p ? p.color : '#888';
+  const p = playerById(st, pid); return p ? safeColor(p.color) : '#888888'; // src#7: every colorOf consumer (bot feed, washes, pulses) gets a palette-safe hex
 };
 const isBotId = pid => { const m = PLAYER_META[pid]; return !!(m && m.isBot); };
 /* TEAMS (v2.0.2 Items 16-18, Tom 18:27-18:29: "your team is effectively you"). ONE predicate for every surface.
@@ -7725,19 +8088,24 @@ function fmtEvent(e, st) {
   const nm = id => esc(dispName(st, id));
   switch (e.type) {
     case 'turn': return { cls: 'big', html: `<span class="ann-name">${nm(e.player)}</span><span class="ann-msg">takes the field.</span>` }; // Item 15: name on its own line, message beneath — the announcement format, in the log as on the banners
-    case 'income': return { cls: 'dim', html: `${nm(e.player)} musters <b>${e.amount}</b> units${e.reservesConverted ? ` (+${e.reservesConverted} from reserves)` : ''}.` };
-    case 'place': return { cls: '', html: `${nm(e.player)} places ${e.n} in <b>${esc(terrName(e.terr))}</b>.` };
-    case 'battle': return { cls: e.captured ? 'good' : '', html: `${nm(e.player)} attacks <b>${esc(terrName(e.to))}</b> from ${esc(terrName(e.from))}: [${e.atkRolls.join(',')}] vs [${e.defRolls.join(',')}] — attacker −${e.atkLoss}, defender −${e.defLoss}${e.captured ? ' — <b>CAPTURED!</b>' : ''}` };
-    case 'capture': return { cls: 'good', html: `${nm(e.player)} captures <b>${esc(terrName(e.to))}</b>, moving ${e.moveIn} in.` };
-    case 'moveIn': return { cls: '', html: `${nm(e.player)} reinforces ${esc(terrName(e.to))} with ${e.n} more.` };
-    case 'fortify': return { cls: '', html: `${nm(e.player)} fortifies: ${e.n} from ${esc(terrName(e.from))} → ${esc(terrName(e.to))}.` };
-    case 'trade': return { cls: 'good', html: `${nm(e.player)} trades [${e.cards.join(' ')}] for <b>${e.value}</b> units${e.forced ? ' (forced — hand limit!)' : ''}.` };
+    case 'income': return { cls: 'dim', html: `${nm(e.player)} musters <b>${num(e.amount)}</b> units${e.reservesConverted ? ` (+${num(e.reservesConverted)} from reserves)` : ''}.` };
+    case 'place': return { cls: '', html: `${nm(e.player)} places ${num(e.n)} in <b>${esc(terrName(e.terr))}</b>.` };
+    case 'battle': { // a side with no dice was hidden by fog (server D10: rolls [] / loss 0) — print only the seen side, never a false "−0" (reviewer port, claude/reviewer-integration 44b9c69)
+      const aS = (e.atkRolls || []).length > 0, dS = (e.defRolls || []).length > 0;
+      const dice = aS && dS ? `: [${e.atkRolls.map(num).join(',')}] vs [${e.defRolls.map(num).join(',')}]` : aS ? `: [${e.atkRolls.map(num).join(',')}]` : dS ? `: defender [${e.defRolls.map(num).join(',')}]` : '';
+      const loss = [aS ? `attacker −${num(e.atkLoss)}` : '', dS ? `defender −${num(e.defLoss)}` : ''].filter(Boolean).join(', ');
+      return { cls: e.captured ? 'good' : '', html: `${nm(e.player)} attacks <b>${esc(terrName(e.to))}</b> from ${esc(terrName(e.from))}${dice}${loss ? ' — ' + loss : ''}${e.captured ? ' — <b>CAPTURED!</b>' : ''}` };
+    }
+    case 'capture': return { cls: 'good', html: `${nm(e.player)} captures <b>${esc(terrName(e.to))}</b>, moving ${num(e.moveIn)} in.` };
+    case 'moveIn': return { cls: '', html: `${nm(e.player)} reinforces ${esc(terrName(e.to))} with ${num(e.n)} more.` };
+    case 'fortify': return { cls: '', html: `${nm(e.player)} fortifies: ${num(e.n)} from ${esc(terrName(e.from))} → ${esc(terrName(e.to))}.` };
+    case 'trade': return { cls: 'good', html: `${nm(e.player)} trades [${(e.cards || []).map(esc).join(' ')}] for <b>${num(e.value)}</b> units${e.forced ? ' (forced — hand limit!)' : ''}.` };
     case 'draw': return { cls: 'dim', html: `${nm(e.player)} earns a troop card.` };
-    case 'reshuffle': return { cls: 'dim', html: `The deck ran dry — the discard pile is shuffled into a new deck (${e.count} cards).` };
+    case 'reshuffle': return { cls: 'dim', html: `The deck ran dry — the discard pile is shuffled into a new deck (${num(e.count)} cards).` };
     case 'elimination': return null; // Tom's rule: eliminations are NEVER announced — it's an information game.
-    case 'reservesOverflow': return { cls: 'bad', html: `${nm(e.player)} loses ${e.amount} reserves over the cap.` };
-    case 'win': { const wc = cmdOf(e.player); return { cls: 'big', html: `<b>${nm(e.player)}</b> — THE WORLD IS YOURS, GENERAL. ALL HAIL THE ${wc && wc.gender === 'F' ? 'QUEEN' : 'KING'}.` }; }
-    case 'phase': return { cls: 'dim', html: `${nm(e.player)} moves to the ${e.phase} phase.` };
+    case 'reservesOverflow': return { cls: 'bad', html: `${nm(e.player)} loses ${num(e.amount)} reserves over the cap.` };
+    case 'win': { const wp = (st.players || []).find(p => p.id === e.player); return { cls: 'big', html: `<b>${nm(e.player)}</b> — THE WORLD IS YOURS, GENERAL. ALL HAIL ${esc(hailName(wp))}.` }; }
+    case 'phase': return { cls: 'dim', html: `${nm(e.player)} moves to the ${esc(e.phase)} phase.` };
     case 'error': return { cls: 'bad', html: `${esc(e.reason || 'illegal move')}` };
     default: return null;
   }
@@ -7886,7 +8254,7 @@ function recapLines(pid) {
   const heldBy = {};
   r.held.forEach(h => { (heldBy[h.by] = heldBy[h.by] || []).push(h); });
   Object.keys(heldBy).forEach(by => {
-    heldBy[by].slice(0, 2).forEach(h => lines.push(`${esc(dispName(S, by))} attacked your ${esc(terrName(h.terr))} — your garrison held (they lost ${h.atkLoss}, you lost ${h.defLoss}).`));
+    heldBy[by].slice(0, 2).forEach(h => lines.push(`${esc(dispName(S, by))} attacked your ${esc(terrName(h.terr))} — your garrison held (they lost ${num(h.atkLoss)}, you lost ${num(h.defLoss)}).`));
     if (heldBy[by].length > 2) lines.push(`…and ${heldBy[by].length - 2} more attack${heldBy[by].length - 2 === 1 ? '' : 's'} on your land were thrown back.`);
   });
   return lines.slice(0, 4);
@@ -7911,6 +8279,16 @@ function pushEvents(events, st, prevState) {
   // the chat stirs at the moments a group chat would — ONE chatter draw per event batch (v2.0.2, Item 12)
   if (!REPLAY_MODE && S && !S.winner) chatterForBatch(events || [], keepLog, prevState);
   if (LOG.length > 220) LOG = LOG.slice(-220);
+  /* Local war-end POV (reviewer FINDING, PR #11 7322088718): if this batch
+     ended the war, its LAST elimination is the final blow — remember the
+     victim so the local end screen can follow the fallen general rather
+     than defaulting to the winner's screen (see showWarEnd). Batches that
+     do not end the war never set it; a surrender ending sets no batch, so
+     the dispatcher's profile fallback governs there. */
+  if (!REPLAY_MODE && S && S.winner) {
+    const elims = (events || []).filter(e => e.type === 'elimination');
+    if (elims.length) FINAL_VICTIM_PID = elims[elims.length - 1].player;
+  }
   // a fallen HUMAN general is told privately (their own defeat screen) — never broadcast
   (events || []).filter(e => e.type === 'elimination' && !isBotId(e.player)).forEach(e => {
     if (DEFEAT_SHOWN.has(e.player)) return;
@@ -8366,7 +8744,7 @@ const PRESETS = {
   /* OUTER REACHES (boards lane, 2026-11-30): the balance lab tested the v8
      plate on Crusade terms (NEWMAP-REPORT §3: Bot21 field, CC settings) and
      the board passed on them — so the board ships with those terms. */
-  reaches: { label: 'Outer Reaches — Crusade terms on the v8 plate (the balance lab\'s tested settings)', short: 'Outer Reaches preset', s: { fog: 'medium', history: false, cardValues: [5], handLimit: 5, cardCapture: true, reserveCapture: true, elimBonus: 10, maxReserves: 15, incomeDivisor: 3, incomeMin: 5, fortifyCount: 3, fortifyType: 'bordered', backToAttack: false } },
+  reaches: { label: 'Outer Reaches — Crusade terms on the v8 plate', short: 'Outer Reaches preset', s: { fog: 'medium', history: false, cardValues: [5], handLimit: 5, cardCapture: true, reserveCapture: true, elimBonus: 10, maxReserves: 15, incomeDivisor: 3, incomeMin: 5, fortifyCount: 3, fortifyType: 'bordered', backToAttack: false } },
 };
 let curPreset = 'classic';
 function fillSettingsForm(s) {
@@ -8421,7 +8799,7 @@ function readSettingsForm() {
 function startGame(settingsOverride) {
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) WBW_ONLINE.leaveSession(); /* WBW-WIRE (golive): a local war always starts with the online session closed */
   if (!MAP) { $('settings-msg').textContent = 'The map has not loaded yet — one moment…'; return; }
-  CUR_SAVE_ID = newSaveId(); // a new war is a new entry in the games store — existing wars are never touched
+  CUR_SAVE_ID = newSaveId(); CUR_SAVE_REV = 0; SAVE_STALE = false; // a new war is a new entry in the games store — existing wars are never touched
   let settings = settingsOverride ? JSON.parse(JSON.stringify(settingsOverride)) : readSettingsForm();
   // THE DAILY WAR: the setup and the seed are fixed by the date — the War Council's
   // form never gets a say, so every general who fights today fights the identical war.
@@ -8450,6 +8828,7 @@ function startGame(settingsOverride) {
   RECAP = {}; CARDS_BADGE = false; SET_READY_NOTIFIED = false; ENDTURN_WARN_KEY = '';
   resetChat(true);
   RESULT_RECORDED = false;
+  FINAL_VICTIM_PID = null;
   PROFILE_PID = computeProfilePid();
   showLoading();
   enterBoard();
@@ -8457,6 +8836,11 @@ function startGame(settingsOverride) {
 }
 function enterBoard() {
   showGame();
+  /* STRIP S3: hide the CHAT tab in server-online games (see chatGateOnline);
+     restored on any local/link board entry. */
+  const chatTabBtn = document.querySelector('.hd-tab[data-drawer="chat"]');
+  if (chatTabBtn) chatTabBtn.style.display = chatGateOnline() ? 'none' : '';
+  if (chatGateOnline() && DRAWER_OPEN === 'chat') closeDrawer();
   $('game-title').textContent = GAME_NAME ? `${GAME_NAME}` : '';
   $('link-panel-title').textContent = MODE === 'online' ? 'Play-by-link — your move, then send it on' : 'Play-by-link';
   $('link-panel-blurb').textContent = MODE === 'online'
@@ -9582,20 +9966,20 @@ function incomeBreakdown(st, pid) {
   const n = Object.values(t).filter(c => c.owner === pid).length;
   const base = Math.floor(n / st.settings.incomeDivisor);
   const rows = [`<div class="kv"><span>Territories held</span><b>${n}</b></div>`,
-    `<div class="kv"><span>Territory income (÷${st.settings.incomeDivisor})</span><b>${base}</b></div>`];
+    `<div class="kv"><span>Territory income (÷${num(st.settings.incomeDivisor)})</span><b>${num(base)}</b></div>`]; // src#9: a link carries its own map + settings
   let cont = 0;
   (st.map.continents || []).forEach(c => {
-    if (c.territories.every(id => t[id] && t[id].owner === pid)) { cont += c.bonus; rows.push(`<div class="kv"><span>${esc(c.name)}</span><b>+${c.bonus}</b></div>`); }
+    if (c.territories.every(id => t[id] && t[id].owner === pid)) { cont += num(c.bonus); rows.push(`<div class="kv"><span>${esc(c.name)}</span><b>+${num(c.bonus)}</b></div>`); }
   });
-  const total = Math.max(st.settings.incomeMin, base) + cont;
+  const total = Math.max(num(st.settings.incomeMin), base) + cont;
   /* Item 2 addendum (Tom, 2026-11-30): the card's numbers must be ONE coherent
      story — every line derivable from the others and the column must ADD UP.
      The old "Minimum muster <full minimum>" row broke that (territory 3 +
      muster 5 ≠ income 5). The muster now shows the TOP-UP only:
      territory + top-up + continents = income per turn, exactly, and the
      total still equals ENGINE.incomeFor. */
-  if (base < st.settings.incomeMin) rows.push(`<div class="kv"><span>Minimum muster top-up</span><b>+${st.settings.incomeMin - base}</b></div>`);
-  rows.push(`<div class="kv"><span>Income per turn</span><b>${total}</b></div>`);
+  if (base < st.settings.incomeMin) rows.push(`<div class="kv"><span>Minimum muster top-up</span><b>+${num(st.settings.incomeMin) - base}</b></div>`);
+  rows.push(`<div class="kv"><span>Income per turn</span><b>${num(total)}</b></div>`);
   return rows.join('');
 }
 /* The Continents panel (P1-1, WarGear shape): one scrollable row per continent —
@@ -9620,9 +10004,9 @@ function renderContinents() {
         else { const pl = (S.players || []).find(p => p.id === o); holder = pl ? esc(pl.name) : '—'; }
       }
     }
-    return `<button class="cont-row" data-cont="${c.id}">
-      <span class="cont-name">${esc(c.name)}<span class="cont-sub">${mine}/${c.territories.length} yours</span></span>
-      <span class="cont-chip">+${c.bonus}</span>
+    return `<button class="cont-row" data-cont="${esc(c.id)}">
+      <span class="cont-name">${esc(c.name)}<span class="cont-sub">${num(mine)}/${num((c.territories || []).length)} yours</span></span>
+      <span class="cont-chip">+${num(c.bonus)}</span>
       <span class="cont-holder">${holder}</span></button>`;
   }).join('');
 }
@@ -9652,7 +10036,7 @@ function refresh() {
   /* WBW-WIRE (Addendum C): dropped-helmet marker in the turn plaque — no-ops unless the view player carries missStreak (online views only) */
   if (window.WBW_HELMET && cur.missStreak >= 1) $('banner-name').innerHTML = esc(cur.name) + window.WBW_HELMET.forPlayer(cur) + window.WBW_HELMET.bootedTag(cur);
   else $('banner-name').textContent = cur.name;
-  $('banner-name').style.color = cur.color === '#3A3A3A' ? '#ddd' : cur.color;
+  $('banner-name').style.color = cur.color === '#3A3A3A' ? '#ddd' : safeColor(cur.color);
   // dedupe (the Item 2 rule, applied to this card per Tom): when the player's
   // name IS the general's name, the cmdr line merely repeated it ("General
   // Biosis" under GENERAL BIOSIS) — it now carries only what the name line
@@ -9695,8 +10079,8 @@ function refresh() {
   // design, so there it keeps the acting player's breakdown from true state.
   if (REPLAY_MODE) {
     $('income-box').innerHTML = incomeBreakdown(S, cid) +
-      `<div class="kv"><span>Reserves</span><b>${cur.reserves}</b></div>` +
-      (S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${Math.max(0, S.settings.fortifyCount - S.fortifiesUsed)}</b></div>` : '');
+      `<div class="kv"><span>Reserves</span><b>${num(cur.reserves)}</b></div>` +
+      (S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${num(Math.max(0, S.settings.fortifyCount - S.fortifiesUsed))}</b></div>` : '');
   } else if (PASS_OPEN) {
     $('income-box').innerHTML = '';
   } else {
@@ -9705,8 +10089,8 @@ function refresh() {
     $('income-box').innerHTML = meP ?
       (meId !== cid ? `<div class="kv"><span><b>Your income</b></span><b></b></div>` : '') +
       incomeBreakdown(VIEW, meId) +
-      `<div class="kv"><span>Reserves</span><b>${meP.reserves}</b></div>` +
-      (meId === cid && S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${Math.max(0, S.settings.fortifyCount - S.fortifiesUsed)}</b></div>` : '') : '';
+      `<div class="kv"><span>Reserves</span><b>${num(meP.reserves)}</b></div>` +
+      (meId === cid && S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${num(Math.max(0, S.settings.fortifyCount - S.fortifiesUsed))}</b></div>` : '') : '';
   }
   // cards (current player's own hand — the pass screen guards hotseat privacy)
   // the drawer shows the VIEWER's hand (v2.0.2: it used to read the ACTING player's, which put a bot's hand on screen on a bot turn)
@@ -9718,7 +10102,14 @@ function refresh() {
     return tp ? `<div class="tm-hand"><small style="color:${tp.color === '#3A3A3A' ? '#ddd' : safeColor(tp.color)}">${esc(tp.name)}</small><div class="cards-row">${(tp.cards || []).map(cardChipHtml).join('')}</div></div>` : ''; }).join('');
   const set = ENGINE.findTrade(cards);
   const tradeBtn = $('btn-trade');
-  const myTurnHuman = !isBotId(cid) && !S.winner;
+  /* Ship-gate Fix 1 (2026-12-01): online, the turn gates answer "is the
+     current player ME?" — the hotseat-era test ("the current player is a
+     human") rendered the current player's controls to every viewer (Tom
+     was shown Diana's placement interface on her turn, live). The added
+     clause bites only while an online session is active; local hotseat
+     behaviour is unchanged. Mirrors the banner's PROFILE_PID test above. */
+  const onlineNow = !!(window.WBW_ONLINE && WBW_ONLINE.sessionActive());
+  const myTurnHuman = !isBotId(cid) && !S.winner && (!onlineNow || cid === PROFILE_PID);
   // gated buttons (F7): never silently disabled — a gated button still answers a tap with WHY
   const gateBtn = (btn, gated, reason) => { btn.classList.toggle('gated', gated); btn.setAttribute('aria-disabled', String(gated)); btn.dataset.reason = gated ? (reason || '') : ''; };
   const notYourTurn = 'The table is moving — this answers on your turn.';
@@ -9748,6 +10139,12 @@ function refresh() {
   TURN_GATES.etReason = S.phase === 'place'
     ? `Place your remaining ${S.toPlace} unit${S.toPlace === 1 ? '' : 's'} first.`
     : `Place your ${S.toPlace} trade unit${S.toPlace === 1 ? '' : 's'} first.`;
+  /* Ship-gate Fix 1 (audit addition): the et gate above keys off
+     myTurnHuman && toPlace, so an online VIEWER would see END TURN
+     ungated — and onEndTurnClick would even arm it — on the opponent's
+     turn. Gate it for the viewer with the same not-your-turn reason.
+     Online-only clause; local play is untouched. */
+  if (onlineNow && cid !== PROFILE_PID && !S.winner) { TURN_GATES.et = true; TURN_GATES.etReason = notYourTurn; }
   // a staged placement draft blocks the phase lines until it is Applied or
   // undone (v2.0): you cannot attack, fortify or end the turn over an open draft
   if (myTurnHuman && !REPLAY_MODE && draftTotal() > 0) {
@@ -9761,7 +10158,7 @@ function refresh() {
   const fogOff = !S.settings.fog || S.settings.fog === 'none';
   $('plist').innerHTML = S.players.map(p => {
     const cm = cmdOf(p.id);
-    const pips = (fogOff || teamSetOf(viewerId()).has(p.id)) ? `<span class="stats" title="${(p.cards || []).length} cards held — face down, always">${'<span class="card-pip"></span>'.repeat(Math.min((p.cards || []).length, 8))}${(p.cards || []).length > 8 ? '+' : ''}</span>` : '';
+    const pips = (fogOff || teamSetOf(viewerId()).has(p.id)) ? `<span class="stats" title="${cardCountOf(p)} cards held — face down, always">${'<span class="card-pip"></span>'.repeat(Math.min(cardCountOf(p), 8))}${cardCountOf(p) > 8 ? '+' : ''}</span>` : '';
     const badge = isBotId(p.id) ? `<span class="bot-badge">BOT · ${BOT_DIFF}</span>` : '';
     const helm = window.WBW_HELMET ? window.WBW_HELMET.forPlayer(p) + window.WBW_HELMET.bootedTag(p) : ''; /* WBW-WIRE (Addendum C) */
     return `<div class="prow ${p.id === cid ? 'cur' : ''}">
@@ -9816,10 +10213,20 @@ function showTurnCard(pid) {
   // the war report first (B5): what was done to you while the table moved — then the income
   const recap = recapLines(pid);
   RECAP[pid] = { lost: [], held: [] }; // consumed — the next report starts from this moment
-  $('turn-card-recap').innerHTML = recap.length ? recap.map(l => `<div class="rc-line">${l}</div>`).join('') : '';
-  $('turn-card-body').innerHTML = incomeBreakdown(S, pid) +
-    `<div class="kv"><span>Reserves in hand</span><b>${p.reserves}</b></div>` +
-    `<div class="kv"><span><b>To place now</b></span><b>${S.toPlace}</b></div>`;
+  /* Audit Fix #1 (Tom's-eyes, 2026-12-01): online, this card also fires on
+     the WAITING player's screen when the turn passes — and there S is that
+     viewer's dealt view, in which the turn player's reserves/toPlace are
+     server-nulled under fog and their territory/income figures are only
+     the fog-visible subset. Rendering the breakdown there dresses redacted
+     data as a readout (the nulls even coerced to "0"). A non-viewer gets
+     the announcement only — name + YOUR TURN, no recap (it is written from
+     the turn player's perspective) and no numbers. The turn player's own
+     card is unchanged, as is all local play. */
+  const mine = MODE !== 'online' || pid === PROFILE_PID;
+  $('turn-card-recap').innerHTML = mine && recap.length ? recap.map(l => `<div class="rc-line">${l}</div>`).join('') : '';
+  $('turn-card-body').innerHTML = mine ? incomeBreakdown(S, pid) +
+    `<div class="kv"><span>Reserves in hand</span><b>${num(p.reserves)}</b></div>` +
+    `<div class="kv"><span><b>To place now</b></span><b>${num(S.toPlace)}</b></div>` : '';
   $('turn-card').classList.remove('hidden');
   // shrink-to-fit (the elim-title precedent): the WHOLE title — YOUR TURN and
   // the name together — steps down from 19px until the name fits its one line,
@@ -9886,7 +10293,11 @@ function renderTurnBar(myTurnHuman) {
   const sPlace = seg('place'), sAttack = seg('attack'), sFortify = seg('fortify'), sEnd = seg('end');
   sPlace.textContent = `Place (${draftRemaining()})`; // remaining while a draft exists (S.toPlace is the phase total until Apply)
   sAttack.textContent = 'Attack';
-  sFortify.textContent = `Fortify (${Math.max(0, S.settings.fortifyCount - (S.fortifiesUsed || 0))})`;
+  /* Audit Fix #8: under fog the server nulls fortifiesUsed for a non-current
+     viewer — the old (|| 0) then showed the FULL count on the opponent's
+     fortify phase, a number invented from a redacted field. No count when
+     the field is not genuinely known; the segment still names the phase. */
+  sFortify.textContent = S.fortifiesUsed == null ? 'Fortify' : `Fortify (${Math.max(0, S.settings.fortifyCount - S.fortifiesUsed)})`;
   sPlace.classList.toggle('on', S.phase === 'place');
   sAttack.classList.toggle('on', S.phase === 'attack');
   sFortify.classList.toggle('on', S.phase === 'fortify');
@@ -9916,6 +10327,10 @@ function renderTurnBar(myTurnHuman) {
   const handEl = $('tbar-hand');
   const showHand = !!(handEl && !S.winner && !PASS_OPEN && vid && !isBotId(vid) && Array.isArray(vc) && vc.length >= 1); // PASS_OPEN: belt-and-braces — the incoming player's chips are not painted into the DOM behind the pass screen
   handEl.classList.toggle('hidden', !showHand);
+  // HAND-HELD TRIM (Tom's ruling, 2026-12-01): while the strip is shown the
+  // other chrome compacts (index.html's body.hand-held rules) so the board
+  // keeps its 553px floor — the strip never pays for itself out of the board.
+  document.body.classList.toggle('hand-held', showHand);
   handEl.classList.toggle('set-ready', !!(showHand && myTurnHuman && curId(S) === vid && ENGINE.findTrade(vc)));
   const handHtml = showHand ? vc.map(cardChipHtml).join('') : '';
   if (handEl.dataset.h !== handHtml) { handEl.dataset.h = handHtml; handEl.innerHTML = handHtml; }
@@ -9951,6 +10366,12 @@ function renderTurnBar(myTurnHuman) {
    discipline: fog OFF -> numbers; fog ON -> "?" for others; the viewer's own row and TEAMMATES (teamSetOf) are always exact.
    Win Condition + Rank columns are intentionally OMITTED (no such label / rating system exists in the codebase). */
 let PT_LAST = ''; // Item 7: the table is always open — there is no PT_OPEN state any more
+/* Audit Fix #2: with fog OFF the server withholds opponents' card arrays
+   but sends cardCount (redact); normalizeView fills cards=[] and the
+   renderers read only the array — opponents always showed 0 cards. Prefer
+   the server count whenever it rides along; the array is the fallback
+   (the viewer's own hand, local play). */
+function cardCountOf(p) { return p && p.cardCount != null ? p.cardCount : ((p && p.cards) || []).length; }
 function renderPlayerTable() {
   const wrap = $('ptable'); if (!wrap) return;
   wrap.classList.toggle('hidden', !S || !!REPLAY_MODE);
@@ -9966,7 +10387,12 @@ function renderPlayerTable() {
   if (!fogOff) (S.log || []).forEach(e => { if (e.type === 'elimination') killBy[e.player] = e.by; });
   const viewer = viewerId();
   const dispAlive = p => {
-    if (p.alive || fogOff) return true;
+    if (p.alive) return true;
+    /* a fallen general under NO fog is public knowledge — the row tells
+       the truth. (The old first line returned true for fogOff regardless
+       of p.alive, so in a fog-off game even the final board listed the
+       eliminated as "Alive" — the re-proof's loser's board, 2026-12-01.) */
+    if (fogOff) return false;
     if (!viewer || p.id === viewer) return true;        // the eliminated player knows
     if (team.has(p.id)) return true;                    // team vision: their team knows
     return killBy[p.id] === viewer;                     // only the killer knows
@@ -9979,9 +10405,9 @@ function renderPlayerTable() {
   S.players.forEach((p, i) => {
     const shownAlive = dispAlive(p);
     const known = !PASS_OPEN && (fogOff || team.has(p.id)), cur = p.id === cid && !S.winner;
-    const lit = !isBotId(p.id) && shownAlive, nc = p.color === '#3A3A3A' ? '#ddd' : p.color;
+    const lit = !isBotId(p.id) && shownAlive, nc = p.color === '#3A3A3A' ? '#ddd' : safeColor(p.color); // src#7: the derived colour sink
     const lt = `<i class="pt-lt${lit ? ' on' : ''}${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}" style="--c:${safeColor(p.color)}"></i>`;
-    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b style="color:${nc}">${esc(p.name)}</b><span>${known ? (p.cards || []).length : '?'}</span><span>${known ? p.reserves : '?'}</span><span>${shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
+    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b style="color:${nc}">${esc(p.name)}</b><span>${known ? cardCountOf(p) : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
   });
   if (rows === PT_LAST) return;
   PT_LAST = rows;
@@ -10023,7 +10449,7 @@ function cancelMove() {
   refresh();
 }
 /* WarGear's exact strip format; dice in the event's own attacker/defender roles */
-function rollLineOf(e) { return `Attacker rolled: ${(e.atkRolls || []).join(',')} / Defender rolled: ${(e.defRolls || []).join(',')}`; }
+function rollLineOf(e) { const a = (e.atkRolls || []), d = (e.defRolls || []); return [a.length ? `Attacker rolled: ${a.join(',')}` : '', d.length ? `Defender rolled: ${d.join(',')}` : ''].filter(Boolean).join(' / '); } // a fog-hidden side (no dice) is left out, not shown empty (reviewer port, 44b9c69)
 function lastRollLine() { return LAST_ROLL && LAST_ROLL.gid === GAME_ID ? LAST_ROLL.line : null; }
 function hintText() {
   if (!S || S.winner) return 'The war is over.';
@@ -10037,6 +10463,13 @@ function hintText() {
   if (MOVE_PANEL && MOVE_PANEL.kind === 'transfer') return 'Choose how many more move in — 0 keeps only the occupying force.';
   if (roll) return roll;
   if (isBotId(cid)) return 'Bot turn — watch the board.';
+  /* Ship-gate Fix 1 (2026-12-01): online, a non-turn viewer gets the
+     WAITING form — never the actionable phase hints below (they are the
+     turn player's instructions). Mirrors the turn banner's string. */
+  if (window.WBW_ONLINE && WBW_ONLINE.sessionActive() && cid !== PROFILE_PID) {
+    const curP = playerById(S, cid);
+    return ((curP ? curP.name : 'Another general') + '’S TURN — WAITING').toUpperCase();
+  }
   if (S.lastCapture) return 'You captured land! Reinforce it, attack on, or end the phase.';
   if (S.phase === 'place' || (S.phase === 'attack' && S.toPlace > 0)) {
     const amt = PLACE_INC === 'ALL' ? 'all remaining' : PLACE_INC;
@@ -10109,6 +10542,7 @@ function doAction(action) {
   if (errs.length) toast('' + errs[0].reason);
   afterAction(prev);
   persistActive();
+  if (/^(endTurn|endPhase|fortify|moveIn)$/.test(action.type)) flushPersist(); // #28 F4: turn-ending actions save at once
   return res.events; // the BLITZ loop totals its rounds from these
 }
 
@@ -10139,7 +10573,7 @@ function onTurnChanged(prev, now) {
   return false;
 }
 function afterAction(prev) {
-  if (S.winner) { refresh(); showVictory(); return; }
+  if (S.winner) { refresh(); showWarEnd(); return; }
   if (onTurnChanged(prev, curId(S))) return;
   refresh();
   maybeTransferPanel();
@@ -10662,7 +11096,7 @@ function showElimSpoils(e, victimCards) {
   const victim = (S.players || []).find(p => p.id === e.player);
   const cmd = cmdOf(e.player);
   const name = cmd ? cmd.name : (victim ? victim.name : 'a general');
-  const color = victim && victim.color ? (victim.color === '#3A3A3A' ? '#ddd' : victim.color) : 'var(--gold-hi)';
+  const color = victim && victim.color ? (victim.color === '#3A3A3A' ? '#ddd' : safeColor(victim.color)) : 'var(--gold-hi)'; // src#7
   /* v2.0.9 item 12 (Tom): the title is TWO lines — "You eliminated", then the general's
      full name in their colour on its own line, NEVER wrapped mid-name; a long name
      (GENERAL BIOSIS class) shrinks to fit one line instead (fit loop below). */
@@ -10671,8 +11105,8 @@ function showElimSpoils(e, victimCards) {
   $('elim-cards-wrap').classList.toggle('hidden', !(e.cardsCaptured > 0 && cards.length));
   $('elim-cards').innerHTML = cards.slice(0, e.cardsCaptured || cards.length).map(cardChipHtml).join('');
   const lines = [];
-  if (e.reservesCaptured != null) lines.push(`Reserves captured: <b>${e.reservesCaptured}</b>`);
-  if (e.bonus) lines.push(`Elimination bonus: <b>+${e.bonus}</b>`);
+  if (e.reservesCaptured != null) lines.push(`Reserves captured: <b>${num(e.reservesCaptured)}</b>`);
+  if (e.bonus) lines.push(`Elimination bonus: <b>+${num(e.bonus)}</b>`);
   $('elim-lines').innerHTML = lines.join('<br>');
   ELIM_UI = true;
   $('elim-overlay').classList.remove('hidden');
@@ -10708,7 +11142,15 @@ function closeElimSpoils() {
   /* Item 24 sequencing: a dismissed victim notice hands over to the defeat
      flow; a victim notice queued behind the spoils surfaces next. Only the
      eliminator's own dismissal runs the Fix 9 trade sequence. */
-  if (ELIM_VICTIM_FOR) { const pid = ELIM_VICTIM_FOR; ELIM_VICTIM_FOR = null; showDefeat(pid); return; }
+  if (ELIM_VICTIM_FOR) { const pid = ELIM_VICTIM_FOR; ELIM_VICTIM_FOR = null;
+    /* Online finish (end-screen integration, 2026-12-01): showDefeat()
+       refuses once S.winner is set — by design for the local table, whose
+       victory screen tells the story. Online each general has their own
+       screen and the victim's defeat screen IS the story: when the notice
+       was for the game-ending blow in a server game, hand over to
+       showOnlineDefeat() instead of the refusing local flow. */
+    if (S && S.winner && pid === PROFILE_PID && S.winner !== pid && window.WBW_ONLINE && WBW_ONLINE.sessionActive()) { showOnlineDefeat(); return; }
+    showDefeat(pid); return; }
   if (ELIM_VICTIM_PENDING) { const ev = ELIM_VICTIM_PENDING; ELIM_VICTIM_PENDING = null; showElimVictim(ev); return; }
   maybeTradeScreen(); // Fix 9 sequence: an over-cap capture's forced trade comes AFTER the spoils, never stacked on it
 }
@@ -10800,6 +11242,11 @@ function onTerrClick(id, ev) {
   }
   if (!S || S.winner || BOT_RUNNING || PASS_OPEN || REPLAY_MODE) return;
   const cid = curId(S); if (isBotId(cid)) return;
+  /* Ship-gate Fix 1 (2026-12-01): online, a non-turn viewer's board taps
+     stage nothing — the board is watch-only until their turn. The
+     drawer-dismiss handling above still runs for a viewer; everything
+     past this point is the turn player's input. */
+  if (window.WBW_ONLINE && WBW_ONLINE.sessionActive() && cid !== PROFILE_PID) return;
   const t = terrMap(S);
   const cell = t[id]; if (!cell) return;
   // a move panel is up: the board waits for the panel (it carries its own ×)
@@ -10867,23 +11314,182 @@ function openPass(pid) {
 function maybePassScreen(initial) {
   if (initial && MODE === 'pass' && S && S.settings.fog !== 'none' && !isBotId(curId(S))) openPass(curId(S));
 }
+/* End-screen exits (online integration, 2026-12-01): the REMATCH buttons
+   run the LOCAL rematch (server rematch is ruled but unbuilt — migration
+   0028 is a draft) and the replay buttons read the LOCAL finished-games
+   shelf, which online games never write (saveFinishedGame is LOCAL_GAME-
+   gated). On an ONLINE end screen both would be dead or local-only
+   controls, which the no-demo rule forbids — hide them there; the real
+   exits remain (Back to Game Modes / Keep watching the war, then MY
+   GAMES / HOME / the room). Local end screens keep every button. */
+function gateEndScreenButtons() {
+  const online = !!(window.WBW_ONLINE && WBW_ONLINE.sessionActive && WBW_ONLINE.sessionActive());
+  ['btn-rematch', 'btn-rematch2', 'btn-victory-replay', 'btn-defeat-replay'].forEach(id => { const b = $(id); if (b) b.classList.toggle('hidden', online); });
+}
+/* Victory line (Tom's ruling, 2026-12-01 — DECISIONS commit 25fdaa5c):
+   the title NAMES the winner. "THE WORLD IS YOURS, GENERAL. ALL HAIL
+   <NAME>." — the winner's username in ALL CAPS replaces the gendered
+   KING/QUEEN ending entirely ("Saves us from needing to know gender").
+   A bot winner is hailed by its general's name, uppercased — a bot has
+   no username, and its player name IS the general's name. One string
+   construction shared by the end screen (local + online) and the battle
+   log's win line. This also carries v2.0.9 item 13 (winner credit =
+   username only, no character name, no flavor quote) — the name now
+   lives in the title itself. */
+function hailName(w) { return w && w.name ? String(w.name).toUpperCase() : 'GENERAL'; }
+function victoryLine(w) { return 'THE WORLD IS YOURS, GENERAL. ALL HAIL ' + hailName(w) + '.'; }
+/* End-screen rotations (Tom's rulings, 2026-12-01, via the reviewer —
+   supersedes the single victory title of 25fdaa5c): the victory screen's
+   title is a ROTATION OF 5, and the online final-blow defeat screen adds
+   ONE taunt from a ROTATION OF 4. victoryLine() above stays as rotation
+   form #1 AND as the battle log's win line — the log is a record, not a
+   stage, so it always carries the canonical hail regardless of the
+   screen's pick. Both picks are DETERMINISTIC per game: FNV-1a over the
+   game's stable key (online: the server game id; local: the game's
+   seed, which the active save and the finished-game record both carry),
+   so both clients, every device, and a re-open of the finished game all
+   land on the same lines. Derivation from the one hash h: victory index
+   = h % 5 (low bits); taunt index = (h >>> 4) % 4 (a different bit
+   field) — independent draws from a single per-game source. */
+function endGameKey() {
+  try {
+    if (window.WBW_ONLINE && WBW_ONLINE.sessionActive && WBW_ONLINE.sessionActive()) {
+      const s = WBW_ONLINE._session && WBW_ONLINE._session();
+      if (s && s.gameId) return 'online:' + s.gameId;
+    }
+  } catch (e) {}
+  return 'local:' + (GAME_SEED != null ? GAME_SEED : (GAME_NAME || ''));
+}
+function endHash() {
+  const k = endGameKey(); let h = 0x811c9dc5;
+  for (let i = 0; i < k.length; i++) { h ^= k.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+const VICTORY_TITLES = [
+  w => victoryLine(w),
+  () => 'YOU HAVE CONQUERED, GENERAL. NEXT STOP, DISNEY WORLD.',
+  w => 'GENERAL ' + hailName(w) + ' YOU MAY EMIT A SUSPICIOUS ODOR, BUT YOU ARE A WINNER, AND WE ARE ALL PROUD OF YOU.',
+  w => 'GENERAL ' + hailName(w) + ' - CONGRATS, THIS PROVES THAT EVEN A BROKEN CLOCK IS RIGHT TWICE A DAY.',
+  w => 'THE MAP IS ONE COLOR. THAT COLOR IS ' + hailName(w) + '.',
+];
+function victoryTitle(w) { return VICTORY_TITLES[endHash() % VICTORY_TITLES.length](w); }
+const LOSER_TAUNTS = [
+  w => hailName(w) + ' HAS TOLD YOU TO "TASTE IT."',
+  w => hailName(w) + ' REALLY SPANKED YOU THIS TIME.',
+  w => hailName(w) + ' IS MOGGING YOU.',
+  w => hailName(w) + ' MAY BE MENTALLY ILL, BUT THEY ARE IN FACT A WINNER AS WELL.',
+];
+function loserTaunt(w) { return LOSER_TAUNTS[(endHash() >>> 4) % LOSER_TAUNTS.length](w); }
+/* Long rotation titles (forms 3 and 4) shrink-to-fit: start at the
+   overlay's 30px and step down until the title wraps to at most three
+   lines — never clipped, never overflowing the box at phone width.
+   Runs only once the overlay is visible (a hidden element has no
+   layout to measure). */
+function fitVictoryTitle(el) {
+  let fs = 30; el.style.fontSize = fs + 'px';
+  while (fs > 16 && el.scrollHeight > fs * 1.35 * 3 + 2) { fs -= 2; el.style.fontSize = fs + 'px'; }
+}
 function showVictory() {
   clearActiveSave(); // the war is history now — the replay system owns its memory
   recordGameResult();
   saveFinishedGame();
+  gateEndScreenButtons();
   sfxChime();
   const w = playerById(S, S.winner); const cmd = cmdOf(S.winner);
   $('victory-portrait').innerHTML = cmd ? portraitHTML(cmd, 110) : '';
-  $('victory-title').textContent = `THE WORLD IS YOURS, GENERAL. ALL HAIL THE ${cmd && cmd.gender === 'F' ? 'QUEEN' : 'KING'}.`;
-  /* v2.0.9 item 13 (Tom): the winner credit is the player's USERNAME only — no
-     character name, no flavor quote ("Get rid of that dumb ass quote": the quote is
-     deleted from the end-screen flow outright; the roster flavor string still lives
-     on the character-select screen, a separate decision). For a BOT winner w.name IS
-     the general's name — a bot has no username, so the name stands as its identity. */
-  $('victory-sub').textContent = w ? w.name : 'The world is conquered.';
+  $('victory-title').textContent = victoryTitle(w);
+  /* The separate username sub-line is REMOVED by the same ruling — the
+     title carries the name now; nothing is duplicated underneath it. */
+  $('victory-sub').textContent = '';
   const luckPid = PROFILE_PID || (S.winner && !isBotId(S.winner) ? S.winner : null);
   $('victory-luck').textContent = luckPid ? luckLine(luckPid) : '';
   $('victory-overlay').classList.remove('hidden');
+  fitVictoryTitle($('victory-title'));
+}
+
+/* Local war-end POV (reviewer FINDING, PR #11 7322088718; Tom's Nov 30
+   perspective ruling brought to the local table): showVictory() has no
+   viewer check and showDefeat() refuses once S.winner is set, so in a
+   LOCAL game a human who lost the war was shown the WINNER's victory
+   screen — every quick-play loss to a bot, the most common loss path.
+   The loss booked correctly; only the screen lied. The local end-of-war
+   dispatch now follows the table:
+     - SEVERAL humans at the device and the winner is not one of them:
+       the table's own defeat screen — "YOU HAVE LOST, GENERALS." /
+       "BETTER LUCK NEXT TIME.", shown once, no taunt (Tom's hot-seat
+       ruling, 2026-12-01 via the reviewer, DECISIONS — it supersedes
+       the coordinator's provisional final-victim default);
+     - ONE human, who lost: the solo defeat screen — the final blow's
+       victim when that seat is the human, else the active profile's
+       seat — with the taunt rotation naming the winner;
+     - a human won (or no human seat): the victory screen, as before.
+   Online never routes here: the online layer dispatches per viewer
+   itself (showVictory for the winner's view, showOnlineDefeat for the
+   loser's), and the session guard below keeps this a purely local
+   change even if a shared call site is ever reached online. */
+function showWarEnd() {
+  if (!S || !S.winner) return;
+  if (window.WBW_ONLINE && WBW_ONLINE.sessionActive && WBW_ONLINE.sessionActive()) { showVictory(); return; }
+  const humans = (S.players || []).filter(p => !isBotId(p.id));
+  if (humans.length >= 2 && !humans.some(p => p.id === S.winner)) { showHotseatDefeat(); return; }
+  let subject = null;
+  if (FINAL_VICTIM_PID && FINAL_VICTIM_PID !== S.winner && !isBotId(FINAL_VICTIM_PID) && playerById(S, FINAL_VICTIM_PID)) subject = FINAL_VICTIM_PID;
+  else if (PROFILE_PID && PROFILE_PID !== S.winner && playerById(S, PROFILE_PID)) subject = PROFILE_PID;
+  if (subject) showLocalDefeat(subject); else showVictory();
+}
+
+/* The defeat overlay is SHARED by every defeat renderer (mid-war fall,
+   online final, local solo final, hot-seat final), so each one sets the
+   title + sub-line explicitly — a screen never inherits the previous
+   screen's words. Solo forms are the overlay's locked defaults. */
+const DEFEAT_TITLE_SOLO = 'YOU HAVE LOST THE BATTLE, GENERAL.';
+const DEFEAT_SUB_SOLO = 'Your lands have fallen. The war continues without you — you may keep watching.';
+function setDefeatHead(title, sub) { $('defeat-title').textContent = title; $('defeat-sub').textContent = sub; }
+
+/* The hot-seat defeat (Tom's ruling, 2026-12-01): several generals share
+   the device and the war is lost — the screen addresses the TABLE, once:
+   the plural title, "BETTER LUCK NEXT TIME.", no portrait, no taunt
+   (the rotation names a single fallen general; this screen has none),
+   no luck line. The bookkeeping mirrors showLocalDefeat exactly — the
+   war leaves the active store, the profile's result books once, the
+   replay is shelved, the end-screen buttons gate as at any war end. */
+function showHotseatDefeat() {
+  clearActiveSave(); // the war is history now — the replay system owns its memory
+  recordGameResult();
+  saveFinishedGame();
+  gateEndScreenButtons();
+  $('defeat-portrait').innerHTML = '';
+  setDefeatHead('YOU HAVE LOST, GENERALS.', 'BETTER LUCK NEXT TIME.');
+  $('defeat-taunt').textContent = '';
+  $('defeat-luck').textContent = '';
+  sfxDefeat();
+  $('defeat-overlay').classList.remove('hidden');
+}
+
+/* The local final-blow defeat: the same end-of-war bookkeeping the
+   victory screen runs (the war leaves the active store, the result
+   books exactly once via recordGameResult — the profile's own win/loss,
+   whatever seat the screen addresses — and the replay is shelved), then
+   the DEFEAT overlay for the fallen general: the overlay's locked title,
+   the taunt rotation naming the winner (the same loserTaunt() the
+   online defeat screen draws), the fallen general's own luck line, and
+   the defeat screen's normal buttons — Keep watching / Replay /
+   Rematch, all live at war end in local play. Mirrors showOnlineDefeat's
+   rendering; showDefeat()'s mid-war form stays untouched (no taunt —
+   the war is still running there). */
+function showLocalDefeat(pid) {
+  clearActiveSave(); // the war is history now — the replay system owns its memory
+  recordGameResult();
+  saveFinishedGame();
+  gateEndScreenButtons();
+  const cmd = cmdOf(pid);
+  $('defeat-portrait').innerHTML = cmd ? portraitHTML(cmd, 92) : '';
+  setDefeatHead(DEFEAT_TITLE_SOLO, DEFEAT_SUB_SOLO);
+  const w = playerById(S, S.winner);
+  $('defeat-taunt').textContent = w ? loserTaunt(w) : '';
+  $('defeat-luck').textContent = luckLine(pid);
+  sfxDefeat();
+  $('defeat-overlay').classList.remove('hidden');
 }
 
 /* ---------------- the bot (draft heuristic) ---------------- */
@@ -10963,7 +11569,7 @@ function botStep(gid) {
   } else { noteRecap(res.events, prevState); S = res.state; pushEvents(res.events, S, prevState); noteContinents(prevState); }
   botBeatVisuals(stepEvents, prevState);
   SEL = null;
-  if (S.winner) { BOT_RUNNING = false; refresh(); showVictory(); return; }
+  if (S.winner) { BOT_RUNNING = false; refresh(); showWarEnd(); return; }
   // AUDIT2 BLOCKER 1: if this step handed the turn over, run the same handoff human
   // actions run — pass screen, or the income card + recap + sting. This is the call site
   // whose absence silenced the card in every QUICKPLAY game after turn 1.
@@ -11020,6 +11626,29 @@ const LS_GAMES = 'lob_games_v2';
 const LS_GAME_PREFIX = 'lob_game_v2__';
 const LS_PARKED = 'lob_active_v1__parked';
 let CUR_SAVE_ID = null;
+/* #28 F2: the record's write revision this tab last loaded or wrote. A stored
+   rev ahead of it means another tab played this war — this tab must not write. */
+let CUR_SAVE_REV = 0;
+let SAVE_STALE = false;
+const STALE_TAB_MSG = 'This war was played in another tab — reload to continue.';
+function markSaveStale() {
+  if (SAVE_STALE) return;
+  SAVE_STALE = true;
+  clearTimeout(persistTimer); persistTimer = null;
+  GAME_ID++; BOT_RUNNING = false; // this tab's copy is behind — its bots stop playing it
+  try { toast(STALE_TAB_MSG); } catch (e) { /* noop */ }
+  try { LOG.push({ cls: 'big', html: esc(STALE_TAB_MSG) }); refresh(); } catch (e) { /* noop */ }
+}
+/* The write revision of a stored record, read without parsing it: writeActive emits
+   {"v":1,"id":…,"rev":N,…} first, so the prefix carries it; anything else falls back to a parse.
+   (Every save checks it — parsing the whole record, board included, each time was the hot path.) */
+function revOfRaw(raw) {
+  if (!raw) return 0;
+  const m = /^\{"v":1,"id":"[^"]*","rev":(\d+)[,}]/.exec(raw);
+  if (m) return +m[1];
+  try { const r = JSON.parse(raw); return (r && +r.rev) || 0; } catch (e) { return 0; }
+}
+function storedRev(id) { let raw = null; try { raw = localStorage.getItem(gameKey(id)); } catch (e) { return 0; } return revOfRaw(raw); }
 let SAVE_ID_SEQ = 0;
 function newSaveId() { return 'g' + Date.now().toString(36) + (SAVE_ID_SEQ++).toString(36) + Math.floor(Math.random() * 0xffff).toString(36); }
 function gameKey(id) { return LS_GAME_PREFIX + id; }
@@ -11107,12 +11736,18 @@ function writeActive() {
      the server owns online state, and CUR_SAVE_ID may still name a local war. */
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) return;
   try {
-    if (!S || !LOCAL_GAME) { clearActiveSave(); return; }
+    /* #28 F1: a session that is not playing a local war (link import, replay,
+       online) never touches the store — it must not delete the war it last had
+       open. Only a finished local war (here) or ABANDON removes a record. */
+    if (!S || !LOCAL_GAME || REPLAY_MODE) return;
     if (S.winner) { clearActiveSave(); return; }
+    if (SAVE_STALE) { toast(STALE_TAB_MSG); return; }
     ensureGamesMigrated();
-    if (!CUR_SAVE_ID) CUR_SAVE_ID = newSaveId(); // a live war always owns a store entry
+    if (!CUR_SAVE_ID) { CUR_SAVE_ID = newSaveId(); CUR_SAVE_REV = 0; } // a live war always owns a store entry
+    if (storedRev(CUR_SAVE_ID) > CUR_SAVE_REV) { markSaveStale(); return; } // #28 F2: another tab wrote this war
+    CUR_SAVE_REV++;
     lsSet(gameKey(CUR_SAVE_ID), {
-      v: 1, id: CUR_SAVE_ID, settingsGen: SETTINGS_GEN, mapGen: MAP_GEN, state: S, actions: ACTION_LOG, local: LOCAL_GAME, meta: PLAYER_META, mode: MODE,
+      v: 1, id: CUR_SAVE_ID, rev: CUR_SAVE_REV, settingsGen: SETTINGS_GEN, mapGen: MAP_GEN, state: S, actions: ACTION_LOG, local: LOCAL_GAME, meta: PLAYER_META, mode: MODE,
       gameName: GAME_NAME, botDiff: BOT_DIFF, seed: GAME_SEED,
       playersSnap: GAME_PLAYERS_SNAP, settingsSnap: GAME_SETTINGS_SNAP,
       chat: { lobby: CHAT.lobby, team: CHAT.team, dms: CHAT.dms }, savedAt: Date.now(), turnElapsedMs: Math.max(0, Date.now() - TURN_STARTED_AT),
@@ -11123,13 +11758,37 @@ function writeActive() {
 function persistActive() {
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) return; /* WBW-WIRE */
   if (REPLAY_MODE) return;
+  /* #28 F4: 500 ms debounce with a 1 s max wait — continuous bot play still saves. */
+  const now = Date.now();
+  if (!persistTimer) persistSince = now;
   clearTimeout(persistTimer);
-  persistTimer = setTimeout(writeActive, 500);
+  persistTimer = setTimeout(flushPersist, Math.max(0, Math.min(500, persistSince + 1000 - now)));
 }
+let persistSince = 0;
+/* Write the pending save NOW (turn-ending actions, page hidden/closing). */
+function flushPersist() {
+  clearTimeout(persistTimer); persistTimer = null;
+  if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) return;
+  if (REPLAY_MODE) return;
+  writeActive();
+}
+/* #28 F4: a phone may kill a hidden tab without warning — flush on the way out. */
+try {
+  window.addEventListener('pagehide', flushPersist);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPersist(); });
+} catch (e) { /* harness without a DOM */ }
+/* #28 F2: another tab wrote the war this tab has open — stop before we clobber it. */
+try {
+  window.addEventListener('storage', (e) => {
+    if (!e || !LOCAL_GAME || REPLAY_MODE || !CUR_SAVE_ID || e.key !== gameKey(CUR_SAVE_ID) || !e.newValue) return;
+    if (revOfRaw(e.newValue) > CUR_SAVE_REV) markSaveStale();
+  });
+} catch (e) { /* harness without a DOM */ }
 /* HOME button on the board: leaving is not abandoning. Save NOW (not on the 500 ms debounce), stop the
    bots, show HOME — no confirm. The war stays on the HOME list, in progress. ABANDON WAR is the
    separate, destructive action. */
 function goHomeFromGame() {
+  document.body.classList.remove('hand-held'); // the hand-held chrome trim belongs to the board; HOME never wears it
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) WBW_ONLINE.leaveSession(); /* WBW-WIRE (golive): leaving the board ends the online viewing session — the seams must not stay in online mode for whatever opens next */
   if (REPLAY_MODE) { exitReplay(); showScreen('screen-home'); return; }
   clearMoveState(); // the draft is client-side only — leaving for HOME discards it; the committed war is what the save keeps
@@ -11142,7 +11801,12 @@ function goHomeFromGame() {
 /* The current war leaves the games store (it finished, or was abandoned).
    Other wars' records are never touched. */
 function clearActiveSave() {
-  if (CUR_SAVE_ID) { removeGame(CUR_SAVE_ID); CUR_SAVE_ID = null; }
+  /* #28 F2: a stale tab (another tab played this war further) never removes it — ABANDON or a
+     finish in the behind copy would delete the war the other tab is still playing. */
+  const ahead = CUR_SAVE_ID && (SAVE_STALE || storedRev(CUR_SAVE_ID) > CUR_SAVE_REV);
+  if (ahead) markSaveStale();
+  if (CUR_SAVE_ID && LOCAL_GAME && !ahead) removeGame(CUR_SAVE_ID); // #28 F1: only the local war this session is playing
+  CUR_SAVE_ID = null; CUR_SAVE_REV = 0;
   try { localStorage.removeItem(LS_ACTIVE); } catch (e) { /* legacy remnant, if any */ }
   scheduleBundleSync();
 }
@@ -11205,6 +11869,7 @@ function resumeWar(id) {
   const s = id ? loadGameSave(id) : loadActiveSave();
   if (!s) { toast('No saved war to resume.'); return; }
   CUR_SAVE_ID = s.id || id || CUR_SAVE_ID;
+  CUR_SAVE_REV = s.rev || 0; SAVE_STALE = false;
   const gate = integrityGate(s);
   if (gate && !gate.ok) { toast('This war cannot be resumed. ' + integrityRefusalText(gate)); return; }
   S = gate && gate.state ? gate.state : s.state;
@@ -11291,8 +11956,11 @@ function importPayload(payload) {
      with the plain-language reason, never adopted. */
   const gate = integrityGate(payload);
   if (gate && !gate.ok) { toast('This war link cannot be opened. ' + integrityRefusalText(gate)); return false; }
+  /* src#9: every player id in a link is a plain token (engine ids are p1…p10) — anything else is refused. */
+  if (!payload.state.players.every(pl => pl && SAFE_ID.test(String(pl.id)))) { toast('This war link cannot be opened. A player in it has an invalid id.'); return false; }
   sanitizeImported(payload); // Item 39 (src#9): scrub link-carried strings before anything renders them
   LOCAL_GAME = false; // link wars arrive mid-story — no complete action log, no replay
+  CUR_SAVE_ID = null; CUR_SAVE_REV = 0; // #28 F1: a link war is not the local war last open — never write or remove that record
   S = gate && gate.state ? gate.state : payload.state;
   if (gate && gate.state) sanitizeImported({ state: S }); // the gate's validated copy gets the same scrub
   MAP = S.map; CUR_MAP_ID = mapIdOf(S.map); MAP_IS_FALLBACK = false; contTintInit = false; continentIdxInit();
@@ -11337,7 +12005,7 @@ function enterBoardImport() {
   refresh();
   if (!S.winner && !isBotId(curId(S))) showTurnCard(curId(S)); // a turn arriving by link is a turn start too
   persistActive();
-  if (S.winner) showVictory(); else maybeBot();
+  if (S.winner) showWarEnd(); else maybeBot();
 }
 
 /* ---------------- side-tab drawers (Tom's ruling: chat etc. live in tabs, not page scroll) ---------------- */
@@ -11376,7 +12044,16 @@ function mountArcade() {
   return ARCADE_INSTANCE;
 }
 function pauseArcade() { if (ARCADE_INSTANCE && ARCADE_INSTANCE.pause) ARCADE_INSTANCE.pause(); }
+/* STRIP S3 (Tom, 2026-12-01): in a SERVER-online game the chat drawer is
+   gated off — the online layer has no chat transport, so a message typed
+   there was stored only on the sender's device and never reached anyone.
+   Until real online chat ships, the player is not offered the control.
+   Local / pass-and-play / play-by-link chat is honest (one device, messages
+   ride the link payloads) and stays. The discriminator is the live online
+   session, NOT MODE — MODE is also 'online' for play-by-link games. */
+function chatGateOnline() { return !!(window.WBW_ONLINE && WBW_ONLINE.sessionActive()); }
 function openDrawer(name) {
+  if (name === 'chat' && chatGateOnline()) return; // STRIP S3: no dead chat surface in online games
   if (DRAWER_OPEN === name) { closeDrawer(); return; }
   DRAWER_OPEN = name;
   // Item 4 addendum: remember the player's own Table choice (see enterBoard).
@@ -11908,11 +12585,43 @@ function showLoading() { const el = $('loading-overlay'); if (el) el.classList.r
 function hideLoading() { const el = $('loading-overlay'); if (el) el.classList.add('hidden'); }
 function showDefeat(pid) {
   if (!S || S.winner) return; // if the war ended with that blow, the victory screen tells the story
+  setDefeatHead(DEFEAT_TITLE_SOLO, DEFEAT_SUB_SOLO); // the shared overlay never inherits another screen's head
+  $('defeat-taunt').textContent = ''; // the taunt rotation belongs to the FINAL blow only — a mid-war fall never carries one (and never inherits a stale one on the shared overlay)
   const cmd = cmdOf(pid);
   $('defeat-portrait').innerHTML = cmd ? portraitHTML(cmd, 92) : '';
   $('defeat-luck').textContent = luckLine(pid); // this general's own dice account — private, like the screen
   if (pid === PROFILE_PID) { foldLuckCareer(); if (GAME_IS_DAILY) recordDailyResult(false); }
   sfxDefeat(); // the somber beat lands with the screen — private, as the moment is
+  $('defeat-overlay').classList.remove('hidden');
+}
+
+/* Fix 4 (online end-of-game perspective, 2026-12-01): the online layer
+   calls this when a server game ends and the winner is NOT the viewer.
+   showDefeat() refuses once S.winner is set — by design for local play,
+   where the victory screen tells the whole table's story — but online
+   every player has their own screen, and the loser must see the defeat
+   copy ("YOU HAVE LOST THE BATTLE, GENERAL." — the overlay's own locked
+   title), not the winner's celebration. Renders the same defeat overlay
+   for the viewer's own general. showDefeat's local accounting hooks
+   (luck-career fold, daily result) are local-game books and stay out:
+   online results are booked by the server (applyView sets
+   RESULT_RECORDED). The local finish path is untouched. */
+function showOnlineDefeat() {
+  const pid = PROFILE_PID;
+  const cmd = pid ? cmdOf(pid) : null;
+  $('defeat-portrait').innerHTML = cmd ? portraitHTML(cmd, 92) : '';
+  setDefeatHead(DEFEAT_TITLE_SOLO, DEFEAT_SUB_SOLO); // the shared overlay never inherits another screen's head
+  /* Final-blow taunt (Tom's ruling, 2026-12-01, via the reviewer): this
+     screen only ever renders when the war is OVER, so it always carries
+     one taunt from the rotation of 4, naming the WINNER — the same
+     deterministic per-game pick the winner's title drew from. It sits
+     under "Your lands have fallen..." in the overlay's rhythm: the
+     locked defeat line, the fall line, the taunt, then the luck line. */
+  const w = S && S.winner ? playerById(S, S.winner) : null;
+  $('defeat-taunt').textContent = w ? loserTaunt(w) : '';
+  $('defeat-luck').textContent = pid ? luckLine(pid) : '';
+  gateEndScreenButtons();
+  sfxDefeat();
   $('defeat-overlay').classList.remove('hidden');
 }
 
@@ -11940,7 +12649,7 @@ function renderProfile() {
   renderDailyRecord();
   $('trophy-shelf').innerHTML = PROFILE.trophies.length ? PROFILE.trophies.map(t => `
     <div class="trophy-item">
-      ${t.img ? `<img src="${t.img}" alt="">` : TROPHY_SVG}
+      ${t.img ? `<img src="${esc(t.img)}" alt="">` : TROPHY_SVG}
       <div class="tn">${esc(t.name)}</div>
       <div class="td">CHAMPION · ${new Date(t.date).toLocaleDateString()}</div>
     </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No trophies yet. Win a TOURNAMENT EVENT to add one.</div>';
@@ -11959,11 +12668,11 @@ function renderTourneyList() {
     <div class="claim-row">
       <span class="trophy-glyph"></span>
       <span class="cname-l">${esc(t.name)}</span>
-      <span style="color:var(--cream-dim);font-size:12px">${new Date(t.created).toLocaleDateString()} · ${t.invites.length} invited</span>
+      <span style="color:var(--cream-dim);font-size:12px">${new Date(t.created).toLocaleDateString()} · ${num((t.invites || []).length)} invited</span>
       <span class="sp"></span>
       <span style="font-size:12.5px;font-weight:bold;color:var(--gold-hi)">${t.winner ? 'CHAMPION: ' + esc(t.winner) : 'No champion yet'}</span>
-      <button class="ghost-btn" data-tview="${t.id}">View</button>
-      <button class="ghost-btn" data-tdel="${t.id}">${ICON_X}</button>
+      <button class="ghost-btn" data-tview="${esc(t.id)}">View</button>
+      <button class="ghost-btn" data-tdel="${esc(t.id)}">${ICON_X}</button>
     </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No tournaments yet.</div>';
   document.querySelectorAll('[data-tview]').forEach(b => b.addEventListener('click', () => { SEL_TOURNEY = b.dataset.tview; renderTourneyDetail(); }));
   document.querySelectorAll('[data-tdel]').forEach(b => b.addEventListener('click', () => {
@@ -11981,7 +12690,7 @@ function renderTourneyDetail() {
     <h3 style="margin:2px 0 4px" class="chiseled">${esc(t.name)}</h3>
     <div style="display:flex;gap:16px;flex-wrap:wrap">
       <div style="flex:0 0 180px;text-align:center">
-        ${t.trophy ? `<img src="${t.trophy}" alt="Trophy" style="width:180px;height:135px;object-fit:cover;border:3px solid var(--bronze);border-radius:9px;box-shadow:0 3px 0 #000">` : TROPHY_SVG}
+        ${t.trophy ? `<img src="${esc(t.trophy)}" alt="Trophy" style="width:180px;height:135px;object-fit:cover;border:3px solid var(--bronze);border-radius:9px;box-shadow:0 3px 0 #000">` : TROPHY_SVG}
         <div style="font-size:11px;color:var(--cream-dim);letter-spacing:.1em;font-weight:bold;margin-top:4px">THE TROPHY</div>
       </div>
       <div style="flex:1;min-width:230px">
@@ -12294,6 +13003,15 @@ function lastLobbyPostTs(pid) {
 }
 // kind: 'lobby' (persona/generic chatter) or a BOT_MOMENT_LINES key. Returns true if a line posted.
 function botChatter(kind, targetPid) {
+  /* STRIP S2 (Tom, 2026-12-01): canned bot chatter is DISABLED. The delivery
+     model (uniform-random speaker, persona/generic pools, no addressee, no
+     reply structure) was rejected by Tom; the ruled interim is SILENCE until
+     the conversational redesign ships. This function is the single funnel
+     for every draw — greeting (resetChat -> maybeBotChat), chain follow-ups,
+     moment lines (maybeBotMoment) and event batches (chatterForBatch) — so
+     returning here kills them all. The pools remain below as dead data for
+     the redesign to replace; no caller can post a canned line. */
+  return false;
   if (!S || S.winner) return false;
   const now = Date.now();
   if (kind !== 'lobby' && MOMENT_CD[kind] && now - MOMENT_CD[kind] < MOMENT_CD_MS) return false;
@@ -12433,7 +13151,7 @@ function renderChat() {
     const others = S.players.filter(p => p.id !== me);
     const sel = $('chat-dm-select');
     if (!others.some(p => p.id === CHAT_DM)) CHAT_DM = others.length ? others[0].id : null;
-    sel.innerHTML = others.map(p => { const c = cmdOf(p.id); return `<option value="${p.id}">${esc(p.name)}${c ? ' · ' + esc(c.name) : ''}${isBotId(p.id) ? ' · BOT' : ''}</option>`; }).join('');
+    sel.innerHTML = others.map(p => { const c = cmdOf(p.id); return `<option value="${esc(p.id)}">${esc(p.name)}${c ? ' · ' + esc(c.name) : ''}${isBotId(p.id) ? ' · BOT' : ''}</option>`; }).join('');
     sel.value = CHAT_DM || '';
   }
   // thread
@@ -12461,6 +13179,7 @@ function renderChat() {
     : 'Whisper…';
 }
 function sendChat() {
+  if (chatGateOnline()) return; // STRIP S3: never store a message an online game cannot deliver
   const inp = $('chat-input');
   const text = inp.value.trim();
   if (!text || !S) return;
@@ -12470,11 +13189,8 @@ function sendChat() {
     if (!CHAT_DM) return;
     addChatMsg('dm', CHAT_DM, me, text);
     inp.value = '';
-    // draft stub: bots sometimes whisper back
-    if (isBotId(CHAT_DM) && Math.random() < 0.55) {
-      const target = CHAT_DM, gid = GAME_ID;
-      setTimeout(() => { if (gid === GAME_ID && S && !S.winner) addChatMsg('dm', target, target, pickLine(BOT_DM_REPLIES)); }, 1300);
-    }
+    /* STRIP S2: the canned bot DM whisper-back that lived here is REMOVED —
+       bots stay silent (see botChatter). Human DMs are unaffected. */
     return;
   }
   addChatMsg(CHAT_TAB, null, me, text);
@@ -12564,10 +13280,10 @@ function renderFinishedGames() {
     <div class="claim-row">
       <span class="tag draft">REPLAY</span>
       <span class="cname-l">${esc(recordMapName(g))}</span>
-      <span style="color:var(--cream-dim);font-size:12px">${new Date(g.date).toLocaleDateString()} · ${g.players.length} generals · ${g.turns} turns · won by ${esc(g.winnerName)}</span>
+      <span style="color:var(--cream-dim);font-size:12px">${new Date(g.date).toLocaleDateString()} · ${num((g.players || []).length)} generals · ${num(g.turns)} turns · won by ${esc(g.winnerName)}</span>
       <span class="sp"></span>
-      <button class="gold-btn" data-watch="${g.id}">${ICON_PLAY} WATCH</button>
-      <button class="ghost-btn" data-delreplay="${g.id}">${ICON_X}</button>
+      <button class="gold-btn" data-watch="${esc(g.id)}">${ICON_PLAY} WATCH</button>
+      <button class="ghost-btn" data-delreplay="${esc(g.id)}">${ICON_X}</button>
     </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No finished wars yet. When a war ends, its replay is saved here.</div>';
   box.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => enterReplay(b.dataset.watch)));
   box.querySelectorAll('[data-delreplay]').forEach(b => b.addEventListener('click', () => {
@@ -12891,7 +13607,7 @@ function showBotBattle(e, st) {
   if (BOT_TURN_BATTLES <= BOT_FEED_FULL && observable) {
     const defName = def && def !== 'unknown' && def !== 'neutral' ? dispName(st, def) : terrName(e.to);
     const out = e.captured ? `${terrName(e.to)} captured` : `atk −${e.atkLoss} · def −${e.defLoss}`;
-    showBotFeed(`<b style="color:${colorOf(st, e.player)}">${esc(dispName(st, e.player))}</b> → ${esc(defName)} · ${esc(terrName(e.to))} <span class="bf-dice">[${(e.atkRolls || []).join(' ')}] vs [${(e.defRolls || []).join(' ')}]</span> <span class="bf-out">${out}</span>`);
+    showBotFeed(`<b style="color:${colorOf(st, e.player)}">${esc(dispName(st, e.player))}</b> → ${esc(defName)} · ${esc(terrName(e.to))} <span class="bf-dice">[${(e.atkRolls || []).map(num).join(' ')}] vs [${(e.defRolls || []).map(num).join(' ')}]</span> <span class="bf-out">${esc(out)}</span>`);
   } else {
     if (!BOT_AGG) BOT_AGG = { battles: 0, captures: 0, conts: new Set() };
     BOT_AGG.battles++;
@@ -13148,7 +13864,7 @@ async function blitzOnline(from, to, maxRounds, pushAll) {
     }
   } finally { BLITZING = false; FX_SUPPRESS = false; }
   flushPendingElim();
-  if (captured && pushAll) {
+  if (captured && pushAll && !(S && S.winner)) {
     const f = terrMap(S)[from];
     if (f && f.owner === cid && f.units > 1) doAction({ type: 'moveIn', n: f.units - 1 });
   }
@@ -13161,6 +13877,13 @@ async function blitzOnline(from, to, maxRounds, pushAll) {
   else toast('Nothing to blitz — that assault cannot be fought.');
   refresh();
   if (captured && !pushAll) maybeTransferPanel();
+  /* The game-ending blitz (online end-screen integration, 2026-12-01):
+     this loop settles views directly through blitzRound and never passes
+     through doAction/afterAction — the path that shows the local victory
+     screen — so a blitz that ended the war used to just stop on the final
+     board. Dispatch the finish here: the mover of the ending blitz is
+     the winner. */
+  if (S && S.winner && S.winner === cid) showVictory();
 }
 
 /* the standing name for the until-capture loop (A = Allocate's semantics) */
@@ -13324,6 +14047,7 @@ function onSurrenderClick() {
   executeSurrender(me);
 }
 function executeSurrender(pid) {
+  clearActiveSave(); // the surrendered local war leaves the store (writeActive no longer removes non-local wars — #28 F1)
   LOCAL_GAME = false; // the state is edited outside the action log — this war gets no replay
   if (curId(S) === pid && !S.winner) {
     const prevState = S;
@@ -13337,7 +14061,7 @@ function executeSurrender(pid) {
   addChatSys('lobby', `${dispName(S, pid)} has surrendered — accepted by all generals.`);
   SEL = null;
   const alive = S.players.filter(x => x.alive);
-  if (alive.length === 1 && !S.winner) { S.winner = alive[0].id; refresh(); showVictory(); return; }
+  if (alive.length === 1 && !S.winner) { S.winner = alive[0].id; refresh(); showWarEnd(); return; }
   refresh(); maybeBot();
 }
 
@@ -13412,7 +14136,13 @@ function updateClock() {
     vacBtn.style.borderColor = onVac ? 'var(--gold-hi)' : '';
     if (VACATION[cid]) line.innerHTML = kvLine('Move clock', 'Suspended — vacation mode');
     else {
-      const left = TURN_STARTED_AT + 24 * 3600 * 1000 - Date.now();
+      /* Ship-gate Fix 2 (2026-12-01): the panel clock reads the SERVER
+         deadline the online layer stamps on every applied view
+         (S.turnTimer.deadline), mirroring turnClockText() — the local
+         TURN_STARTED_AT anchor re-based the 24h clock at screen open,
+         so the panel disagreed with the turn bar. The anchor expression
+         survives only as the no-stamp fallback. */
+      const left = (S.turnTimer && S.turnTimer.deadline) ? S.turnTimer.deadline - Date.now() : TURN_STARTED_AT + 24 * 3600 * 1000 - Date.now();
       line.innerHTML = left > 0
         ? kvLine('Move clock', fmtHMS(left))
         : kvLine('Move clock', '00:00:00') + kvLine('Status', 'Overdue — no takeover; the war waits');
@@ -13450,6 +14180,7 @@ function buildGifPicker() {
   document.querySelectorAll('[data-gif]').forEach(b => b.addEventListener('click', () => {
     const g = GIF_STUBS[+b.dataset.gif];
     const me = chatSpeaker(); if (!me) return;
+    if (chatGateOnline()) return; // STRIP S3: the GIF picker is a chat surface too
     if (CHAT_TAB === 'team' && !teamEnabled()) { toast('Team chat opens in team games.'); return; }
     if (CHAT_TAB === 'dm') { if (CHAT_DM) addChatMsg('dm', CHAT_DM, me, g.t, 'gif', g.e); }
     else addChatMsg(CHAT_TAB, null, me, g.t, 'gif', g.e);
@@ -13467,7 +14198,8 @@ function importReplayCode(code) {
   const p = deserializeGame(code);
   if (!p || !p.replay || !p.replay.actions) return false;
   sanitizeImported(p); // Item 39 (src#9): the record is stored, then rendered from the list / YOUR RECORD — scrub before it lands
-  if (!verifyReplayRecord(p.replay).ok) { toast('That replay link could not be verified, so it was not opened.'); return false; }
+  if (!SAFE_ID.test(String(p.replay.id)) || !verifyReplayRecord(p.replay).ok) { toast('That replay link could not be verified, so it was not opened.'); return false; } // src#9: plain-token id + engine re-run
+  p.replay.turns = num(p.replay.turns);
   if (!findReplay(p.replay.id)) {
     const linked = lsGet(LS_LINKED, []).filter(g => g.id !== p.replay.id);
     linked.unshift(p.replay);
@@ -13569,6 +14301,14 @@ function enterApp(user) {
   if (user.displayName && !PROFILE.displayName) { PROFILE.displayName = user.displayName; saveProfile(); }
   const linked = location.hash.startsWith('#g=') || location.hash.startsWith('#r=');
   if (location.hash.startsWith('#o=') && window.WBW_ONLINE) { showScreen('screen-home'); WBW_ONLINE.routeFromHash(); return; } /* WBW-WIRE */
+  /* Hardening Defect 3: a boot that restores a LOCAL session lands here
+     on the front screen — it never passes the online layer's enter() or
+     the online auth gate's continue, so a surviving invite stash went
+     unconsumed and the player never saw the room (Diana's 2026-11-30
+     landing, reproduced in hardening Run B). Give the online layer its
+     one deterministic boot chance: with a live online session and a
+     surviving stash, it routes to the room and this returns. */
+  if (window.WBW_ONLINE && WBW_ONLINE.routeStashIfSession && WBW_ONLINE.routeStashIfSession()) return;
   if (linked || !gateDoneToday()) { showScreen('screen-title'); return; } // day's first open (or a shared link): Title -> Debrief -> HOME
   showScreen('screen-home');                                              // rest of the day: straight to HOME
   armMusicResume();
@@ -13594,7 +14334,7 @@ function startFrontDoor() {
        4. otherwise the door presents the two choices up front — LOCAL
           MODE or ONLINE MODE — and only the LOCAL choice mounts the demo
           sign-in. The demo plaque can never appear on an online path. */
-  if (location.hash.startsWith('#o=') && window.WBW_ONLINE) { WBW_ONLINE.routeFromHash(); return; }
+  if (location.hash.startsWith('#o=') && window.WBW_ONLINE && WBW_ONLINE.routeFromHash()) { return; } /* WBW-WIRE — a VALID link routes and ends the boot here; a malformed one reports false (refusal already toasted, fragment stripped) and the door below proceeds, so a bad link degrades to the front door instead of a dead page (reviewer finding, 2026-12-01) */
   AUTH_ADAPTER = window.WBW_AUTH.createDemoAdapter({});
   const sbAdapter = window.WBW_AUTH.createSupabaseAdapter ? window.WBW_AUTH.createSupabaseAdapter() : null;
   /* Item 32 leg (c) (Build A): if a stored online session existed at boot
@@ -13632,7 +14372,7 @@ function showFrontDoorChoice(notice) {
   if (AUTH_GATE) { try { AUTH_GATE.destroy(); } catch (e) { /* noop */ } AUTH_GATE = null; }
   el.innerHTML = '<div style="max-width:340px;margin:8vh auto 0;padding:24px;text-align:center;color:#efe6cc">' +
     '<div style="font-size:19px;letter-spacing:.12em;margin-bottom:8px">WAR BETWEEN WORLDS</div>' +
-    '<p style="color:#b8a888;font-size:13.5px;line-height:1.5;margin:0 0 18px">Play on this device, or sign in and play online with friends.</p>' +
+    '<p style="color:#b8a888;font-size:13.5px;line-height:1.5;margin:0 0 18px">Play on this device, or sign in and play online with other generals.</p>' +
     (notice ? '<p style="color:#e8c87a;font-size:13px;line-height:1.5;margin:0 0 14px">' + notice + '</p>' : '') +
     '<button class="gold-btn" id="fd-online" style="display:block;width:100%;margin-bottom:10px">ONLINE MODE</button>' +
     '<button class="ghost-btn" id="fd-local" style="display:block;width:100%">LOCAL MODE</button>' +
@@ -13646,6 +14386,7 @@ function showFrontDoorChoice(notice) {
 }
 function signOutNow() {
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) WBW_ONLINE.leaveSession(); /* WBW-WIRE (golive) */
+  if (window.WBW_ONLINE && WBW_ONLINE.noteSignOut) WBW_ONLINE.noteSignOut(); /* reviewer finding (2026-12-01): the pending-invite stash is the signing-out account's token — it dies with the sign-out, in memory and in both storages, or the next account on this device auto-opens their invite */
   /* Item 40 (src#8): ONE auth state. leaveSession clears the online layer's
      in-memory state, but the STORED Supabase session ('wbw_sb_session_v1')
      also has to die here — this door historically signed out only whichever
@@ -13655,6 +14396,9 @@ function signOutNow() {
      revokes server-side and clears the stored copy. Fire-and-forget: the
      local clear must never wait on the network. */
   try { if (window.WBW_SB && WBW_SB.signOut) WBW_SB.signOut(); } catch (e) {}
+  /* src#8: nothing of the online account outlives Sign out on this device — the stored session
+     (sb.js clears it too, after its network call) and every online cache (game registry etc.). */
+  try { Object.keys(localStorage).filter(k => /^wbw_sb_session|^wbw_online/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
   AUTH_USER = null; // before the reset below: signed-out defaults are never persisted
   if (window.WBW_PREFS) { APPSET = window.WBW_PREFS.defaults(); applyAppSettings(); }
   Promise.resolve(AUTH_ADAPTER && AUTH_ADAPTER.signOut()).then(() => showFrontDoorChoice());
@@ -13713,9 +14457,17 @@ function renderHome() {
   stopHomeClock();
   if (window.WBW_ONLINE && WBW_ONLINE.renderHomeSection) WBW_ONLINE.renderHomeSection(); // FRONT-SCREEN SPLIT: ONLINE GAMES section
   if (g.turns.some(e => e.save.mode === 'online')) HOME_TICK = setInterval(() => {
-    const rows = document.querySelectorAll('#home-turns .home-row'); if (!rows.length) return;
-    const e = homeGames().entry; const c = rows[0].querySelector('[data-clock="1"]');
-    if (e && c) c.textContent = fmtHMS(homeClockMs(e));
+    /* Audit Fix #7 (cross-write half): rows are painted sorted by remaining
+       time, but the old tick wrote homeGames().entry's clock into rows[0] —
+       entry is the first-encountered game, not necessarily the sorted-first
+       row, so one game's clock could land on another game's row. Each row
+       now takes its own game's clock, matched by the row's data-game id. */
+    const byId = {}; homeGames().turns.forEach(e => { byId[e.id] = e; });
+    document.querySelectorAll('#home-turns .home-row').forEach(row => {
+      const e = byId[row.dataset.game]; if (!e) return;
+      const c = row.querySelector('[data-clock="1"]'); const ms = homeClockMs(e);
+      if (c && ms != null) c.textContent = fmtHMS(ms);
+    });
   }, 1000);
 }
 
