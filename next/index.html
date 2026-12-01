@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261201T202015Z-69b1cd20 -->
-<script>window.__WBW_BUILD="wbw-20261201T202015Z-69b1cd20";</script>
+<!-- WBW_BUILD wbw-20261201T233412Z-b699530b -->
+<script>window.__WBW_BUILD="wbw-20261201T233412Z-b699530b";</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -475,14 +475,18 @@
   .board-tools{display:flex; gap:6px; align-items:center; padding:3px 4px 0; flex-wrap:wrap; flex:0 0 auto;}
   .board-tools .ghost-btn{padding:5px 10px; font-size:12.5px;}
   /* TURN PLAQUE (Tom's ruling, 2026-11-30): a persistent whose-turn plaque in the
-     board-tools bar, right of Reset view / My land — beige ground, the current
-     general's name in their chip colour, display font. Pure chrome: it never
-     takes pointer events, and the name shrinks to fit (JS) rather than pushing
-     the bar apart. The hint line below the bar is untouched. */
+     board-tools bar, right of Reset view / My land, display font. Pure chrome:
+     it never takes pointer events, and the name shrinks to fit (JS) rather than
+     pushing the bar apart. The hint line below the bar is untouched.
+     ITEM 7 (Tom, 2026-12-01, as amended): the plaque is a FILLED
+     player-colour box — refresh() sets its background inline to the current
+     player's true colour every render (the parchment here is only the
+     pre-first-render fallback) — and the name reads black on the light
+     colours, white on the dark ones (plateTextColor in client.js). */
   #turn-plaque{flex:0 1 auto; min-width:0; max-width:48%; background:var(--parchment); border:2px solid var(--bronze-dk);
     border-radius:6px; padding:3px 10px; pointer-events:none; box-shadow:0 2px 0 #000;}
   #turn-plaque-name{display:block; font-family:var(--font-head); font-weight:700; font-size:14px; letter-spacing:.05em;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   /* PLAYER TABLE (v2.0.2 Item 15, Tom 18:25; v2.0.4 Item 7: re-homed). A SECTION of the board screen's flow, directly under the
      board panel (board -> table). Portrait = the strip of presence lights, tap expands the full table IN FLOW (no overlay).
      Desktop = the full table, under the board panel, capped at 26vh. */
@@ -498,12 +502,20 @@
   .pt-lt.dead{opacity:.35;}
   #pt-full{display:block; font-size:12px; background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk); border-radius:8px; padding:3px 6px;}
   .pt-r{display:grid; grid-template-columns:18px 14px minmax(0,1fr) 38px 58px 78px 74px; gap:5px; align-items:center; padding:2px 0; line-height:16px;}
+  .pt-name{display:inline-block; justify-self:start; max-width:100%; box-sizing:border-box; padding:0 7px; border-radius:4px; line-height:1.55; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   /* Item 7 at phone width: narrow the COLUMNS, never the names — the fixed
-     columns shrink (the turn-clock cell drops out; the turn bar already shows
-     the clock) so full general names fit at 390px with no ellipsis. */
+     columns shrink so full general names fit at 390px with no ellipsis.
+     ITEM 8 (Tom, 2026-12-01) supersedes the clock part of that trim: the
+     turn clock's only home is now the CURRENT MOVER's row, far-right
+     column — so at phone width only the mover's row grows a clock column
+     (every other row keeps the exact template above, and all shared
+     columns stay aligned across rows). */
+  .pt-clk{font-variant-numeric:tabular-nums; white-space:nowrap;}
   @media (max-width:760px){
     .pt-r{grid-template-columns:14px 12px minmax(0,1fr) 30px 46px 62px 0; gap:4px;}
     .pt-r .pt-clk{display:none;}
+    .pt-r.cur{grid-template-columns:14px 12px minmax(0,1fr) 30px 46px 62px 66px;}
+    .pt-r.cur .pt-clk{display:block;}
   }
   /* Item 7 addendum (Tom, 2026-11-30, desktop review): always-open must also
      mean properly sized — on wide viewports the table scales UP (real row
@@ -593,15 +605,18 @@
   /* RESULT STRIP (Tom's playtest ruling, 2026-11-30): battle results dock HERE —
      a slim line inside the turn bar, directly under the phase buttons — never in
      the centre toast, which sat on the map and on the open Transfer panel while
-     the player was mid-decision. Fixed height, always present (empty = a quiet
-     dark slot) so the board never jumps when a result lands; the text is one
-     nowrap line, ellipsised at phone width, and it persists until the next
-     result or a phase change replaces it — it covers nothing, so it never
-     needs a timed dismissal. */
-  #result-strip{height:19px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
-    background:rgba(0,0,0,.30); border:1.5px solid #00000055; border-radius:5px; overflow:hidden;}
+     the player was mid-decision. It persists until the next result or a phase
+     change replaces it — it covers nothing, so it never needs a timed dismissal.
+     ITEM 5 + ITEM 8-EXT (Tom, 2026-12-01): the strip now SIZES TO ITS LINE —
+     a long blitz summary WRAPS to a second line instead of ellipsising at
+     phone width, and an EMPTY strip takes no height at all instead of
+     reserving a fixed slot inside the turn bar's box. One-line results
+     look exactly as before. */
+  #result-strip{min-height:19px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.30); border:1.5px solid #00000055; border-radius:5px;}
+  #result-strip:has(> #result-strip-text:empty){display:none;}
   #result-strip-text{font-family:var(--font-head); font-size:12.5px; font-weight:700; letter-spacing:.04em;
-    color:#ffe9a3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; padding:0 8px;}
+    color:#ffe9a3; white-space:normal; overflow:visible; line-height:1.3; text-align:center; max-width:100%; padding:2px 8px;}
   #tbar-row2.hidden{display:none;} /* row 2 collapses entirely when nothing contextual exists */
   /* v2.0.4 Item 5: row 2 in its FULLEST state (Cards + placed readout + Drop + Apply + Undo All) is wider than a phone, so the
      draft cluster is ONE unit (#tbar-draft) that wraps under Cards as a whole — never clipped, never split mid-cluster. */
@@ -613,12 +628,28 @@
   .tseg:last-child{border-right:0;}
   .tseg.on{background:linear-gradient(180deg,#54431a,#33270c); color:#ffe9a3;}
   /* Item 23 (Tom, 2026-11-30): END TURN never reads as just another phase
-     tab — it is permanently red-differentiated, and its ARMED state (first
-     tap of the two-tap confirm) is an unmistakable solid red. */
+     tab — it is permanently red-differentiated from the phase tabs.
+     Item 6 (2026-12-01) removed the two-tap ARMED state entirely: the
+     confirmation is a pop-up now (see #endturn-overlay), so there is no
+     .armed style any more. */
   .tseg[data-seg="end"]{background:linear-gradient(180deg,#4a2015,#331209); color:#f2b49d;}
-  .tseg[data-seg="end"].armed{background:linear-gradient(180deg,#b03320,#7e1c0d); color:#ffe9e0; font-weight:800; box-shadow:inset 0 0 0 2px #ffb59d;}
   .tseg:active{transform:translateY(1px);}
   .tseg.gated{opacity:.55;}
+  /* Item 9 (Tom, 2026-12-01): for the NON-TURN viewer the phase group
+     renders DORMANT — flat, dimmed, no active-phase glow, END TURN out of
+     its inviting red — while the mover's phase and counts stay readable
+     (PLACE (23) is still hers, and says so). renderTurnBar toggles
+     .dormant on #turn-bar only when the viewer is not the mover; the
+     mover's own bar is untouched. */
+  #turn-bar.dormant #tbar-phases{border-color:#4a3a1c;}
+  /* Rulings-1201 fix (v2.0.15 merge): dormant must MEASURE dormant — opacity
+     dim on every segment, no pointer events, no pointer cursor. Item 9 as
+     shipped only repainted the segments dark brown, which still read
+     opacity 1 / cursor pointer to the reviewer's acceptance check (and to a
+     player: the segments still looked tappable on the other general's turn). */
+  #turn-bar.dormant .tseg{background:linear-gradient(180deg,#241b0d,#1a1307); color:#8d8168; box-shadow:none; opacity:.5; pointer-events:none; cursor:default;}
+  #turn-bar.dormant .tseg.on{background:linear-gradient(180deg,#2e2410,#201806); color:#b3a888; box-shadow:none;}
+  #turn-bar.dormant .tseg[data-seg="end"]{background:linear-gradient(180deg,#241b0d,#1a1307); color:#8d8168;}
   #tbar-cards{background:linear-gradient(180deg,#2b2110,#1d1608); color:var(--cream); border:2px solid var(--bronze-dk);
     border-radius:8px; padding:4px 10px; font-weight:700; font-size:12.5px; font-family:var(--font-head); white-space:nowrap; box-shadow:none;}
   #tbar-cards.set-ready{border-color:var(--gold-hi); color:#ffe9a3; box-shadow:0 0 10px 2px rgba(240,199,94,.65), 0 0 24px 6px rgba(240,199,94,.30);}
@@ -818,6 +849,49 @@
   .bot-badge{display:inline-block; background:#3a2f10; color:var(--gold-hi); border:1.5px solid var(--bronze); border-radius:3px;
     font-size:9.5px; font-weight:700; letter-spacing:.1em; padding:1px 6px; vertical-align:1px; font-family:var(--font-head);}
   #log{max-height:52vh; overflow-y:auto; font-size:13.5px; line-height:1.45; padding-right:4px;}
+  /* ITEM 10 — LARGE TEXT MADE REAL (Tom, 2026-12-01): the settings toggle
+     used to set documentElement fontSize to 18px — inert, because every
+     font-size in this stylesheet is px (zero rem), so nothing visible
+     changed. applyAppSettings now toggles body.large-text and THIS block
+     scales the game's text surfaces ~+20%: turn bar, player table, HOME
+     cards, buttons, battle log, panels/digests, online screens, settings.
+     OFF = the class is absent = pixel-identical to before (every rule is
+     scoped to the class). The one JS-sized surface (the turn plaque's
+     shrink-to-fit name) reads the class itself in client.js. Layout
+     discipline: scaled text wraps or scrolls inside its own surface
+     (HOME rows are flex:0 0 auto, the log/table scroll internally) — the
+     board's floor is never paid for. */
+  body.large-text .tseg{font-size:15px; padding-left:7px; padding-right:7px;}
+  body.large-text #tbar-cards{font-size:15px;}
+  body.large-text #tbar-placed{font-size:15px;}
+  body.large-text #tbar-inc-wrap{font-size:15px;}
+  body.large-text #tbar-inc{font-size:16.5px;}
+  body.large-text #tbar-apply, body.large-text #tbar-remove, body.large-text #tbar-cancel, body.large-text #tbar-undo-prev{font-size:15px;}
+  body.large-text #result-strip-text{font-size:15px;}
+  body.large-text #pt-full{font-size:14.5px;}
+  body.large-text .pt-r{line-height:19px;}
+  body.large-text .home-row .hr-name{font-size:18.5px;}
+  body.large-text .home-row .hr-meta{font-size:15.5px;}
+  body.large-text .home-lab{font-size:16px;}
+  body.large-text .home-empty{font-size:17px;}
+  /* .home-create.gold-btn (not .home-create alone): the buttons carry BOTH
+     classes, and the generic .gold-btn rule below would otherwise win at
+     equal specificity by source order and SHRINK the button to 17.5px
+     (audit catch, 2026-12-01 — the canary measured create 19px -> 17.5px). */
+  body.large-text .home-create.gold-btn{font-size:22px; min-height:64px;}
+  body.large-text .home-sub .ghost-btn{font-size:15.5px;}
+  body.large-text .ghost-btn{font-size:16px;}
+  body.large-text .gold-btn{font-size:17.5px;}
+  body.large-text #log{font-size:16px;}
+  body.large-text .kv{font-size:17px;}
+  body.large-text .daily-line{font-size:17px;}
+  body.large-text #toast{font-size:17px;}
+  body.large-text .board-tools .ghost-btn{font-size:15px;}
+  body.large-text .board-tools .hint{font-size:15px;}
+  body.large-text .fld .chk{font-size:18px;}
+  body.large-text #screen-settings .fld .chk{font-size:15.5px;}
+  body.large-text .online-sub{font-size:15px;}
+  body.large-text .online-l{font-size:13px;}
   #log .li{padding:3px 0; border-bottom:1px dotted #4a3a1a;}
   #log .li.big{color:var(--gold-hi); font-weight:700;}
   #log .li.bad{color:#ff9aa2;}
@@ -832,6 +906,15 @@
      forced over-cap variant locked with no x) are unchanged; only the
      presentation shrank from the near-full-screen panel. */
   #trade-overlay{background:rgba(5,3,1,.55);}
+  /* Item 6 (Tom, 2026-12-01): the END TURN confirmation pop-up — a light
+     backdrop like the trade overlay (a quick confirm over the board, not
+     a full-screen event); its confirm button is unmistakably RED. */
+  #endturn-overlay{background:rgba(5,3,1,.55);}
+  #endturn-overlay .box{max-width:344px; padding:18px 16px 16px;}
+  #btn-endturn-confirm{background:linear-gradient(180deg,#b03320,#7e1c0d); color:#ffe9e0; border:2px solid #ffb59d;
+    border-radius:9px 11px 8px 12px; font-family:var(--font-head); font-weight:800; letter-spacing:.05em; cursor:pointer;
+    box-shadow:0 3px 0 #000, inset 0 1px 0 #ffb59d66; padding:11px 22px; font-size:16px; display:block; width:min(272px,86%); margin:12px auto 8px;}
+  #btn-endturn-confirm:active{transform:translateY(2px); box-shadow:0 1px 0 #000;}
   #trade-overlay .box{max-width:344px; padding:16px 14px 14px;
     /* Item 9 audit (card-set sheet): bounded by the visual viewport, safe-area
        padded, internally scrollable — its x and CONFIRM never leave the safe area. */
@@ -995,8 +1078,23 @@
      YOUR RECORD (max-height form, below) and is the pattern the HISTORY
      screen's UNFINISHED / FINISHED lists adopt when that screen merges. */
   .home-list{display:flex; flex-direction:column; gap:8px; flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:6px;}
+  /* JOHNNY-GATE ITEM 4 (the strike-through): when the OFFLINE column is
+     squeezed, the flex shrink could take #home-turns BELOW its content —
+     and a shrunken flex list's item glyphs paint past the list's box onto
+     the WAITING heading below (Tom's screenshot: "No games waiting on
+     your move." struck through by WAITING; reproduced in Chromium). The
+     turns list therefore never gives up more than everything-but-one-row:
+     an 82px floor (one 74px row + the list's bottom padding) keeps the
+     empty line — and a lone row — always fully inside its own list; the
+     WAITING list below remains the shrink absorber and scrolls. */
+  #home-turns{min-height:82px;}
   #finished-list{max-height:36vh; overflow-y:auto; -webkit-overflow-scrolling:touch;}
-  .home-row{display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer; min-height:62px; padding:10px 12px;
+  /* JOHNNY-GATE ITEM 4: a row NEVER shrinks below its content — flex:0 0
+     auto. The old flex default let a squeezed list compress rows to the
+     62px min-height while their three lines (~74px) spilled over both
+     edges (Tom's clipped HOME cards, 2026-12-01); the list scrolls
+     instead, as its overflow-y:auto always intended. */
+  .home-row{display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer; flex:0 0 auto; min-height:62px; padding:10px 12px;
     background:linear-gradient(180deg,var(--wood2),var(--wood)); color:var(--cream); border:2px solid var(--bronze-dk); border-radius:10px 13px 11px 12px;
     font-family:var(--font-body);}
   .home-row.mine{border-color:var(--bronze-hi);}
@@ -1005,7 +1103,7 @@
   .home-row .hr-meta{font-size:13px; color:var(--cream-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .home-row .hr-clock{font-family:var(--font-head); font-size:20px; letter-spacing:.04em; color:var(--gold-hi); font-variant-numeric:tabular-nums; flex:0 0 auto;}
   .home-row .hr-clock.none{font-size:12px; color:var(--cream-dim); letter-spacing:.06em;}
-  .home-empty{color:var(--cream-dim); font-size:14px; padding:6px 2px;}
+  .home-empty{color:var(--cream-dim); font-size:14px; padding:6px 2px; flex:0 0 auto;}
   .home-foot{flex:0 0 auto; padding-top:18px;}
   .home-create{width:100%; min-height:56px; font-size:19px; letter-spacing:.08em;}
   .home-sub{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
@@ -1070,7 +1168,7 @@
     body.hand-held #game-screen.flow #game-head{margin-bottom:0;}
     body.hand-held #game-screen.flow #game-head #btn-home{min-height:28px; padding-top:3px; padding-bottom:3px;}
     body.hand-held #game-screen.flow #turn-bar{padding-top:1px; padding-bottom:1px; margin-bottom:0; gap:2px;}
-    body.hand-held #result-strip{height:15px;}
+    body.hand-held #result-strip{min-height:15px;}
     body.hand-held #game-screen.flow .board-tools{padding-top:0;}
     body.hand-held #game-screen.flow .board-tools .ghost-btn{padding-top:2px; padding-bottom:2px;}
     body.hand-held #game-screen.flow .board-tools .hint{font-size:11px; line-height:1.15;}
@@ -1141,7 +1239,7 @@
 <section id="screen-title" class="screen">
 <div class="montage" id="title-montage"></div>
 <div class="montage-shade"></div>
-<div class="version-tag">Ver. 2.0.14</div>
+<div class="version-tag">Ver. 2.0.15</div>
 <div class="title-inner">
 <img class="hero-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAFVAgADASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAAAwABAgQFBgcI/8QAShAAAgEDAwIFAgQDBQUHAwEJAQIDAAQRBRIhMUEGEyJRYXGBBxQykSOhsRVCUsHwJDNi0eEWQ3KCkqKyY8LxFyUmNERTc4PS4v/EABkBAAMBAQEAAAAAAAAAAAAAAAABAgMEBf/EADIRAAICAQQBAgUCBQQDAAAAAAABAhEDEiExQQQTURQiYXHwIzIzkbHB0SRCgeEFNKH/2gAMAwEAAhEDEQA/APG6WaVKtSRU+KalQAqfJpqVAD5NI8Eg9qalQA9NT0qAEaanpqAFT01OOtAEulOKjUgOKBMnk4p89cGognFOox260EkgeDSGcUipxSB4+lAxwMtSdjnaKS+9J1BOQcGgCGCacggYzREUgHOKgc7sbaAIjNTwo/VxU1RTjPWoMuHO/wClMQmKEdKE4A6GpyL3XpQyKGNDZpZpU6jOfftSGOoLcAUsEdaNkKuAORUC27gj706JshuPY0+40+304ptuBQGxPFQYVINgUjznFUIGBnntUmAHQ0tuE6/WoVJXIqVLtSoGKkBxmlSoAVKlSoAVNT4p+1ADd6anpqBjGmqQwWFO64Y0gI01S7YA596bB9qQCpU+046Go0APSpqVMBU44pqVAD5pd6alQA9NSpUAOKY0qRpAKnJpqVMBU9NS70AKlSpUAKlSp6AFSpUjQA1PTU9ACpU+KRoAbNSUkUyjJxTkEHB4oAKhqeM1BRgcGiKDTIFzjFMFzwKJxjmoqvXmkMiBg80ndRziiEYPNAm69KAJKwkG3hWz1ptzqelRi4kFHfbjGDQBFJsN6h96gMsxzzUQB7/yqe3JJPFNCCKMJ0qDgZ6fapYNRzzVCBsueadU5omA3NECjFFBZB0B5HSobO9WFQd6uaZpkmq6pbadAMyXEgTOP0jufsMn7U3SVsS3dIzWHAxUCKvX1sLW9lgyXVGIVsY3L2P3FBIX25pKmrB7bAMZFMAFyc0QkDoAKG3NDGDdsn4qOKmVqJ61JSGAJOAM0+PanHWpbPSSKdBZCmqRGKakAuvSm6VLHtnpzTUANz0pHgYpyfakFLCgZAGlmnZSKbFIYgcciikCRdw+4oVEgG6QLng0CYgwTjGTTl+elEaEpkjn4qSoAoYqM/NArAGT4piARnoaI8YJyAeewoZVv8JFAyJWmIqWD3+xpu/NIY1KnNNQAqanpqYCpUqegBqVKnpANSp6amA9KmpzQAqbFKnoAVKmpUAPS70qQ4pANUlpqkOlMBU3WnAzRAnamKyKJ3qZb3HFR6dO1SXkYNAiQAI4GKJHyTmogFAPc0lyDQIsBVpiAP00ykY5FIsDwKGCBN1qJ9SkY5qbjnikjY6ipKBxRkknHQUmyB1qwnAOOhociEqDu6UBRCBA8oDttDd+uKsKpT1AEHtkUMPwuf1jvmtSLbdQYkAWRB6cdGrWKM2zMIx1piuaO6KrHPaoDG4A0UFkAlHRCpz3Fa0fhPXJrNb2HTZJLZk8zzlZdoXGck54qlbQS3cqW1tE8s8h2oiDLMfpTjpfYpWiMNrJdERwRl5MgbV+TgfTk16l4b8M2vgvS/7Wvytzq14nlW1vGc8nkRr7k49TdAAfuE7p9FOhicW4ZI7TFpCo33jZdVZgucDCnPwea0PD99dazcw3N5c+SVCW73EYBnuXAAcqx4SPPHoHNcbnPyVpgtjZqHj/ADTZwK6M+u6PNcQj/bLNysinGFGSSpx0GScE/Nctc21xaTtDcRPDIrFSrDHI6iu3Nw9vrtxFehNgZoku5kKyxMchPWCCV3YBDZwMntSttTkbw/NoMktu8g353RZIn3ZYbm65yece2CaJPJ40tE1sVFwzrXA4I89sUzDijzxy28zWs0TRyIcMjjBBrRvPCuu2Fs1zd6ZNDAgyZWK7f3zz9q6XKK7MUmYjcnOMZ9qiRRSpqBHFADxpnijBUwQxIG3Pp557UFCRRhljgVa4JfJWamxx2ozLk8AnPFCORweKlopMjuKggEjIwfmo5qbBdqkElucjHFQ4xzUtlpDGpJk8Co0WJSDnHPtQDHaNj1HWh+WQeatbcr6iAfaoAAN6hnFBNsrshXrViJIxEHzg9/ipsgMYKqPmhMVVCg6n3oHdhxtlICt+nmpEZyKDbsEHyetFcsrDaM5polkTHwcftQDEwz1+M1bPI6c96CxPTnFJjQDqCMc1Fhg1IthjxUTkmkNDHpTU5pqChqVPTYpANSp6VMBU1PTdqQCpUqVMBUqemoAVKlSoAen25phTg0AOF4pEYpxzTMDjNDENSpU4BPahDJJ1ou301FEwMnrReCuO9BLBgDPQUTb3/amC5qY44xQIi5ztwO3NLgLkdqnsU8NnFPMAq7lBAPXNUIAZCetTRsigjk1PO1fk1LKHeQ9jTqGzknIqCjceaMibhgK2PegCYOEHzUSoMQfeM7iCvcex/wBe1GFq7JkY4HShyqqvhdwHs3UHvRTHaH8gxrGWORIuVwfnv981raSkCXIgumCrJ6BJnIjbs3yM9fjNZUab/wCGqkyZ4AGSftV8WF/byLHPaSxFlyBIpUgdjg8j71aaXLJab4C32nzWeoS213CbedCRIhPHxj4P7YwaGLGTAYqfLYnCjnB9xXfWNrH4m0u1sri0eTVLdAsVwhGPJ9pD8Z47/SuutfDun6FpscU1ul4zD1okIO5sf4iM/wAwK5/iVV0a+i7o4DSLSw/sCAa69wgx/s7Ww3SjDtjA6Yxng8YxXQWEcdnprz6GyLFGpE6R2i2t3KMcEPj9wuM9iDWydcaIC20/SYoVXgFccf8AtrLu/GU0M+y4up7eOLAb+CJAxPYHAzx8VwvTJumdNNJWjm9Iv2UXsE0MUUio5ingyFAbAeTByd/l8bicjJ4zzW74f8WWGnXnkahC6JAoQO7K4T/CFwB6f8qx9V1S8kvo723VorGUqn5h1BSTcDuH/wBM4PII7A5GecyO0gjKWWpT7ImceXcCQSBBnHUdB3weRXp+FlxQUoZNk+zzPOwSySjOO9dGdq92+oaxO5DXC+YRuRvS2Sex+wqzdTKsumxDy1nltzvaX9DorkRs46ltoI4wT6e9WNKbS4bW/ghuDLPkqZWKqkZzw2T9PrQbgv8A2zc6s8CyWsZxZ9fLfyxsj9jgYyfrVf8AkM2OcYqLt8/9fnsHgQmpSTi0lt9/qX9fmjtvD8UmqTpNfXDBYYZ7dJJIRkbjvI3EAdAT3xk81n6/e6Vc6fFNpySzxRSA3fn+iWVmbPrI4H6eNvAye+aq3Wl3d5qN6dSkaa6RNym4l2FiQCAqgdOeg/lR9D0e9uIX0i8d7aEsjz74xlyMkEt12quTjPJxXmpRVO+D0W27XuctM6SzO6Isak5CLnC/HJJqxp2lXmr3sVpax75H4BY4VQOSSewA5Jro9V1ixvkubD+x7G0tbeMi3cQ7Z9wHByuASe46fWjzahZaL4WXTrCze0v72ESXc0kodnjxlUUjGATyVwDwOtdXquuKZz+mr5OS1CO2S9eOz3NBH6Fc9ZMdWx2ycnHYYoQGOvFWobO5uVY2kEs8icsI13ED3wOTVR5GVirDY4PqBGD9xXYko7N7nO7e9EJVbqQefjFAajO5c5J/6UIqScColyUiJBwM5+KjRfLb+9wB70tsYbkkj2FSXYLvVtm8oEgcnr8VW25bAHFEDMcoTnIoBj53rxREjypZuTjge9ARsZqwZFcDamWxjmgQBY52bKqx+1NJHJu9SkVbQOc72A4pPN6do5HuadBYCCIh8t0FWM96GELH0jnrxRIg3IbpTSFZIc4x3FRIGOamQB05qD4Cn6UUABkVv00NQMkVNFwwJOPimkVd2c4qBgj1NQPHFEIxz1FMwXqKCkQxS7YpE+1MDzSGKlSPWlQAqanp8YFAEael2pUwFTU9NQA9NT01AD0h1pAU4FABEHGadl6Zp1ICY700hGcZ4oJJCIE8f1pwoU4xioqO+aJu3Dk5x3oEJcHjPNSYANjuKgVPUU+0hM96BkxgfWiKpNBHOCaMvI/ypoQ4bblcAtmhTMZDjoBRlUglscUxi4LdqoRUQHdgDJ6YpAZbLAkfFHEeHDJuEmcjBxj5rsdCj0HxXstdZB0y/wAhFv7fASVu3mIeAT/iGM9/espS07sqK1bI5CG3JkyFO3GaIxeFuD6fatjxHpNt4f1EWdlqZ1AHIZ1i2qGBxgHJ3fJFZNsFuLuOORjsZvUR1x3qlOLjqQtLujW0SFJ0mnu9LvLm2RSPNh3KkPByxbBHHHB681SsrVNS1BYnlWKLGZJWHCKOpx/rk1oa7qGrWd2IIJJ7exiQwRpHkJgr6gccZOe/xT2d4NGtEgt7W1luWIke6u8eXGcelQDwSAc85xnpmuV5paXL34+h0LFHUl7HWaZcQ2Gn3TeHNEnlkYFbSRIWZ+P+9diOc9QM+wx1NVNL8OapqF4sNxbXKSzPl5ZlYFjjJ3E9fc1Ql1nxXDfCG/nnViFdfKnTaVPRl2ekg16Xp15b6XoX528vJVkliD5nKlolJxjIAzk88/Fc0FKLt9m0tL4JA6Z4b0q5itR5kltsV0XO+V2/SGI/p+9c/eeI9Qt9Hu7i5d90YO6OEYOc7QoOOBnqfg/SsazlkvpFEbsIRIz+tstI54MjfJHQdhWrcslxbpIjzRRRSYllAOdo6n5Fc+XL86X8zWMKiUNJutUIN3exWaQSwv5exdrB8HaASfUSeMHtmiaRpGn6ldpJq6zJuBdLZQxWQjqCcEqM/wBaNc6Cby8mvbuWU2ajMMkuWO09AASM5PYe9dBfX0Om21jo1rdJHdS7YY9w5Y9yR9a2T7RL+pzE3g86pLJ4jv8AVYbC7uU3NZ3EG2CIKNoRstnYAMZ445HasLQLK0bV9IWDa8RlZ5JHUuwYbQQFBwVU5IPcHml4n1CbWtbfQtN1NbmJpVMiuhIMwGCIzj9IwD9STyKu6PbXdtrdno17FEraVGzMIiMyxN6ixcg7gMjqOB81pO9NszVXsculhJcyNFw8AkeVl/Tn1bRweuc9s9K3bGC007THupjKLB5dsVuzZcycbtg7kAZOeMYHWruh+Gbu/eJEdYLaViZXaIHy48YfH/F0A612clxpiWlrHqlvFb20U35a1tshlLk4XJxwcDn2Oea2xx1KzPJLSXdK0/ThY28+nQLex3Z3JcTMeExjcysB3GNoHtS1K9n0yFjFBaXS/wCCJFXH1xWMdd1a7mSBLUySXkoizZvvhhRQedxxknPb/IVQ8UWN1b6WsVtdm1linEl28bMN0Z4Ch16YPOO9dUYUjink1P8AuK71TwvfSj+09DW2ukO7cg2gnPRsdfuK5XxB4cupJ31hJTfQXL7mlQDI7AYGQMdB247dK27VbO61D8xIpNosaxYuODI4By+D07dSM4qlaeIf7E1rfBiGN/4dxEThXyeHUdsd/wDWNk1fG5C1Jc7HLWuia7I35rT9Pu3aBsmSCNswt1GTjg45+9dTqdza6jpNsmt6Y9pKvpnMisHRiP8AeIx/u5525xyeKL4h1V7C4mvJ9Snj82LFutvCu5x2DOck+3GPtXLadqvibVbp47SaeXYpkkM8ibEUYyzlvSB0615+ZZJu2qo9DFoiueTEkt0hvzbySZjWQBnTn056j7Vo+Jba1s71f7O0+8s7YrhWuWLeaOzhiB1BBwK0ZYxq9obGWztoLxS0kM1ttMcmAS4yCR2zj6nAptF1PU5ri8bVYnurOS3ZJYrgEKxVMqBnoQF4x0xVeq61exPppOvc5XJPzRDH/EHHbkVZubeK21GWGIsyxyEJnqR2+9anh3SbHV9Ra11DUjpm5wiyPAXBY59JORt6d66rSjqZhTujCcAjCqMA5z3qKgq4yMEGu11+Hw74XR4NFL6je52G+uMFUPfy1Axkf4jn49643Ibc0jNuIyOM7jnuf3qIS17oqS07MQiDsWAA96swRqEYgbiO3zVdD6SBnrRrdtjg9M8VqkZsRhlfnB560NkKnbjFW/MO5tx74ppgCof96dAVzNgqiplsAfWma44Kt6XHBBqEg9Y25yPaomHB9R5NK2Mso6tEMHJFQkYAHuaA0mPSBhR0pB1A65JpNhQNmIfJPNSPIqL8nOKRPoBHUVJQjlcEjg1E/FOSW+ntSYUDI7aielT6UzdaQEKelSoGOoyaTGm5pUANSp6agBUqVKmAqVKnoAQqS9KhU1HegGE6CokZFIk5pwKZAh0oigHpQ8jvU1IzwaACA4GfanLblxS4ZcCmVe1DQIkgBGDRVwCOeKiE44pjwM9KpIVllSXIGelT2Y+h7VTRzvCpksTgAe9FZpBwwIIODmmmhB2iUDO0AmoLMbfzSE3CRdpG7GOev7Z/ej28ism2T9/aoz26OPRJx7UpJSVMItp2i3J4mM/htdHvIVZLf1Wk3V7c5zgHuv8AMfPSunv9K0nUZ4pZop7G7G1n1CBA0R68yR/blhjOea43UdMt9O0qBpnMt5dKZFjXhY07Z9yevxwPfHewXhsSLpt7bUj2rGuWZjnGAOT9u2a8rO9G+P6noYo6l85nXng3XruMTadqFnqEkg2u1tdgC4QdNwboRkDOemO/WmPBfixLuC6ttPxLA2E/jxFANvPIbg5z+9W7m4SeeZZUs5pUkkV7l1MbbByCjY/T0HGWBODjOavaZa2LvIkazTQQTCN2fc6ZPClCWPpzjK8kZB45FZOcoq/7f9l6U3Vk9O8HalJcQf2o2m2SIdsUMUxd0Uc7AMnPc/U0XxRq7ak0drCGhsyyKYh1I4GW+gA+lb2lHTbSdoVltI7mZWAgiK7s7T0xz+9ee61cvFKfLJ8vzwruOhIAI/lzVYZOa3CSUWaJmS01q5t4ZG8iKXCR7v1Ecftya38x6ffW2pTO1zbxgERIeA/Ppx04PeuZ1K8UXdubKOH8vd43EnLnaeBn9vrVHT7nWoLwwXF1MtpcQuZYBnai44IX3zj60pY97KUtjrvFXii2vmjNrED5JDxTNkNE4I5x07YwayCtxq+pfn7O4/NyxEFvzDBd7HqOf7vb3/rVR7Cezjt9QmVrmxmT1+WM+QScAE55PfIrMitNRuhO2nW9xOM7pfJBZkHYN9aav3E0aradrejairaRDDKdRkMivIyFyDy0bZORjoSOOM96t+HLTU7XVk1XWLpba7uOY3mTIkUY9AYHAGBjHBIPGayhpmsaPd22p3kU0beWQ4jZWkVcYwV7dj/1q9PqupXcyaO1hLaGVgxmuQQWIIOV7DB78nntWrepUZ1TPQJdCiZo7m21PyZbMSxvCXYRBmTq5XlMBs+/QVh63r0enRiHz4baxUCKKNA0k0hPucZyQTWl4ivbXw9atfxRXcLXE/mXJtgpF4Y4wfURnYnuAATz061xsutaXPaiaWAwX0ziRIGGSuR+oN0bgc5HHFdniRjXJx+W5XwdVoni20Mf9l7YFCei3d1CKuOhxj49xVC9M+t2pXSbgfmFDGe1A2hQCeg+pA965hBZyXkvn3kUMUMZeaeM7wpAyBx3yQOKNYa3Jb+rTmSG2lRlM+D5kv1J6YNd0446tHDBTbqRZuJUh0eW61KwZbyGMsLdfSWwQBk/fp14rmb4XF5JHmARSyoGCM/IByRkntwf5VO/l1O4byryV2n3krIzAgjHOGHfNYn5ibzndnd3z63ZiST0HJrlardHUuKOx038nr+jrb387RPb8xybd2M8YI9vuKEdBvLHdHYXOnX0E2BKiTsjyYIZSeeMEAj75ql4ZvIrMSzXH+7Aw3BPJNdbDcWeqGOOB7O7uHRj+sERjuSM5OAcBe5P3rj8zJOMlXDR1eLCDi75OYXw/wCJlnudQnhg8yeTz2f81Eqoeu7r3Gf3q2mi6jDA9xqd9DBJMSQsshIhQ4JVVOASeM88DinuNKtRdPLHCQseTGqLIQQrbd2xDkktn4AFVbbUCVtmCxws0h3KgLsV/wDqcYB9LYwdx46dTzpuS2OikmWbG3stLW7vLW3luL0RNJFe3AwEboWVegPPB9WOxrKfxUkPhmPRtOtxAkmDeOCd90euWOTtHbA5I7jpW7eTxXkE01vxGLeUbTw2RgcjsfiuUsdJgvvD93cQFo73T1EsqE5WWIkAkezKSOO4PuOdcL17zM8q0/tKV7dm68omMLsTb1zn5/bFVQxJyTnAwKK7KWbaGRG4Kg5x/o08aK4yq7QAO+cn3r0owS2icLk3ux40wPnHPxU4xllUUNCVYgnk0WM4csBzg1QiTZDcmpEFrcjrz0qMMZdST78UnEiEc8UfUYPynXnpQzkHDVYMpA9Q+9KRNw579xUtDKjKCTQzgDHfNWhFxyaDKigg1AxRgSLggkik8JB44+tMjBelM0zBj0I9jQMYIFp+3Sohsn4P8qRYDgUDGxmmZeMg5pzx96gxooERNKlT7c8igY4GEz701PkgYpsUgFio0+aWeKYCpdqanwcZxx0zQAqWKcVLFAEKmpqOD7GkOKYMK1OpzwRSBBFPjFBAiBjIFQCk/FEPAqGRnk0ASX0iiAng+9DBB6ZFI5UE0AHV+etTlI8rOKqLjAOcn2o28OoUnAzVJktEQMnPSjrIWzuJJ6k+9ReLEQYEYJxgHkUJWIYgd6lMqgokbNGikIcEtx3zVccmixCMTxmUEx7hvGeozzRfYqNXVSdYs4Lm3G54IRC6KckbQc8fTn6Z9jWl/wBo7Ge5tkvre3VnhT/aIyzKmRwjg8gcnJUg80GfxZPp949oINMudMlx/BjhCgqP05cAMrjAOc8GsjxDbRwyJJZsz2d5GLhC36hyQVbHBZTxmvP03UWvsdt1bR0/9nyW15FbmOQwWxMoLSAxqSSRv5HTpuA5A+ayvEMEyyRH1+VBZecIHLAEGZwMjPBxitHQ1bVNFsJ5D/FhMkO8fqA29fr6eD2q/rVt58F1cFRtXRZFAbljtl45PfmuZTcZ0/zc2cU42YPg3UPK8QWLvBDFAZQrhFxkHjk9e9bXimC00r8zaSATI0gY7shkCjAI9z/yrkbBlijWZWI2AMR89OK6HxJdyXdtb6gxEoclmPcHAyPpnn712ShumjnU+bMCMrbTtEylxIP4bDqR2OBVlNTkursLqd3KVibKLj/eYPQn3HvWfqNyyXUYSFYwigpjkOD/AM6JpstobrzNQ2vHz6HJwWpOPZSl0drDewahbFZHWdWPqSJjGIF7KB0YcDNRm1JdPhe009bfT42kLvPGdwY46EdSR2+tcrPdRxRNJaWzW0ZOVaFuMexH+ulZ9xcM5zbgvu5Luc1msVmnqUdFLNbXOoqyajIqBRvDYG447cd6r3l49oI5jlrbcfKt3clQ4IyRg7hwe/B55qnDFb22mW93JPG9y8hWSJkzsGeDnPJ9wfcVZ0iK41LXokjS28rz1SWaEY9J/ujPQdRx/SqrTuS3Z3FprOoT6dbFbiK8/N3ISdEyGgi25zuHUEgnkdwK5fVtQggunxGIpocp6YyA+Tkjn9PGOnFC03VzYpbtaEQSLKyy7m9LjoM/GP2IzQdVQxaZaTixkkgaVmaVjtY84IByeM9D9K6MEnBUYeRBTdmfLMkqyPAsbKeZIScZ+3f7UoprvUHMu+G1hhj8pF24THsBzk8k5+aq3sE0dwEkfeqDCOo6D2z8VTQMZcSS7V74bk11vJq3OVY9OxfudRmaV0d0eQ8DZzgY6ZoCDepLD1YJHHWoKyg4hgwOm9q27Kyhitnnu2KKBlmA5A9h8nsKlLUOT0la5jm07Soo2fbLcEyEZ5AH/X+lY4v3AKy28MpJzuZPV+9W9Qv2vrtph7bVTqFUcACs512thmHB6r71GWmXitI7PQLOeAvIySTBBBMkaEsIydzbgvfG0E/ANaKac+oSSxzRiO2Di63Ry7EbbkYAH6cnPyApPHFX9Lsll0G8EzbnMNqMkbBtIdgMgg8ZH1rE1xm0vwrdLC7Zup1hZ5DudwFGeTzjr+9eTq1Srs9HTSsDL4it57a7t7G1tVCRndcONm/PGEUcn6sSeMmqUEi6To05d9txeoYRHnkJx1/13FZ2l2iFpbi4Z/yloqtIVJVn3HAUexJ71raRrzTTSwSwaZDp+wh0lhUkp7IxG4t9/mumlFNLjlmLdu3yYAQY65HSimOaQkqBuY5OBj+VGBiErMqYGTtz1A7VNpQv6etevFKjzJN2VjYSJ6ndR9TSjjG8evJz0Wk8uVIbdvyMHtingcqSw4FT8t7FK63LuFHCgCosAeeKAoeU8nAojEKuAMVZIGVQ3pPU9MUwbGF649qZ3ywpBsdBWT5NERfIJoLEHg0VzuJNAbBJ6/FQy0CbKk4qDDvRZTjFQKNsDHgMePmpY0DBwKdQW5pbQCc0t3OaCiWe1RI5zU4kMpOBwOtGESovrHPYUE8FbaTz296Ko2pxRGQHqKhIpGAOlAWBPWl2p9uaRHFAwdPSxmkQRSGKnP6aapKNyn3FMCINTHSoYqYFAmTUsAdvcftUcY4NOoZcHrRGQHk8Z6UCBjA+amchc9qYwuBkdPeoudpxnNAUTaSQRbMehjkZFDzTbjjGePakPjtQFB3ikjYqw2ng1Avk8cZ61EOQMCn2nAPH70CFsYHBBBzUwOoPXtTlGCBsHac4OfmmHWnQg0bAjaeoptilmydvBx9adXwjpgHdg57gikFB5J6Uhk4k811TKJnA3OcAfJNb0/hDUFtUazRdRc4Z5LV96KD0APc+5+nyaxwyMu0LRPMu7Dy5I5GjWVdyMD1GSD/MdKier/ayo6f9xo2GlRI0EN1CY/P3rdT3EWEtR/dxuGMnGSecA1USKe70W1tbMmRkvJBExP8AcKnJ+g2k1V1GaG8k851mhlVAGhjBYHP97cTwDkdea0L6KWz0y2sreN2lSIvMFGQmePUewJLda5ZXe50xqtjpPBVsJPD8cRcMq37KG6bvQ3+vvXQazYJBDcxEYLaPd4B+Hjqj+H8ESaHppdvMeW6mkP8AxbQRx71o+ONQWK5uhFIuxdHkU7Tn9cg6/wDprzpW87/OzpX7EjzHT7fOnLK3IDBenGeuP5VbguVDyaZdNthlOQx/uHs307GqemRiaBF3bQoyxPv/AK/rVjVbZtiXS/rCBWXPIAr176Zw17FDULC60m+RMswHK9wKrXYeElp41YOOq8YNXLfVdwW3vSzxr+hgfVH9Pj4otzai4BmjPnxnqUP9R2qWUjIaWQRrCJGZenlsOMdqtRJcQwrMViSJsk+rnA/11pJb+RLkRByeA0hPp+1EFhcpLFMQ0jHDRllyDg8YHtxSbQ0mEv5LZrIpuCTyZHlkEFfVwDnk10ng/wAPS3Oo6bbz2rRr+fV/U2MhQxP1xjn7Vy9xp91dzSXrZkZ5fWwGMnrXudlo0btbidHTzbrcrBirqwD7WHtjA+vfiuXNPSlFdmsVy2eQwxJDZSPcISjTkb/8J4Of9e9W7vxAiadBYW0oniEhMgdQRwMKB3APvx/Kox3CzabPZs6lpZsggdMBeT+3SuZbcZJoSXYRlkXHGcNwD79TXXiWpuzHI6Wxszfk7wSwecbV43/TLkdPp/mKZ7HT3Ubru1GO4fn+maz7m6vNX1K3SYot0VWAyN6d2BtBb5xgE/FB1Wxu9L1B7Gfb6TuHluHUj4bvXQqXJg03wawudJsfUJHu3X9IUbVB+p/5VlajrFxqDBXISNP0onCr/wBfmqG4NkFug4yKSK2fgVbltSJWNLdhIVIYE08qHsO9WFhMibwRxwQajdBRHuXnJ4NZNmqPYLTT4rfTrmGC32g/lGIHTJgBLH7kmuR8aRD+xbSHcUzft/EIwB6OD9P+VdRo+o+dDKJmys0VpIxxjAEbLge54/rXOePD+Y0ncrovlXq4A4xlK8bHfrqz0JfwmYBt/I0aGxvZhbCfUCLmRhnYAoCk47c5496Je6UXNzHbRTSyW8uyKSKMNHPEOAcoMbvnjIqpBFcXmiXUEtvLvXE0ZYHDBQAcHv0x96Dp89tbmRVhuJZvKJCyZURn3yDnGD7Z4HSvQhqUrT3OWdNbmvD4auP7M33qnTpyxdJbo7YpEA5BP91sg49+c44rKAMZO1o5MNgFTwfkGmdLqeGSVi7JHjexPAycAZPv7UCMZO0jjOa9DHrV62cU1F/tLKxkKzEK2eoIzTPGq8kgD2pCcI1AkfzCSx57CtXJJGcYu9wjTbRhQMAdhQ2lZjj3GKj/AHcU8fJJI74FTbZdIIiAAsevQUBywY5FWpAThV5O3JFVGJHBHNTIcQTOORuIpgM98gVLaG5Ix3qG8elTwo6kdTWZdDPljnHFRYALnPJ7UXK7iVBC9snJFDcZJJ4pDAsck561GpN1ph1pFFu2GwcnBYdKJJ1yarscAHk8cGiqzPHtbg9vmmSOGBfafaotjmhoSJGz1xTl93B4pDofHeoHG00Q42jmgucjAOaYhh0qJNPuGKiKSKEBmnBx0pqccHNMBDrREGcUwXJo8MgicNtDY7GkIYLzmnfghT0HIo3olOQNpPahSMqgBhg+1MQN2cLx+k1XJzReoLDpUHTCq3Y0DQ2fanVsEGkGO0rxj6UgKBlt0tpIDJF6HUjKE/0oToUwOpPNRjADDPP+VWGdTg55H8qCWwSjb+odeo54pDpxRggbkNk/NS/LgOAfvV0yLIqAYi3AKnpjrU0Td0Of61Jkj2+lm/yqSOoiGFHB5PepZSZItsXaB/Ktyxs1utBjS7IWJ5JBFIoGVcY/65HHBBrEVzLwRwK2bNRPplxYCUw3cDeZHBICvmDqR04Yc9eoNc+e9Ka6ZtipyplfTtMW18Q3K3SAx2QZyO23qG+gX1ftVW+8QXV7YyWcUr+VI2828YwAB0Ln+9j9qv3908tpcyRH+PqZSIuP8Kgbh++B/wCWrOiaDP4guYtB0aPZYuyy3t4y9UXqxbsvXA7nnoKwT1vVJGzSitKOk8MyDTtP02JyEaCx83DcYLsD/lWZ42uYANWlgREMy28T7VC7nI3MTxycEVsarbR6darqmqwzx2DyKbW5t5VQrEpIVWQ+ra3Xgf3q4TxDqsGoxF4JE2XV9JNsB5VQAqgjtwBXJjxSeXU1z/mzaU0oUgFjFKYG8mMsI1LvtGSAO9ElmkugqDDMqYwOOB7CqkTMEby3KkKeM43D2qe5WgBYhZPMH6RjjHf/AF3r1DjKd9alH3jo1Vo5preQOjsjdiDitGRUcAqSSvc1Ua3ZnAALMeAB3ooTNGDxDeeXsmSKdMdJEGf3GDW5olxPqF60VtaWaRRIXkuplISNR3OT3PA965DZtz2z71aZpJN5tY1KmPzJolU7UC8dzzjIOfdqzlEuLLupard3EbLDJGkMbgt5KbSynoSPboOvevoAF7MWAmnMs0tySrsgXJKtgYHQd6+ZH3LsUMTvILjHQ5OK+mJY3kvbGSU+W+9SkR52qT3P+Ljn26fJ5PLWlI0xu2eK2kKmQY6C4YEgfC8/uT+9c1KzJfXUYJ9U7g444ya6bTXbErgZMczH/wCIA/17GsMpEt9dM5O4TuBxwPUa7MH7mY5eECNpIytJbbg8B34TOVUd81RdnkChgPQD0rVs9RmsL43NrJh9jpgDhlbIIOeoINU5YUMpKhlUnjIya65KL3Rzxck2mVVXnI6g5Boyjcyj7/WnRQvJHqBq1NAFVJApVWXO49GPx/T7VBXJEDyyQm4gD1cfzoNwuEKj69aMZWSJ4Ul/huQW5/Vjp/Wq8jrgDdnHvSdFKzuNCuzJZwL1D2qg++UfH9HFU/EKm4sb+NWBKbJuT7HBrP0PV47a2s/NdVMc8kchJ6K6jGR1xkDmursNCfVYLe9maFbO7ka2leJw+1HO1XIB4G7AAPQHJryXFwyaj0FJShRx1hrUllEts0rxoCqz2j5wy55Kexx/ojgWbnRiPEzWdsoKzt5iN/wkZz8f9aI2iraXN3oPiN/IubYGO0uCD6D1XJ7xnse2T0q1b3FxZLavMM3Hlfl9/wDeBDqwx84BH2+a61PQ3KP57HO461pYtWsLeHREWJmCxXHlsWABZgDuOOpOf2AHvXOEiMna275xWrrdxNI8Vp5huZfMaeTYudpbJ2j9zmsqbZjeowG7V1eO36e/JhmS17AvMHORUGbPepSFXUBRjFCKknrxWjZmkJpCp68UWFyY+OTnNV3hkVUkZcqxIHPXFHiILKQdp9qSY2iwtw+MY61GSSPcNyjJ71P0kEgc1WePzJQBxk8ZNU5CUSFwzE7cYoAGF3HpnHWjTSEfHHGKrck46fWoLSCebxSyXIqCRswzg7QcE0V2UAAYz3pWFA2GBQqI57VOKAFQzd+gpjBrIQu3qM5xTmVtwJHTtRHjCr+jB9x0oOCTjHNIBwxeUHPJPWrLKvtVYZRwe4q0Sm0N0+tAiDAYxmhlfTwKmSpOQc5pH2oAr4pUqfbQMapp1qHepKM0AOcg5BqcIBfmoGpxcNTEWUJA45aqs+5pj1zVuLHDBsMKd0DSeZ0bOcin0T2UQrrkYPHWrcJ8yPDr0+Kdkdm8wgDtxRFUKcHihAyq0AeTbGQrY/SaDgglSDuHUVoXMGY/MX9a9CKpzHJ3d84NDQJkAeKIp3KBgYz+qmh2eYDIfT9KNMAJQxcOW5OBxQgZOLpg44GMjvVpkH5dGQ9Tz8VUzkgKam8siLt5II6VomqIaY5OMdhU0Xy24G5Wo0tkUiifzY28xchQefpSIgjURtvWQjg9qTjuCdrYEJUHASt2K6gu9OtkuX84KuwFsh4GHTDdcdCP2xWfoclu8z2l5CJYZxx2ZXHQqex/ke9bM3he7tYzLpdzHdwyDDRyrtzggYIPGcsPY81xZ5Rb0t0zqxRaV8ox54JLqy0mJW9VxPLEWHB/UMn+dVTrUg1mdVJW0kby/LViAqj0q31wBWpp5aO+srOeB7ee0v2DRSAgp5i478/qH86xobCRdOuHaIuXY4wcEY3Zz8DaTj6Vkq3Uvy2avpo6aCSSy1F3mtrW+Xef4d7EJgUIB4J5HGehoetzx2ks8MNmltJBdPaRTrglrcqCqOMYbgjDHnsc4ptJl/PraXRGSYjE2BxkcjnP1/arHiy1aYebCA6SRLOCvOXi9Df+0oawxzccmlmk4pxtHKNDFF/DUAkH9W5tx+OtFEavhxcSxgDDJt3jHxnp9/eiXMzNagen1sC2BySOB/KhAhVz2JwB716RxkzHbNOHxPtxgqJBycdenFCMYWTIjdHVuCzHIx9aZ5iBuC4B7k8UVcTFXkmyPZc5J9vihUDsbyFdyxGS3I5/c0U6fG8DOroDGQuM8uTnkftUkVA65GFPXHUijmNfzW0BdoLHCnI+x70qvYfVmbNaSQlVaPG8hwxB6BscffNfRclwk+sQxx8lQBnHQg8/bmvn+/m81m3TMxiZfLBHJBfnJ/11r2GxuAdS2ylllZsBc5BBfuQeenavN851pR1eOk7Z5lp0hWNpFTcWnYgA8sRtGP61gSZW8upGX0+e+R/5jW7orh7hVPI889T8isBm26nck8gTORkZydxrvw8s5svCCKo3g7cBf3ohZ7pPKiiVTHGzSMeNwHOTn7D9qUxibZwd5yZPYe2KH5Ujq52/oXJ55A98e3/OulmKAyps27kI3KGx8e/0o8d26WckCTv5cpG+PPBxyD9aAVO3Lk8ccCohhjAUcdzzU0O10JjkcEkZpo8LIHZ8beQQOh+/Wiy31w1mlkZv9nUlljAAAb3+vzVaYnyhs5yelQy0dT4ZupYk86OxgkVI3upjKm9biQNsjDD/AAguDt7nk5wMVZNSnlv2V2is4mJleK3iWFD7cKBn71rWzQ2GkKIX3JIEiV16Mqjcx+7Mv7Vgau6LbyORlpWCLx27/wCdcGvXOjrUdMbIWGonUdeVLrcIJkMKxkk7Vbp1+cGrtr5t1ogPmHzoblUz1I4YZ/YVQtIjd6nphSLy2WVI3Ge+44/+JqxEZZs2FnE00lxcvcbB2AJVSftuPtzWv0Rn9WXb24htNLaGx/hrJhSw/VNxySeuOvHz8VzsgkP6yQB2rq7Lw41y7S3l6GVCV2W46kDkAnjrx3rF1OaJZzawxEwQsdgU5Ge5J6sfk+1bYmlsnbM8ib3oyhknjOKNDlpNq4+5qWzJLv6RjoKjGVLZPpUA81tZlRXlcM5wP50yH55pmTbjdldwyMr1FMB6gAc89qARdeQBRk84oYkQpux6gc4PI+mKiIpJTuxgfNDdQgKk5I9qSGyd5c/mZjISSzHLE9zQ0UZA2+rHSoxgtIox3o5jjxw/PzToVh5rt7i2gt9kccUCkKqDG4nqx9yf+lUpEI+9TLbfT3p0wWLHotSlRTd8k7e13kblyzHgHoKncFIcgHJPApRSnYr55U81JxHOVynQc81ZBVx6AzMfpTbl25A5o7Q5fceR2FTIBXDKMfSkBRw7ngGiPGzDr060T+Ev6c0zSc7Rx70FEFwAB7UxIFRLYOetRwSKBEcc0+TmpIRjFIgUMZEjjNOvBqRGAMDNOBkexpARNTQcUilTAOOlMTJKQvQnNFVwV9XXsaCEz7g/SiJ+vntQhMsRDIwan6c4NRSRRx0zSbqSO1WTQO6mZNjLja3BHaqs6f8AeKOp5FSus7lULkHnFFt7KeQepvLTr1yaW7HsiorE8kURVz0H1q41jb7MxSuzDqSBjNVFViRgc5xVU0TaY4G3PNGt8u3TOOcGofl2Tlu1FRvLwFGPc+9NfUTHQMXImDEbuT3Bq+1g7IAsiELyA/Oc+xoRZjGC3JHHzRIWLDDscCtEl2Q2+inOTayB0ypzwQehrsNM1W21GyfMPk34iK745Y41lyCP4gYjd16jkfNczNbmRz5fIbtRU0m8kIktbeZ8HG6JScH6jpXJnwqavg6cOXSdD4hvG1i8jmZAmrwRxsux1YSuh9SZGchsBlI77h3rJ1p4joGn6xZllMvn2k+P05525+djj7D4qIsvE0wjt3tYy/WISxxRufoeDn75NQhup9OujZa1YSRQ3UoeaGVSFLYKll7dwcjoVFcKjVU06Opu/oD8NswjubNcNJEFlQZ6jqcf0x811MV5G5EgiDrAfPCLzvXGJV+coSf/ACiuIZJfD+vRiR8iI7Sw/vR54P8Ar2rqFlks7sC34Unzomxxgn/nkfT61jnj82pdmuJ7UzA1S1Sw1a4soyJIIzuhk3cNGeV5+n9Kpzt5bjYQ2AOCMg+9bXiLT1a2SSFTmJS8PzCTyn1Q8fTHvXNE70BZ8jHbrXbinqgjmyR0yJxyDcGYBgP7p7/H0q0biS4kLvxnp3qmDjJwAD07mj284jkBaMPjsa2W25nyaNnbyX0ojt4ZXYDIjUFjnHJ4/wBCpuqWkJkndo5CQI4wud2euT2wOaBFeeS7+sBShBK5/T1IGO56U093fagYpr58iEERptAOP+LHU4qE3Y2lRUuDmRjzu4OB3Oelex6ZOstxaXBVQZ2Rh8Z5xXi8kitMjZxuZftzXtSIW1I3g/8A4eObLIoyF5Hr+3JP7+9ef56vSjq8bs8y0kEXDBe0vf7ViZ/26ck+kSPx7cmtaxkcASRsNxu1B4zuXIrIiAN3cb87TK2cd8E134dpM5cvBZYhf94oDDjZj+tQOHOejgdff4obSbuc+pv1ccZqKqWIDSKoP949q6nIwSJSvlcHGQevc0BioTr6s9McY+tO2SwGRjgVBiNx2jA/rUNlpDrKuUQIM9GbP6q2PDNpFPeT39ynmWmnRmVlIyJHPEafdiKwzGzMEjUl2OAo65Nd1aQRaRoVtHasrOhZ55wSd1ywwAoxyIlOSf8AEy1hmnpia442ypdMixJb2hSeO3AhRlI2M5PqI+rkn6fSsfWgt1fmzt3yLVMhjxvb/X9avwhbZjcyQrHBaKWVRn9XY/8Aixz9SKzvD+nTa3rbeb6YeZbh84ATrjPbOMVy40lcvY3m26ia1uv5HRW1iUYuZ7tBArfqIVCcgfJZRn5HzRtJnj0aSW2jWKWWOPEkxlVVkk78k/pXoPc5NA1Ca98Uaoz6Xp7XHkRLFEE4jiA6tngAk5AHtj4qu9l4hMUlmkcQKEDyrVI2+TllyeMdM5p1a3C6Zoi/XTLEW0Uqz3Lj1OHBEYPJxgcfvyawZ2RgWXn2p7yO5tEK3FtPC7EqTKhUk9+vWq0DApsauzHBRRzzm5MtRQW8mnXNxNdrHJFtEUGwlpiTzz0AA5yfiqBDmMqBxVkoFjyi7mz0Paq7NK52sP5VdNEbMAd5YsxJ4wCT0FWITFkDy/UBnd71FIFnbZ5ZBHfNH/LeSxZRnC7ef606YEpZ444gNpZ2PPsBVMtG2T5eD8HirEoDtg1WaMjoKZJEyNjAAVe+O9DZgWJA2gnp1xRnTbCrfNB2FhkDpSGP261KNv1L/iFQUdc9e1LoeKYg8WVVye1WoNoX1d+9Z6tIxEYPU1oRB9nrABHU0IGEdVIJUYA96rvjBqTShvSvTufeoAqRz1oABjBoZPqPzRZByahGuWOfakMhjPal2yKkx2jAoZagKHCjvUzGCmBUC+eKnG2CAelACUADHU0QJjB4NIrzx0p1XAwaAFjBqSClt4yCakFI57GgBjIVbGamXQgFRj3HzVcnnmprjGD396QyypUkVJwVjLA96rjKgYOasGQGMDqKqyaImMtIWAq1FEfKGT160EEMODUi7YG3gVUXQmgoRVc7B1qNzCFtmIQb+ox1pRybiGfhh3p5lk27kO4d8Vts0Y8Mpi4MkIDsMpwM9adFCpvc8HpUJ3VmyI/V8ippG8i73zgdBWZYW29RLZOOwo07A+kEBm7Cq8b7CMcVdi1e9tSGtbqWBieTGcfzpttLYKV7mpo+h6jcW7SSQS2tjEplnuJFKjYoJO3PU4BoMuia/p9zNEdHvZlfBby4XcEYypDAdcHr9jVa61bUb+JkvNUuZllQoweZjgfPOCO/2oH/AGg1lw7nVbn1HB2TsASBj3+K5Wssm00joTgkmmaP5bW47V7afw1eTKf0SJZtE3/w/pjpVa/S4aGL+3ba/EbKQhmBSWPHGcnrj/ixn3oFpqmpXd15P9r3aEAsZPNbCqBkk8+3/KtW08Ra5c2817p2t31vBassapNK80kxIJHpHGeMkYAHvXPKDi+DaMtSMhzDex7bpvPeGTzEmH/ex/3l+v8Ae/ej6HfPcW72JLPPbktb46yL3XP0/wAqFN4ktdSlL6tY5nPJntwsT59+Bg/+YGq15AIhFfadP5kUH6XK7WT2DD9xnoalq1paKTp2jrURL20e3eaJY39UchLBoZMYyeOh5Vh7c9QK5bXNFexBu44mSPzDHcQkEG3k9j8HqP8A8Vs2epJd2wvYDx//ADEfXY3+L6f/AJ96t6hOb3TJfJgSW5SBh6gSssQ5w/I5XqrH/wAPtjDHJwnRpOKlGzixzBkdvnoKt6dFYMfOv7hliU4EUY9Tn5PRR802o6ZJpXG5pIshWJXDRvjlWHb49xVFypPpzt64Nd6aktjkap7ltMGTjjJJA9qJMzrId3Q8jHtVFSd/B5+tXY3Cx+Y4DDoQeeaGCKtwmJo/8BYYPvz/ANa9+iW3iuWs9NaQbyDNMPUsAzgYPTcc4A7dT05+f5GXgsOQy8dsd6+irnXIoJYrNEXaSAsaAAD1D9q4PN0rS2dGC3dHjWhDzNQQy5ZBKq49gMYFc7CcNdSN1DNgZ7k10/h6PN443AHfkBlyOo61zVshmndAR65Dk54HPWuzHy2Yz6QRLdp9qRRM0jYCqOSx7mg+btV48ZLcZPatDUZQsSgLghP1jjcCaygwAwAM+5rWMrIaoTY3d8fNQY8Z/em8wsc44/lW9o+gySsk1xEHmcGSOBjtCKOskh/uqPnr/Iqc1FWxxi3sg/hvQJLl1mdgkrLuBIz5EfeQjuT0Ve5NdHc2p2RwpGEgjxHbw7skd+fknLMfr8VSe4bTnDW12kkDbXmLRkSPIRjII42A8KD0z7mqeq67LYw7i2LuZdqAnPkr3P1//HavOyOWWWx2QUYR3KviK5j/ADcWk2j77eFw1zJ/ikxkj7YP+hVeIQ2lr+TNx5CSL/tcg5ds9I0HchffgEmg2sPkWcUlyzxxO3msRjzJP/DngD5P2Bqza+LLuxkNv4ftVs2cgB44xJO5/wD7jDPJPQYFdCjtpXRk3btlqVr2GyQaZZ3hib0KkAfcB7s2B1/4Qo69aqR2+p7gkWk3NuuOoti7j6ErV691jU1ktP7V1rUGW8T/AHizyBrdg21gyE87SDx7VjXN/qlpdPbzXlwZ42KsfNJH2Pseue/FOCcuhSddmlb+HdUvr/zL7S722soY3lkaSNlKxINzYJHLf5n2oN94fvdMuMzRyT2uMx3MKFkdcek8dM8daUV/qkyD/b5AroyP5krYCkYJ6+3bvRpNcvIsRWN1cwQIAkYMzcKBgDGcDitf1VKkjP8ATatsyBKSfTwfajxRGNlZiS5weO1HuLiW6iV7m5aV+clmyaiPXJnAC9gPauuN9nPKuiJPkqdsTNj9WOcc0Eqztuf0L9asyddwAXHtTN5c+AqNzzn5qmiEwT24K5i5x1zVeTCxlwOKvO620e3jcetUZmjMjIOVz2qZFoEvrXBAPsDSlUqVVAM4JNOojWVirYHYGpW3Ep3YZj0PXFSMgtjKyhmIXPaivALdR5ahuPUSOaPOJcZBB+BUY9xQBuuKqkSVFCyvuWLbjqaLNOpjKKc/NKRRkgftTeSidTzSHYGMEg/yqapjkmnYhUOKUbk+luB1FIY0i4YD4oJODirToWfAwTtJyTwAOpqqAuwvvw2cBcHkdzmk2OiD4I+aHxjpUm/Vgc0zKQMkYpDGUc81MkAggYFRXrU9oI+aYhywDZXp7VJG3NUANowamqgEEH7UAGA/pTGQqmD71DzCknTIzyKUnqI4xnnFDBD4UjdzQyctU8c1Ehc/NIdkw+1RxmjxSIAFkyM9+1AHQYPSiR4YEMuRTEWixgdHQIy9wwzn7UnbdK0vXP8AdoUigGMbugokcbO7MD6RVEjEMHHZT/KpmYxcFcnPOKJgbPLbjd374qvNHJtzwQo4+atOiWrCLPEz+tcZ9xRmRZE/hOFHtVFXadwXb1AAc1YXHQcnpVJ2S17EHhfHQZ7c0IF2cIw56AVZIPDZwVPNVbkFJ2yy8E/p5BpSpFIkJQTtIIoRieTckYwrHJ+DSSCSYjJwDRvMK5WL0jpx3qV9R/YCIXtyssZIZfcdftRI9TubOKZLeKFI5wN67ScMOjDng/SpKWZSXcfQ9TQJUP8AdOBUyhGXKKjJotWlvayWCzSvbSzIx228jlWYDqCR8ngcfWjRX2nXR3Q26afcAY2Ix8qVe6kMTWUYcZKsd2OeKs2OnJJIJLx5be3VS29U9b47KDjJ569q5p40k22bxm3wh0afTLn87ZOrRE+pVJwP+Eg8ita3v454y8L7YZGBkj6lPt7DmqciW8YS5tLK7SCVThhOrs6g4yRj3HtVJoQpaWzlbcRyhXaxHfI/5Vi4qXJom48HQWly01ur3knm74lQSMNzKgGFUj+8oH3HY9qzNQ0lYdsltHtSVSUDNlXx12N/9p5FNaX6zDYiqkn96I8A/Q0XzJBM4iTgr64JPUpH+scjmoWqMmW9MomXLF+XneEkEpjcfY45H705Z2TGetdWIrDUoPy8tsARwiySAOvH9yTuP+F/3NY+qaJJZk/k3a5QDLqU2yp/4l9vkVrHKpOnyZSxtboxp87DuBHpGMe/zXri3oudY0yWOYHzgnT5K14/IxZeDwRzXpmmBVtdDvFkGZVQbc554zn7g1z+bG0ma+O6tGJoLeXqVyx6ID/Jv+lcvZuQrEAnceldJanyLLVbgcFEbGeh68fzFczaZVc8HsBuxzXViezZjNboNOZCHLoeDg8Hj4qNpZXV/N+Xs7aSeVh+lFzge59h812uhfh9qGqiKXU2/I2zAMsSDdPKvuAeFH/E2BW1r15oGkWA0bRrQSBGy7RSHY5xj+I3WU/HC/WplnS/aCxt8nGWOj2+mJ59zNCz8hZnUtErDtGB/vG+eAO5q3+flmsxDt8qMsDJgkmd/dz/AHj7DoOw71Tv7qe6ZhIWuJiMbeioO3ThQPYVmy6kbJDHDIJ5yCGbHpT6f6/5VlUsnJsqgaWo3yWcG19rzsCscQOcD3JHf6fb3rKs7S7vtRLvskfG5mkPoT23fA9qhbWsiuZ7qRldh2Qu4HwO1aCRWiK0V1Z38UUi5VpXMe75xjB++apJQWxLep7iupNNikESIdVvJW2szbsFjxhQCPtUL+C2021EFrco940g85UVlaHHIXLAE4PX7DtVKbTjDO7xF5YAcJIg6HqAcdCKZ4ZEmJlLGTOWZjknvzW8Md1uZTnXQa4uL26dZp4opSi7VBU4X5xnn70FTK8paUGR2OSTV2Kbyn2SpzjuOlSjCNJ/DYEk+9dMccVwYSm3yKU7EVFTnHPNU3kKMwHqFXp7Vpmm9YBQZGe9U1idEYqwOR3HQVcrIiCWXzCqjCgcVbtmJzyTjrVVIm3c4B+eKtoBCoA9RPtUx5KfASUiRTz8gAfPSgwzqknAPHUVIuFJ7nuR0FUvM/i5AqmyUgt6wWQ4yciqiMC3Qkn2q1KfMiB9O3OOvIqKhIlGBucjqazbLomIkVclcBhxk1JfTGMUJN0k+XGPiiiUwscDJHGfagKHD4Xk8U6MZGx0z/Sqk0xlcKowv9aI5fbhf74Gcf0ppiaJl48seu3pVdnB5zg0RIwoYM3PcUNlBBO0YHek2NIGXxxipxANyT1OOaC/QY+9SQnaV/apsoeYjdgdqGZCQAT06VNgdwzzmoFAvzQBDcVOQcVEsSeTmiFhtPFCNMCwqAmieWKCrnIqwpApkjiJaJFZ3E5YW1vJMwHRELY/aohxjmiW99cWcwntZXidDkNGxU/ypS42CPO466dqDqP/ANn3Rce0DnP8qYWF7LI6pZXDyRY8xRCxKfUY4+9e0eGbu78ReFb60urudp4ciKWNyjsCmU3EYJ5/fvmvHdN1C/sdahkivZ4JWlEbyRuVbBOOT39+a5ceaU09uDeWNRaBDS9Tbkafd+/+4fp+1Dt9OvLreYLSabYfV5cZbb9cDivY/EF1qGo/hpNO17OZ4RhmRtgfD7WBC4zkckV5j4Uub+PxHbx2t5cQ/mCfOMEhQsAC3b6UoZ3ODklwDxpSSMttL1CFWlexukjQZZ2hYAD5OKjHIAw4xXZ/ile3Y1+G0a+uJMW6NKrSEruIPReg4x+5oHg7RfC+typaX6akt1lQXjlUxc8DgDI/nVxz/prJJCeP5tKOaELTj09R0o8aeVHtckNWv460WPwp4iNpaBhA6LIisxbAIx1+oNY8N/aJcxzX0Elxbf30jk2N9QcGtVNSjqRLjTocsgI9gKg7kqvGVIwfpXokPhfwtceHpdYSw1dlhXdJD+YQELt3Fg2ORj7/ABVDR9L8GeJpUstPk1CynPCSSOssYJ6BuARmso+VBlPDI4AwmFxn9J6H3oqSDOVUn74rZ8W+H7zwvqH5C9Cneu9HT9LrnGR+3SsJHGDlsV0xkmtjFqgjSsmWPJY5NA5dgxToat2UljDcxyahby3NqzYZYpfLZc984NekX3g/wxpeiDVnsdTeNQTMpulHlAEDJODnkjpWWTPHG0mXHE5K0ebIyKOM5x09qgByFGAPc9q9C0zwt4R8VAxaRd3lldf92ZXWWJzj9JwAQfjj71zOp6Gvh7VZbXUo3mMB/iRxPtJGMghsHtz0q4Z4zWwpYnF7mG0QilKSsVx3Az9KYoZFGBhsfvXptp4N8MXvh7+1/wArrO2OMOYVuI2OzG7cCQAQB261mafZfh3eXEcSS6sXcgAC4iOPsBmsfisZfoyPP9jwetWO6ozT3N1Im+R3KcIASSv3NehWeg6FdeIfEWnX0U6Wem+pWiceYmCR1Iwc0bRPDPgXWr82lgdcmydryebEUTrjJHvipfkY+0NY59HnbtfglBM6yxDASP8AUR3/AE9q1dOuNRdkh1BbW4jb9KXkoVvseo+tdg2geBLXWjpE8Osw3iOFKfmIieRnIx2wc8dqytH8P+FNQ8SXujXllqUTW9w0fnQ3KsoXdhSwK5+CRWUssJcGijJGHrfhyYTCW0jPqGVXzFfPwGXgn9s1kw300BMVzCWKHliMSJXWeM9P0rwZrEWnWdjfOrASs015xKmSMAKODkHrnp0rpNK8M+GvEmiSaktnqyyrF5iQG4Ql1P8Ahcr8Ec+1LWlFOXA6t7cnDQXkfkl0fz1zknow+CKX5xJGJH8QdiCQVx7N2+nT4qnYJpU2sqWhumtZ5BGsUVwFljJOBliuD+1dJ4s07w94cnsglpqcslwokkMl0i+kcMBtU8570moqVdspSdWc1d20F47yltrnklRgqPdlHX6iuk8N3OdItYJDl7acKCT2yCMfvW6PCnhgaGutSWmvLHGcygSx7ohtzvzjBXB69ahpMPgOW+ihsrjVQ9w6jAniYbu2QBx9ccVlkmpwr2KgnGVnGXdwyaLLbBlDXdwRknooOT/QUbTNMtrCGDUnmK+XKpB4MpHdlQ8AdOW9+M1Z0v8Asm78TSWGpWN3II5pEh/LzKGXDHJIYYY8fHSut1rQfCGhLG96+seRcj0y+ZGAxIzjkZzg1cp6fl9yUrdnOXevTyJIqXEyW8rZaBpS5c4AGSeWPHTp1wBWZNqkMY3TM0YxgRp+tv8Al/rpW3fWvhMaBf3WhjUZbq3i3CSeVCoGQOo+vTjrS8FeGvDXieNnmTVYZ1O1yJ0aNmxnA9OQcf8A5qVoSbfRTcrpHHXF1d3zi2toigc4EcYyx+tX9P0y2sbd5pkW5uEIyfOVYo/jcep+maJqsA0TUrzSY4ZQ0LHfIjAB07MW5JyMccVt6LofhjWfDl5rFzp+pIbFDvC3y7XIGTjK5XjnHNbuSUfZGSTv6nMXl7q10uxJdsJO4RWxxz7nu315oTQ61cLtdbu5CKN0bhnZFzwcdQPmhTPFMzm2gljgz/CVpCxT796sC9udJKXFlcPDcDB3qxDZ+tdCxvTsjJzV7k7a11qyyIbW6weRiJ88/IoS2l+0zRflLjzI8F08lty59xjivb/Dd1qviHwtHG+rXA8yNXWUHbNgqfSWxyN3frjvXi+havqFt4lt5DqFxbyzXAjnmWQh8FsHnv8AescebVqcVwXOFUmyQ0fUpU9FjdMfYQsT/Sm0zTrmecmO3mkETYYxxlgD7cV63+I39r2/g6aaPVLhlto0VyrbPM9e1i2MZyCK86/Dm41OXxfbWNnfT26zhjIYnxkBSeex5HenDyHKDmlwKWNJ6WY95a6gHeR7W4XZ1YxMAo+Tjiq6vMx2uTg9QK678TNdvr3xCdPa/me2RA5iL4TcSccDjoB+9XvDvgqysdCXxF4maT8vJzb2kZ2tIMZ3Mey45+nPxVrP8mpieP5tKOQFrmIO6HaP71U3YFzgFQK9U07W/B/iFDpX9mLZxnJWaJzuQf4vV1H+sVxPi7wzc+GtTNtO/mRyjdBKq+mRf+Y7iiGdSekJY9O5h42IeKrlCGJAOO2etd94I8N6J4lDx3VlfhrfAllhul2gnplSMjoeh4ptQtfA9nqz6Zc2mrwS8FX/ADSesHoRxjn5pPyY3p9g9J8nAqOvFHtvLUHPLda6nxR4HXTtKGs6NePe6YcCTem2WA5xhh9eM/T61jeHo9Lu9QisL2xurmSdtsfkXAiOfbkEH71ossdOpE6HdFRpE5KgUBpcnngV3PirRPDPhuxWSLTtTneRR/vroIsbt0UgAk/OOPmvPsguN3ejHlWRWhSg4umTPlhdy/q7VLz2jUYXJrrfBmi6P4hd7WfS7uR48F54brbtBOMlSOefY/aiatb+CNJ1FrOfTtWVeds35xcOAcEgbT7d6j4iKk407K9JtWcU7szFiuM08eSDnkAV2c/gKz1XTn1LwtfzXYiG6WyuVAmVfdSOG/z+vFcrHCeI41LO7YAFXHJGatC0OLplYIM5OBTMAvSvQZfD2g+DNMgvPEdtLqV9Ogc26yFIoA2doOOWY4P7GgaW3g/xFNI66G1o9upkEVvcPiXHQMGzgfIPasn5EUrrYtYmzg2U4z+1QaPC5NFBLsSexxSYECuhGTKjEnjFIIT0opANIrxTER6qCE/TwSB/WpRsGcB2Kr3IGcVFWGMAkZ/Y1NCVbcFBx2IzQDJq4xzU1YK2DyDQ9occcUw6n6UCPavwmv1mgETAfxIACfco2P6GvNtR0o23jyTTT1W+2njsGz/QVufhbq5tdWt4GGV/MFCPh1wP5ir2s2TTfjI8wTYskazD/wAyhSf3zXnaljlNfc66cqZ2mnW632ha/pOxAArqgU5AJT//AGH868s/DyxN34r3MOIUyQflgP6ZrvPAmsJJrt7uZdrSzR7V6ZRwf6E1Q8F2VtouveI7q5wotbto1LDoFDH/AO4VzxnoxSj2auNzTOJ8a3Q1TxjqUzAqBKUX6Lx/lXQeCNIuB4UvbyMLvlu0Kt3Gw4H881wN5M0t1POWz5kjNn6nNeh3mqS+F/AOixJIUmkukYr2ZVO5s/fj711eQmsUca5ZjifzuTNH8X7dLzStH1yNMiRDGxHyAw/+6vKmLGFl7YNe2az+X1r8LbyNSJHs3ZlXspVs5/8AS1eK3ShYmKngitfFlcKM8qpnt2hrHP4F1MR7z/sI/V7+Rj/KvK/BwMOvoiM0SvDJ5hB/wjdn9xXqPheWSfwzdWMP8R5bYLGGIXJMWMEngc/1+tc5ovhmPwqZ9T8SNbozxPDb2qTBy5b9RJHAwMfua4YTSxzR0tPWmWvxmuIp9O0abO6cF0ZwhAYbVPf5/rXk3JfA6mui8YeJpfEFzBA0u+C0DbSv6WY4yR8cAD6VzhDIGVgVfOMEYIr0vH1emtXJy5a1OgozjA5zwa9t8R5b8NNXXJLZZSM9PUleJRP+lcAEkDP3r3nWBax+E7231MTwW0jFJZIIwzoMryckcfJrm8x1OD/OjXB+2SOA/DCF7fVpyGHlboHVm6Btxx/LNS/Fm/WXxaVjXbusow59+Wwf2xXQaKmmTeH5dF8JsJ5ZiWmN5KI5rnH91CAVA++evHJNeba7b6s2s3cmrwvBd5w0bjBQAYA+mMc08VzzymuBS+XGk+T1/wAOTRS+A5UQEY00IR8+Sa8IhilULNAzB09QK9Vxzmvc9CezsfCaG7vFgSfToI5XERYR7o2AJC59+v8ASubh8M+HNF8Oa3NZ61/al4dPdVHkGIRIcbmGepPA+9Y+PkjDVfuXli200cXd+J5LpdblEbRy6w0YbBztAOW/c4/nXXfg+pSS8YE4FzEp+hVq89CIYyd4GwZ57n2Fejfg+vmPfZxxcQn9g1dHlQUcLr6f2MsM3Kf8zn/xNMkP4iXtzATG0YhZSOx8taXhvWFu/Ht3fKhi/tASuqA/pb9Y/mpon4lSLJ46vuWfckXA6foFYWkSLp2s2F7n0xXCFsj+7nB/kapY1PBf0DXpyV9TuPxng/MyaJqCrgzQupOOCOGH9TXQ/hhD5Oj6YsuA1xayEYJyyiQkfbBNUvxL8q/8AW11Ap/2S4Crk5IwWQ/5UbRruLRdZ0u0lfCWtjGpwfcgH/5VwSnqwxX1/P6nTGNTkcBY2MS+PoLJ4mjls79xKQMqVRi2eOegFF/FK8/N+KxCo9FraxoAPkFuf/UK7C201Yfxn1O8/REtv+ZXK93VR/XdXnXiWdtT8Rapf7eHmk2tngqPSMftXRBqWVNdL+pm01Cn7nrcDA/hrqwYgq2nkDJ/+iK8fs9Nnhjh1TT5t0sDh9vOVwe/8vsa9dtZbP8A7GyWV7fJaR3kKw+c0ZYLuiAHC/54rmrjRdE8P+C9Wk03V/7SvCsSGUwtH5SeauQAeuTwT9qxwzUYtfUvJHeznPCzR3vjqG8YbfzFxM4TPKghj/nXafivZ/mtL0lfMWNfMJZyeABGK4nwf6fGVjLEoXc0mBj2Vq9I8Z6dpniJbfT9Q1xNMe3O8K1uzl1KjnjjHFPI6zxf0/yEV+m1+dHkEF6NLW+ggWSS3vLdoCxPBbIIPzjj967b8OnZPDGqzhikkV1FIrgfpwB1+MVT8c2Wi6PZ6FaadJ+ZtEimJnbIMrl13EjHXt9q1fArxy+CPEbxjYCrEgnOf4R4rTM4yw2u/wDJGO1Pct/idoyajo9l4ms8BDiCcL/hJOCfo+R9xVHwk0Z/DnxMjD+7KMAZ52LW/wCC9Ss/Eng2bRrt1C3cBViTyJAMNgfGA1c74eSbTfBPijTrlds8LTJIccEhAOD9s/eoU16ag+U1/Ubi9bfTRxIZTGwyQo7A/tQ73bI6k42YFGFsWh9J6n+VVJ879gPA4Fey+Dz+z2f8Kb4zaBBGXD+QJIuvJwQy/wAjXmN7o7p+IEmnhSrNqQAQ9QGcEfyNdf8AhFefl5ruzaReHSXDH3yp/qKLqOnOv4v2l+y4Rrc3TE92jVkJ/cCvGUvSzZF9G/7noOOuMX9jr9ejTVfCus2cbs++KVFDHIBGSD+615v+EsCr4gur9wcW1kxDZxtLYA/zrs/BWsJfQ3cUg3ZuZVY9SfVux+zGsfwDDBoUPiKS7JjW3u/y5LeybjWGPJKGKce9jSUE5xZyFtpcGufiP/Z0RP5d7zyycnPlp+r+Smu9/Fy78jQhBF6EZo7eMDoFILMP2UD6Vyf4cxrP43/M7jvEE8v/AJiP/wDqtv8AGEBLOxdNx33TFg3IBCCunI/14Y/sZQ/ZKZ51o035XX7CZuUWdAwPQgnB/ka9o8faat1+HkkjD+PpuJI3zzgEK2Pqp/kK8JQss8Z5yGBH719E+III7nw3dxyHcr202VDYBJj/ANcU/Kfp5Yy/OhYvmg0cT+EN5HCNXikwryhPV0UHDYye2a5D8QYt/idiDytrDyPfbXTfhCPOj1aOQZjcRb1J4PpfqO9T13wFrWteI1uUjjgsJII1e6mlUBQB6jjOTx8UoyS8qV+3+BtP0V+e53Gnx21x4KWG4Ee27sv4q7eWLRf1rx7wJCX8YaS7yZAmU9MZrqPGfjSxtoTpuiyiSKGEwRSqf1sRtLD/AIQowD3Oe1cj4NnI8XaUGBKi4UADvRghKOKbYZGnOJ3f4tLH/ZTOFGTNBtI9trV5KSSRXqn4nsraKcyuWeaBlRgMKArA/wCvmvL8Ki7iOvet/Bd4v+TPyFUz0j8GnUaneh//AOmDz/4lrB/EiJTrVuwXaGic8HqfMNav4S3ES6vdF1BUQgZb33LWd+JUkcmrWojYEBJR8j+IaxT/ANXX5wa1+hZtfhHcqFvI2ciSAgrgnJRuCP8A1AH71W8TafBpf4i2M7RiK1vJo5iuOA2/DjA+ecf8VA/CKTy/EV3uYKPypPPfDLxVj8WpmmmspldVeKeZV2HnHBB/lU04+U4rsOcSk+jb/FXTbnUtFGoRxErbuskqAcquCpJ+hx9MmvM/D11BpmtW092GNoWxcKvXYeuP6/avQPBnjZLuD8vfMqxsNs/VtpPG7BPQ85+tU/GPgKOGKTV9AUPZAbpYFOSnuye6/HUfSngnpTw5Ayxe04HAwer08kDNIsW4xRlxGuFxzUBlSV3EKcBiK9Lg5eSv5WDnNRK46miSSBM8Gh7gy8igRDGEwetRBK4IP2qOTipINxp0AUzc+lcCkNjHuKESRRYzgjpQI0/Dd01pqnmAldoWUEdyjA/869R1lFi12HU2lDEWTkOe6glh/wDI15NpxxqNvhcEsUJz13cf513uva1jwakmzEps1tt2O+drf0NeV5cG8sa72O7x5LQ76MDwBfuNbjaRpArXas5U4OJMqefuK67xiTpMevzwMYxcBQQccl1Cn+grzTQp2tr8FWIZkJXH+JSGH9K7z8TNXMujpbeSF/MzK4k3DlQucY69WFLNjfxEUux45fpN+x57p6/mbmC0ZQ3mSKD8DOT/ACr0LxJpmk69FZpc+IorI2cZjaE2kjkOeTz7/SuO8IWa3uuRhw2yMeor1Gf+maqeJJnufEN4zSiTy38sOFxuC+nOPtXVkTyZkk+EYQqONt9nq/hdbKazvtMj1Fb6KaJRvRGTJKlDkN9j3ryC7jaFpoJDteJihBHcHBrtvwv1Fre9hiEayeYXh9R74DD+lYXjqzOneLtSi2jZK/nJkdnGf6k1l43yZpwLzfNBSOvsF87wVqKyJHMEiDbDgspEOQw+nXNWfw21G2vdKOmXUUTw3UTCVXHBZeGP1KnP2qjoy58J6kJEbCwllcDIJMP/AE5rl/BGoflL7y5HAjRhMVPRgOHH3B/lXLGDcJtdM3bVxT7M3V9Jm0nUrjT5k2Nbylee4zwfuKriNSyl2bnqdvT/AJ13H4racLXVbW+gffDcxBCfZl+flSprhwqNGpBbexIwK9fBP1MakeflWmTQOQBHHqyMjB9+a9c1XVvz34daqzsxcI6er6pXkJLFlB59Qx+9emapE6eAdTWVgWVn/T77k/yrj839+P7/AODo8b9sjjPBrumuLAszRrKhYMDjay+oH+Veh/i66XWiaVfRlRJu8uQ9yGTcM/Qg/vXE+A7CW51Zr0ofy1rEwZ8cZYYxn6ZNXfHevQXthZ2UKDAYvuzyVVdoOPnn9qU2/ikof8jirwXI6nR9U/8A3ReFAzn8ksbcdvJavL9K1KbTVuUZnaK7tZIGUHpuXg/Y4rv/AA3beZ4euXMmzZbKePbyWrzmxguL2aG3tYWnmYhUjjGWNLxFFvIn7jztpRoixKEAHkV2f4azm2nnZiVVrhFJHf0ucVieK7MaXe2ullU820tU851H65GJZue4GQB9K1PAke+5ZFbA/NRj/wBrc1t5UlPx20ZYYuOWih42uhN4xupUYsDHF+rg/oFYrs0sZIOK2PGqbPFt0rgAqkQJAxn0DmslY0EbOWAXGMZ5NdHjfwY/ZGWb+I/uet6M0fiHwVcWEgDNlJnXPXJVwR91Ncprmosv4hyrHhQ0BRQe2fUP6CtDwBfJb6DcS870gZB8sGwP5OK4qTUj/wBsBfnkJdAc85UHb/QV5eLE3knHpWd0pJRi/ej1jXJEspp9cQ5E1ioIycAAs+P5mvF5ZdsC5wWdSWz816Z4v1Nv+wkCE5eSMQ5/823p9Aa82uBEFww5C9cVt4ELhJv7fyMvJlTSR6zPdW//AGCvYxk7rMgZXjPkjv2NeX2t1Pa2NzaPukjvI1AyeFIdWB/kRXdIlxJ4U1EpKI0jtDuQHqpiHGPqK43TrW5vWisLWFriaQj8vtGT8q3tjrn2rLx6Sl9zXLyiz4eumh8VW9xuBdTJgdh6WrovxIuWu4NLRnMYDkbugH8NeM1iGBLDxr+St2B/LFo2cD9bCI7mPwST9q0fxDDf2bpi+ZuzISBnoPLSm9/Ih9v8iW2OX57HMi8l1Cys7W6Xf+UMgDs2chiuB9sGum8HSN/YGvRxgt6G4Bxxs9qyfC2iyXhn1GeEmw0+JpZXI9LsB6Yx7knGfjNXPCJb/s7qsmxXLhgBu2nOwc5+9dPkuHpOEemv/rMMOp5NTKHgnWJdO1ERxvghlmQHuQMMPupP7V33iyNI9J1S8iPF9abi69HwmOn0A/avIYZGtpYriM+uMhhXpguzd+Ab8AMyxQM0Zzn+GytjP0ORXP5eLTljNd0bYJ6oNPo4OxmQLggsME4zigyFDI0gbAPPPH7UGNz+Vwqn2J9qcxAxhw4J6Fe4r17PPo2fBt6LbxGFJYCeJlyOzD1A/wDtr1jxHFF+XXXxywtHijC9CHZD/wAzXimnz/lNTs7jO3y5V3H4zg/yzXoXijUW03wbFYO8jsBII8dUAO0bv/V/KvH8zG/WjXZ6GCS9N/Qxfw+1Zk1OXe+xGu0lbJ4w+VP9RXSeMroaToWpxRqP9rmlkJ75YKmf5mvO/DLhNXVTwroQD8j1D+ldR+JV2XFtArDadn6TnPBbP/uX9qMuP/VJdMcJ/otmZ4EvjZ+Jo3DBd8Mi8/TP+Vbn4m3r32n2smwbUuA24H9W+PP+VcNZTmzvYLkk4jcbgODt6H+Vd1qynX/B1ylrBvlstrsR/eC8gj39Of2q/Ijp8mGTojFUsLieewhnniUZOXUD969l8T6m1to00bSMo/L3DZC9RtCj+deYeE9Lk1TxDY26LuBlDt8KvJ/1810P4gaujebZRy7yMQKQeODukP8A6iB84o8uPqZ4QQYHpxykwf4a3TW0l36jt3xZA69Gp7DVBZ+NCY41BeBXTcP72MsR7ZGah+HkKj89vDYDIDjpgq1YmuXDW/iKG7iBHlxxN9sdPpiolDX5GSP0LjLTijI2fxH063Wax1SAjMyeXLt9xyhPyVOP/LXP+F5PK8T6fJgttnU16Nqen2mt+BriPO+5t18yBu+R6gPuMivO/DiE+IbDaMgzDjFa+Pk1ePKL5VkZYVmT9zqfxBuDNp6Y5U+T16jhq4IBlT1Hg9veu78fQNHZdB/3AOP/AAtWT4M8PDWdVWS7jYWFsPNuJTwNo/ug+56U/Emo4LYs8W8lF78OoxFqF0kxaM7VyMYI9S1l+M3L6mhLZ9c3P/8AkNavg+5m1HxbqdzIeZnMjkdB/E4+1Y3i5W/OxlsANJNtGe2+pj/7V/nBT/gGv+GeU1e8k5x5ATj3LqBTeOJzfarBbW0RYtczbQvJdiwX/pWr4b09/CvhV9VvU2XV4wNtC3BbAO3I7DksfYAe9ccdRN54qs5kOUiniVMd8OCT9zk0orV5LyLhA9sKi+zNUz2FwJoWKSIef+Vej+CfEt1LaSrHKAOQ8W3IRj0Kj2PSuR8XaXLpOvXHoP5a4ld42xxyckfbP7EVt/hvayCW/vcbLeFAXkYcDHJ5+gP71p5Khkw+oicLlDJoZg6/HBa6zKltH5cL4kjTP6Qe3Pzms92wMij69OZdTwesMYQj26nH86z2fA4rqxW4KzDJSk6COm+MPvUknG0Hn60Bupx0qZJVcD70Jz2rQgbdipK2OlQp6oAjDcNwp4+nyKGHIGKbdjkUhBi7IQwOCpBH1FbOreI4dR0SPT4oHjMc2/ezfqXnjH1JrCzuFRxioljjJpvouM3FNLstWV1+Wu4JsE+U4Ygdx3rT8Ra+muCx8uFo/wArD5bBseo+/wCwFYacMDirLp6WCjrjFJ44uSm+UNTai4m5ofi+Dw55X5DTUkYMGme4IYynHTjG0denv1rL1G5sbvUJrm0tpLeGcljE8m/y2PPBwMj681nhM0VSogdCPUSCCKSxxjJyXLBzbVM2tN8RW+iWKRWNvKLzzBK1yzg7WHQKuMAfXOc1c8QeL7DxS1rc6npbJd242SSW8uwTx9dpBU7TnuPc8VyRU1JV9Pz3pejHVq7B5HVHY2X4hSWcs6LpsT2k6bHtjwNuMcN1BwcZrAjurex1RL22t3e2RjiGR8naRgqWA/niqJHpXHGakFKrweaI4IRTS7B5ZSab6OqHjaHU9IfSNY06S8tRgwyI22W3I6ENg5AHGCOnFcz5sSSOqHcvIRiMEfNCy7LtyfT0FC6tycfNXjxrHtEmcnPk0bCawtLtZr2B7qOPDLEjbQ7DoCcdPeuotPxPmto54m0+2mhnJJhlgVlHx9OB1zXFw7WJU8ntScbWZSBz0wBUZMMMkrkVCbgqR1ep/iFc6hpwtEto4Y+vlQRiKPPyq9f3rmlmN3ffmdQaWcMR5gVsMR7A4OP24pW8CGIt1kDfp+MdaP5AIYqQAOx4JpwwwhwglklLZm9F+Il5aTMbCzgtotgRYTGHUAcDJPJOO9WR+KeqoBtht4z3MdrGM/yrlXt4wWIywHfpVd9g4AzUfC4vYr15lzW9WOt6vcaiVZPMCjaxyRhQOv1/rWnYeL4NG05bTTLLy5N4lkuZCHkdx7ZGFXtj+fNc6yscDAUHt70jCRyRWjwxlBQfCIWVqTl2bXiPxHbeJJFvHsPyt8FCSSRv6JgOBlSOCPg4+KxlyVcZA4yM0NgV7ce9MDVwgoR0omT1Ozf8O+JI9GtbiCSGR/MbcpUjg475+QKwkVpj/wAR5J+aeN2XoBjvx1oyuAd+1V3HHpGMVMccYycl2OWRtJext6v4iXW7K2s0t5IzDJvZiw2nj2+pJqgv5ZJt95DJPCDl443CMfjODiq36MEYznqKMsUjtuIyG6571ePFGEdMSJ5JSlqZvJ+IVzBcyy21nBCjjaIWiV1UYx3+KuW/4nau6sEhhCcKwhgjTGeBjjiuNkgIJUjpUraQWlxHKVO1vTIvuP8AXP2rml4eOtkbryJN7mraa/Bp2s3mpS6cZriaR/KWV8rGp4OQB6mxx1xWpZfiVqFtGY0ggkXOT5kCMc/UiuTmuPOu3lK5VjhfpTiFMHae+RVLxYTScluJ55K0jq7/APEfUNR064sp4hsljZVWONIwpIIzwOevSq+k+MbXQLCKys9M82PLNcmYhjOWABHQbRgcY/eufVE6uCT2AOKQg4yxHxxT+Ex1VbE/ES5B3n5V7l2s4pIrdjlEkbcyj2zgZ+uK19O8UNZaDPpMkLOJYpIldWxhWGQCMc4bn7mswW8eMO/PxVZgMkAE46VrkwxkkpEQyOLbRKJgFwePenY4AOevShgkD9PNTSJmYAHJxnirJDJA8yHggHofY1ra94nbWLFbT8uysuwMxIwcDn+fNUI7d0IDE1O5EVvGo2F8n1gHoKznijNpyXBcJuKaXYLTLlbHULW7dC6QShnUd17j9s1b8QaxBrNzbyW8UqLGpBEmM9gOnwBWWkmOnSpuYztMRPT1BgMA/HxSeKLmp9oayNRcehP61xjAxj71f0TxLf6Fco8MhPl8KTzgd1IPBHx+2KzGDdAR74BqDupkPUj4pzhGaqQQm4u0dpP+IFpb20o0XR7bTri5GJ5rdNrt8AknaPoK5ItNfXAnmI4GFXso9qFEqsScdKtqnlrycZ6ZqIYYw3Q5ZHLY6Gw8YQaBpb2GlWOJZiHnu5cO7MBgBQRhQOfc81natq9prQhkWwNtcxp5bMreh1HT09iM+9UQqDBNSYIqgoP3oWCKnr7G8j06ejZsfG0+kWtlFBa/xbdNsjOdyzc8ZBHGB7fWlaeJNDstWOsW2iSiflktzP8AwY5Dn1Abc454XPHvWC5DHBxSSDpgVHw8FddlerJ1fR0q/iNqyTSSxpEpkwG3W6HgdAOOBTz/AIl6peItvdANbdHSOJEJHsCBx0rnXj4AwKCIwH7YPUVn8Nirgr1pm74c8Ujw3YT/AJKx8y+uj/FuZMMEAOQFXGPnJzzVmHx7d20CoLO1d1JYPJaozAk5Jye9c8kGwCTJUdjVu5gsY9LSYXDS3kh5jRMLEv8AxHuT7DpSlig5W0XGUtNANb8Taprk7S3c7szLtJJ6L/hHYD4FUNOlS0v7e4kBKxSq5A6kA5/yqLAGoAZJUV0RhFKkYOTbtnX/AP6gLdvcJqmmQXtvJKzpFMuQgJ4AxjGBQdT8ezT6aNL0yzgsLEHd5ECbVZvdjkk+/tXLlFHbNQAANZrx8a4RbzSY5ZpHLsSWY5JPc0ykA88ikPU2BxRJ2jDbYQQoGMnqT710GXO4J2wcdzQySac+9L4oEKlnB4pqcAd6YDjAPY/WmzSp1QtnHYZoAbmpbip9Q+xqNLOetAElbacr1q2MTKDuwf6GqQ60Uo6sVIKkdjQAZ12EE9+o9qgcZBB/ejjmEK3JxQAmYyftSoBggJ44NTK4G4nnpQlOQM9R3q0yArg46ZpiAlm24H6ewPapI2TjNRXGai2MsFzigAjAo24UN4w5yvfsaSuQPcUZEEnCZ+M0AAEL7sL1HtRkgkZ8tgUwyjUZTvbOaewbh1QIo5zUiwY5ByT/ADqtKwQ4BzmnhfIQ9OvPvTsVMMSCcFTioeSoAYLuY9AegojyAfaoedjGaqiWwZiO/uSe9AkZs4LEjtRpJuozxmq7kMQe9DoRHOMg9D2qGKk4+lQqSiQPNSyMVEKyqH6e1OCKAZbiVWwz7tnfA5q1DcbgQQDxxWaszqMA8VatmD9Oo5we9aRe5nLgNOolxjKnvVWdNqYHqw3WjMS7hSpGDzmpOCIlRSSmcke5qmrFdFaKMkcCjpBnk7j9KcYROgBPOKcTPjaMABfpRSQW2Bk9JO3pUGYiMc5HvRtiuvJOf5VB0CgDsBUspAADu56VNhuI2inCMHGBxVuKBQ24devNJKxt0CjiVfQy9RnJqzHGEGQAFFSwuADioGXHoxmqpISdk5HwOn86GxSQDJzxzUHIEe8sOuNvehCTHGetS3Y6oKYoZAyofUoztx1+lU/KIOAKm7ndkcYPFDkmZjnoD2qHRSFKrLGAO/XFRih9JaTI444oryFFG09RQ2kbA3HOenxSGSCKsmByR1NGM5kwrA8dDVbzW9+tFjk7sM0mNBeMdad3CRj3NCaUHjHWlNKNqqOvvRYEd+TmjRyNt47VWDA9qIrAfTPekMP5nHNMXXGBjNCmG0lDww68gihE4FKh2EdypIzUVkYNlSc1EhmPNHiiCjcSM0qHZCRCSSFwDUDlFAxyRk0V5T0Wh7t+VYDd2bvVUS2COeppYU8c/Umkil256CpOAOBQAzOoXCfvQWpZ5pixAK54oAjT01KmAqempUAKpeoDPIB/nTUiaAFSpUhQBNI93U4o4iGQSxbHuarhuaPG4oEEDY+1MxG3jpUt25ce1QIUggHqKYEFj/ij/CeaMchGNMOIx8VFpMjAoECUYc0mTB3dQakw6EdqIo3LigCs4ZSB2NOrsp4qy67lU46UFoxnr9aKCxF9/J496nHIihgxP/DQW4J+KW0j9XBpUOyxu3AMpO5ev/Ooo5B69BxQwSp4p1zuzmkMIZix5pvMPPTNB3HcSPekDVkskxJ5zUcmpMwwqhcEdT71DPtQKh6bGRU1BYcDJqSZThhgnoaAIBCByCKQBq3M3myF2CLnHpRdqj7VH0jkDPBBHSnQrBbRwamp9QxjJOBzSGCAAe2Tmok5/Vx9qYuQwmIzg0Tz9oBU845qmcZGOB9ac5FCkwcUGlfcwwegpsnihhSOaNHEzMMck9AO9FtsKJoCeO1TMZcjIo0YaGQRYAb+8euKM7Ka0S2JvcFsyoBUAAY4FO8Lovpbr0z3qRkQ4GakZAEAIyB09809hblUMQMEc96ZRly5wQASQTiiSFWG8YB7gVXmIwMVnItER69wPFQD/wBwj01NmG0bV56U/kMy5zj4qCgZj3BgrZPYUBs4XjBAwfmrJiKMMN0prwBXXpzyaAK8hBRAO1JwR1yQBxRYYllJJ6jpSnZggU9FOKQyuOam7kHg9O1WIhCY+gLGgPCRKFXnPakNCz6ckHjp80gTKeaM6KiCNjyvUCoiRYQu1RuznnkUrHQ7LHGiEPknOVx0/wCdCZtxPQCoscsWOD2A5p1fDDIABXaeP50AMGwfipM+Wz2odLPqBz3piDK5FFySmc0Dac8DNS3eg0AOGbkY4PfFQZSOScVEnPPNR3kUAG3Ki8VDIPWgli3JogIAoAYBWJyQAOR80PPJqTfq4qNFDGpGlSPSgBU+aalTAfNN3pUqQD0qanoAQ65qQbBqNKgAnmH3pbzmoZokUZkPYD3NFhQaJyQc1A8PgdKS4jJ9Wee1IEsTimSLnPFTBxTEAGmL4bHagAmT0qvITuIJouSTkUN0JbI6UAQXmpjpg0RW2RtGNuGwTwM8fND2Esc9KAGxj2xTswGQv2qW0KMe9CPU0DQ/bFSwFXqMnvQ6ckEDj60ANmnFNTr156UwDxnZgAcnkk1Bpct0FIOGYcAADGB3ogVGHCigkbduFNu281F1MbA9RUdwPagAuA/OME9qcR8EE0IsVxSVixyTQFE1xGSTGr+27pTkkrkrTqN55NTVMNyeDToVj4ygNTQjt1HQ06RZ6niiKqIelUkImhK4bvinD5OPehyPxxQ0cqfmquhUTZTuIBwadXx+rOP+GmLZOQftUMnOamx0PvG0g8H3qJkHGRkVBwWOF70RIkVcscn2pbsYkwHyBRS205J61AHCnAH2qBy1MBGUhuBmhy/xME8tUsjd6T0HNCkkHmEhQAew7VDKCopVc9PpUEQEt5nOajHOSTkcUnnGML3pAOWji/R1pkduSh9Z7+1DAUdtx+adZSp7fakMOihFJYZNBcBsk1Pzd681Hg4BIUe9MB0CFDkc07IqpwDknrnjFDVjnNTd+nzSodgWBU/BqJHGRUiwOQw5picH3FIAg5QNSZgxAXj5qGcR4+aiDxQBN2GMZzQSfapHpUaYCp+cdDTUqAFTU9KgBqR5p6agBUqVOOvTNACpUu1LNACpUs0ic/0oAXWlTU9MBqkCcUxFOBQBLPFOOO9QqQNAiW45IqGTmpf1pYHegCYfC0i4B68GocgUx60CCeYuOlMZc9KETTZoHRMsSaiTyabcaXWkAjT5ps04xx7UxjVIEDrTgKcjGPmo0CJJ1zRVBDZoaDLVYBAz2oExmUMMGomNQBUyw7GhyPgCmIYxknrxTqAvzS8zjNLPt0oGTQYOelTbPvQ1bJ/61M7h14+KBBEfA5NOSW5zQT05H7URTH5fLnfnpjoKdgSALHHU0I7gc1NXyTjOO5qDjvnihgDZmzzxTrIx4J4qTqXSoR4U4akMsLgJnvTF8jih545NQ3YGc0WKiyrIqEux+AKEZBtJU0FmOQOxqOSSTmgYeM5Bz1JqDqAv3qBdR3pxICMN0oAgDgHFRzk0QjcPTUDG2aTGhicHFEWT07MDHc45/eobWPUfemAIPNKhhhwMdqYnmmLYGKhupiJ9KZz0qO6mLUAM3WlmmzzSpDHJ4xSzTU1AD5zSpqegBEEHB6ilTU9ACzSpDFKgBUqXalQAw6UqVKgBUqVKgB6alSpgKlSpUAPTilSoAY0h1pUqADRoGBJpbRilSpCE4wM0OlSoBETSNKlQMY0u1KlQA9PmlSoQDn9IpE0qVNiEpINTZiTSpUIHyMCR0qJOTzSpUxIk67SMe1MKVKkPoVETLYyTxSpU+yQ4GRzURwxB5pUqYhOcAqOBQlZs4zSpUhhgSVqs/wCo0qVDGiScqWPOO1RZixpUqQdkckjr0pjn3pUqCiNODSpUAIMR0NIknqTSpUgJKSDxSJ9VKlQIZjTUqVDGKlSpUANmkKVKgB6VKlQA1PSpUAKmpUqAHpqVKgB6Y0qVAH//2Q==" alt="WAR BETWEEN WORLDS"
 onerror="this.style.display='none';document.getElementById('title-fallback').classList.remove('hidden')">
@@ -1150,7 +1248,7 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 </div>
 <div class="press-start chiseled">CLICK TO CONTINUE</div>
 </div>
-<div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.14</div>
+<div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.15</div>
 </section>
 
 
@@ -1641,7 +1739,7 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <button class="tseg tseg-end" data-seg="end">End Turn</button>
 </div>
 <span style="flex:1"></span>
-<span id="tbar-clock" title="Turn clock"></span>
+
 </div>
 <div class="tbar-row" id="tbar-row2">
 <button id="tbar-cards" title="Your troop cards">Cards (0)</button>
@@ -1853,6 +1951,16 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 <p id="trade-readout" style="min-height:20px"></p>
 <button class="ghost-btn" id="btn-trade-auto" style="font-size:14px;padding:9px 16px">AUTO</button>
 <button class="gold-btn" id="btn-trade-confirm" style="font-size:15px;padding:9px 20px;margin-left:8px">CONFIRM</button>
+</div>
+</div>
+
+
+<div id="endturn-overlay" class="overlay hidden">
+<div class="box panel">
+<h2 class="chiseled" style="font-size:22px;line-height:1.35">Are you sure you want to end turn?</h2>
+<p id="endturn-setline" class="hidden" style="font-size:15px;margin:6px 0 0"></p>
+<button id="btn-endturn-confirm">END TURN</button>
+<button class="ghost-btn" id="btn-endturn-cancel" style="font-size:14px;padding:9px 18px">Cancel</button>
 </div>
 </div>
 
@@ -3656,7 +3764,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var CONFIG = {
     url: 'https://qhcsnngvsdhaesrixaro.supabase.co',
     anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFoY3Nubmd2c2RoYWVzcml4YXJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTQ5NDksImV4cCI6MjExMTYzMDk0OX0.SWDRK_WytS0-F3b2DMfH-MCab9cUvee3uVF6QZT7zf4',
-    runnerUrl: 'https://qhcsnngvsdhaesrixaro.supabase.co/functions/v1/runner'
+     
+    runnerUrl: 'https://qhcsnngvsdhaesrixaro.supabase.co/functions/v1/runner?forceFunctionRegion=us-west-2'
   };
   var STORE_KEY = 'wbw_sb_session_v1';
   var listeners = [];
@@ -6834,6 +6943,33 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function myUid() { var u = SB() && SB().getUser(); return u ? u.id : null; }
   function generals() { try { return COMMANDERS.map(function (c, i) { return { idx: i, name: c.name, color: c.color }; }); } catch (e) { return []; } }
   function generalIdx(name) { var g = generals(); for (var i = 0; i < g.length; i++) if (g[i].name === name) return i; return 0; }
+   
+  var TAKEN = {}; 
+  function takenIn(gid, seats) {
+    var t = TAKEN[gid] || (TAKEN[gid] = {});
+    if (seats) seats.forEach(function (s) { if (s.general_id) t[s.general_id] = true; });
+    return t;
+  }
+  function freeGenerals(gid, seats) {
+    var t = takenIn(gid, seats);
+    return generals().filter(function (g) { return !t[g.name]; });
+  }
+  function generalOptions(list) {
+    return list.map(function (x) { return '<option value="' + escS(x.name) + '">' + escS(x.name) + '</option>'; }).join('');
+  }
+   
+  function refreshJoinPicker(gid, takenName) {
+    var sel = el('on-join-general');
+    if (sel) {
+      var free = freeGenerals(gid, null);
+      sel.innerHTML = generalOptions(free);
+      sel.dataset.picked = '';
+    }
+    var note = el('on-join-note');
+    var line = takenName + ' is already taken in this war. Pick another general.';
+    if (note) note.textContent = line;
+    return line;
+  }
 
    
   function enter() {
@@ -7090,7 +7226,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var gcols = 'id,name,status,map_id,map_version,settings,current_seat,turn_number,version,host_id,turn_hours,created_at,winner_player_id,turn_deadline';
     return Promise.all([
       SB().select('games?select=' + encodeURIComponent(gcols) + '&id=eq.' + encodeURIComponent(gid)),
-      SB().select('seats?select=*&game_id=eq.' + encodeURIComponent(gid) + '&order=seat_index.asc')
+       
+      SB().select('seats?select=' + encodeURIComponent('game_id,seat_index,profile_id,engine_player_id,general_id,display_name,color,is_bot,bot_level,team,control,consecutive_expiries') + '&game_id=eq.' + encodeURIComponent(gid) + '&order=seat_index.asc')
     ]).then(function (r) { return { game: (r[0] || [])[0] || null, seats: r[1] || [] }; });
   }
   var ROOM_NAMES = {}; 
@@ -7135,7 +7272,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var tok = pendingInvite.token;
     SB().rpc('invite_preview', { p_token: tok }).then(function (pv) {
       if (gen !== bodyGen) return;
-      var gs = generals();
+      var gs = freeGenerals(gid, null); 
       var canJoin = pv && (pv.status === 'lobby' || pv.status === 'waiting') && pv.seats_open > 0;
       var stateLine = !pv ? 'That invite link could not be read.'
         : pv.status === 'active' ? 'This war has already begun — every seat is live and the game is under way.'
@@ -7146,10 +7283,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         '<h3 class="online-h">' + escS((pv && pv.name) || 'Invited war') + '</h3>' +
         '<p class="online-sub">You were invited to this war. ' + escS(stateLine) + '</p>' +
         (canJoin ? '<h3 class="online-h">TAKE A SEAT</h3>' +
-          '<label class="online-l">YOUR GENERAL <select id="on-join-general">' + gs.map(function (x) { return '<option value="' + escS(x.name) + '">' + escS(x.name) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="online-l">YOUR GENERAL <select id="on-join-general">' + generalOptions(gs) + '</select></label>' +
+          '<p class="online-sub" id="on-join-note"></p>' +
           '<button class="ghost-btn" id="on-join-seat">JOIN THIS WAR</button>' : ''));
       el('on-back').addEventListener('click', function () { refreshLobby(); });
-      var jn = el('on-join-seat'); if (jn) jn.addEventListener('click', function () { claimInvite(pendingInvite, el('on-join-general').value); });
+      var jgs = el('on-join-general'); if (jgs) jgs.addEventListener('change', function () { jgs.dataset.picked = '1'; });
+      var jn = el('on-join-seat'); if (jn) jn.addEventListener('click', function () { var s = el('on-join-general'); claimInvite(pendingInvite, s.value, !(s.dataset && s.dataset.picked)); });
     }).catch(function (e) {
       if (gen !== bodyGen) return;
       setBody('<button class="ghost-btn" id="on-back">← MY GAMES</button>' +
@@ -7176,11 +7315,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var clear = (isHost && g.status === 'lobby' && s.seat_index !== 0 && !s.profile_id) ? ' <button class="ghost-btn" data-clear-seat="' + s.seat_index + '">CLEAR</button>' : '';
       return '<div class="online-row"><span class="dot" style="background:' + (/^#[0-9A-Fa-f]{6}$/.test(s.color || '') ? s.color : '#666') + '"></span><div class="grow"><b>Seat ' + (s.seat_index + 1) + ' · ' + escS(s.general_id || '—') + '</b><div class="online-sub">' + who + '</div></div>' + clear + '</div>';
     }).join('');
-    var gs = generals();
+    var gs = freeGenerals(g.id, data.seats); 
     var hostControls = '';
     if (isHost && (g.status === 'lobby' || g.status === 'waiting')) {
       hostControls = '<h3 class="online-h">ADD A BOT</h3>' +
-        '<label class="online-l">GENERAL <select id="on-bot-general">' + gs.map(function (x) { return '<option value="' + escS(x.name) + '">' + escS(x.name) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="online-l">GENERAL <select id="on-bot-general">' + generalOptions(gs) + '</select></label>' +
         '<label class="online-l">LEVEL <select id="on-bot-level">' + LEVELS.map(function (l) { return '<option>' + l + '</option>'; }).join('') + '</select></label>' +
         '<button class="ghost-btn" id="on-add-bot">ADD BOT</button>' +
         '<h3 class="online-h">INVITE</h3><div id="on-invite-box">' + inviteBoxHtml(g) + '</div>' +
@@ -7194,7 +7333,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var joinControls = '';
     if (!seated && (g.status === 'lobby' || g.status === 'waiting')) {
       joinControls = '<h3 class="online-h">TAKE A SEAT</h3>' +
-        '<label class="online-l">YOUR GENERAL <select id="on-join-general">' + gs.map(function (x) { return '<option value="' + escS(x.name) + '">' + escS(x.name) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="online-l">YOUR GENERAL <select id="on-join-general">' + generalOptions(gs) + '</select></label>' +
+        '<p class="online-sub" id="on-join-note"></p>' +
         '<button class="ghost-btn" id="on-join-seat">JOIN THIS WAR</button>';
     }
     var enterBtn = g.status === 'active' ? '<button class="ghost-btn" id="on-enter">ENTER GAME</button>'
@@ -7232,10 +7372,31 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       START_IN_FLIGHT = true;
       st.disabled = true; st.textContent = 'STARTING…';
       if (errBox) errBox.textContent = '';
+       
+      fetchGameAndSeats(g.id).then(function (fresh) {
+        if (fresh.game && fresh.game.status !== 'lobby') {
+          START_IN_FLIGHT = false; currentRoom = fresh; renderRoom();
+          return;
+        }
+        startViaRunner();
+      }).catch(function () {
+        START_IN_FLIGHT = false; st.disabled = false; st.textContent = 'START GAME';
+        if (errBox) errBox.textContent = 'Could not check the game state — check your connection, then press START GAME again.';
+      });
+      function startViaRunner() {
       var hdrs = { 'Content-Type': 'application/json', apikey: SB().anonKey, Authorization: 'Bearer ' + sess.access_token };
       fetch(runnerUrl, { method: 'POST', headers: hdrs, body: JSON.stringify({ action: 'start', game_id: g.id }) })
         .then(function (r) {
-          if (!r.ok) return r.text().then(function (t) { throw new Error('runner ' + r.status + (t ? ': ' + t.slice(0, 160) : '')); });
+          if (!r.ok) {
+             
+            return fetchGameAndSeats(g.id).then(function (d3) {
+              if (d3.game && d3.game.status !== 'lobby') { START_IN_FLIGHT = false; currentRoom = d3; renderRoom(); return; }
+              throw new Error('plain-start-failed');
+            }).catch(function (e2) {
+              if (e2 && e2.message === 'plain-start-failed') throw e2;
+              throw new Error('plain-start-failed');
+            });
+          }
           var tries = 0;
           (function confirmStart() {
             tries++;
@@ -7248,14 +7409,19 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           })();
         })
         .catch(function (e) {
+           
           START_IN_FLIGHT = false; st.disabled = false; st.textContent = 'START GAME';
-          if (errBox) errBox.textContent = 'The runner did not start the game: ' + e.message;
-          toastS('The runner did not start the game: ' + e.message);
+          var line = 'The runner did not start the game. Give it a moment and press START GAME again.';
+          if (errBox) errBox.textContent = line;
+          toastS(line);
         });
+      }
     });
+    var jgs2 = el('on-join-general'); if (jgs2) jgs2.addEventListener('change', function () { jgs2.dataset.picked = '1'; });
     var jn = el('on-join-seat'); if (jn) jn.addEventListener('click', function () {
       if (!pendingInvite || pendingInvite.gameId !== g.id) { toastS('Open this war through its invite link to claim a seat.'); return; }
-      claimInvite(pendingInvite, el('on-join-general').value);
+      var s = el('on-join-general');
+      claimInvite(pendingInvite, s.value, !(s.dataset && s.dataset.picked));
     });
     var en = el('on-enter'); if (en) en.addEventListener('click', function () { stopLobbyPoll(); openGame(g.id); });
     var lv = el('on-leave'); if (lv) lv.addEventListener('click', function () {
@@ -7267,17 +7433,27 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var sess = SB().session();
     if (!sess || !sess.access_token || !SB().config.runnerUrl) return;
     fetchGameAndSeats(gid).then(function (d) {
-      if (!d.game || d.game.status !== 'waiting') return;
+      if (!d.game || (d.game.status !== 'waiting' && d.game.status !== 'lobby')) return;
       var open = d.seats.some(function (s) { return !s.is_bot && !s.profile_id; });
       if (open) return;
       fetch(SB().config.runnerUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB().anonKey, Authorization: 'Bearer ' + sess.access_token }, body: JSON.stringify({ action: 'start', game_id: gid }) }).catch(function () {});
     }).catch(function () {});
   }
-  function claimInvite(inv, generalName) {
+  function claimInvite(inv, generalName, auto) {
     var gg = generals()[generalIdx(generalName)] || {};
     SB().rpc('claim_invite', { p_token: inv.token, p_general_id: generalName, p_color: gg.color || '#888888', p_display_name: myDisplayName('') })
       .then(function () { toastS('Seat claimed. Welcome to the war.'); pendingInvite = null; clearInviteStash(); nudgeActivation(inv.gameId); openRoom(inv.gameId); })
-      .catch(function (e) { toastS('Could not claim that invite: ' + e.message); });
+      .catch(function (e) {
+         
+        if (/general_taken/.test(e.message || '')) {
+          takenIn(inv.gameId, null)[generalName] = true;
+          var free = freeGenerals(inv.gameId, null);
+          if (auto && free.length) { claimInvite(inv, free[0].name, true); return; }
+          toastS(refreshJoinPicker(inv.gameId, generalName));
+          return;
+        }
+        toastS('Could not claim that invite: ' + e.message);
+      });
   }
 
    
@@ -7447,11 +7623,14 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   }
    
   function applyViewLive(viewRow, seats) {
+    if (ONLINE_SESSION && seats && seats.length) ONLINE_SESSION.seats = seats; 
+
      
     var mid = (ONLINE_GAME_ROW && ONLINE_GAME_ROW.map_id) || 'crusade';
     var mver = ONLINE_GAME_ROW && ONLINE_GAME_ROW.map_version;
     return ensureOnlineMap(mid, mver).then(function () {
       applyView(viewRow, seats, (ONLINE_SESSION && ONLINE_SESSION.names) || null);
+      if (OPT.length) optReapply(viewRow.version); 
       humanNameMap(seats).then(function (nm) {
         if (!ONLINE_SESSION) return;
         var changed = JSON.stringify(nm) !== JSON.stringify(ONLINE_SESSION.names || {});
@@ -7463,7 +7642,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
    
   var OPEN_VIEW_TRIES = 6, OPEN_VIEW_WAIT_MS = 1200;
   function openGame(gid) {
-    stopPoll(); stopLobbyPoll();
+    stopPoll(); doorbellStop(); stopLobbyPoll();
     openGameAttempt(gid, 0, bodyGen);
   }
   function openGameAttempt(gid, attempt, gen0) {
@@ -7492,6 +7671,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         enterBoard();
         try { if (S && ONLINE_SESSION.myPid && curId(S) !== ONLINE_SESSION.myPid) hideTurnCard(); } catch (e) {}
         startPoll(gid);
+        doorbellStart(gid);
          
         if (data.game.status === 'finished' && S && S.winner) {
           if (ONLINE_SESSION && S.winner === ONLINE_SESSION.myPid) showVictory();
@@ -7509,70 +7689,254 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     stopPoll();
     mountAuthGate();
   }
+   
+  var pollCycleState = { gid: null, inFlight: false, trailing: false, seq: 0 };
+  function requestPollCycle(gid) {
+    if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) return;
+    if (pollCycleState.inFlight && pollCycleState.gid === gid) { pollCycleState.trailing = true; return; }
+    launchPollCycle(gid);
+  }
+  function launchPollCycle(gid) {
+    var mySeq = ++pollCycleState.seq;
+    pollCycleState.gid = gid; pollCycleState.inFlight = true; pollCycleState.trailing = false;
+    runPollCycle(gid, function () {
+      if (pollCycleState.seq !== mySeq) return; 
+      pollCycleState.inFlight = false;
+      var again = pollCycleState.trailing && !!pollTimer && !!ONLINE_SESSION && ONLINE_SESSION.gameId === gid;
+      pollCycleState.trailing = false;
+      if (again) launchPollCycle(gid);
+    });
+  }
+  function runPollCycle(gid, done) {
+    var gs = document.getElementById('game-screen');
+    if (gs && gs.classList.contains('hidden')) { done(); return; } 
+    if (!SB() || !SB().session()) { onSessionDeath(); done(); return; }
+    fetchGameAndSeats(gid).then(function (data) {
+      if (!data.game || !ONLINE_SESSION) { done(); return; }
+      ONLINE_GAME_ROW = data.game;
+      var wasMine = S && curId(S) === ONLINE_SESSION.myPid;
+      if (data.game.winner_player_id && S && !S.winner) {
+        fetchView(gid).then(function (vr) {
+          if (vr) { applyViewLive(vr, data.seats).then(function () {
+            done(); refresh();
+             
+            var winnerPid = (S && S.winner) || data.game.winner_player_id;
+            if (winnerPid && ONLINE_SESSION && winnerPid === ONLINE_SESSION.myPid) showVictory();
+            else if (ONLINE_SESSION && ONLINE_SESSION.elimVictimAtVersion != null && ONLINE_SESSION.elimVictimAtVersion === ONLINE_SESSION.version) {   }
+            else if (typeof showOnlineDefeat === 'function') showOnlineDefeat();
+          }).catch(function () { done(); }); }
+          else done();
+        }).catch(function () { done(); });
+        stopPoll(); doorbellStop(); return;
+      }
+      if (data.game.version !== ONLINE_SESSION.lastGameVersion) {
+        var targetVersion = data.game.version;
+        fetchView(gid).then(function (vr) {
+          if (!ONLINE_SESSION) { done(); return; }
+          if (vr && vr.version >= targetVersion) {
+            applyViewLive(vr, data.seats).then(function () {
+               
+              ONLINE_SESSION.lastGameVersion = targetVersion;
+              done();
+              refresh();
+              if (!wasMine && S && curId(S) === ONLINE_SESSION.myPid && !S.winner) showTurnCard(ONLINE_SESSION.myPid);
+            }).catch(function () { done(); });
+          } else {
+             
+            pumpRunner(gid);
+            done();
+          }
+        }).catch(function () { done(); });
+      } else {
+         
+        humanNameMap(data.seats).then(function (nm) {
+          if (!ONLINE_SESSION) return;
+          if (JSON.stringify(nm) !== JSON.stringify(ONLINE_SESSION.names || {})) {
+            ONLINE_SESSION.names = nm; patchNames(nm, data.seats); refresh();
+          }
+        }).catch(function () {}).then(function () { done(); });
+      }
+    }).catch(function (e) {
+       
+      if (e && e.status === 401) onSessionDeath();
+      done();
+    });
+  }
   function startPoll(gid) {
     stopPoll();
     sessionDeathShown = false;
-    var applying = false; 
+    pollCycleState.trailing = false;
     pollTimer = setInterval(function () {
       if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) { stopPoll(); return; }
-      var gs = document.getElementById('game-screen');
-      if (gs && gs.classList.contains('hidden')) return; 
-      if (applying) return;
-      if (!SB() || !SB().session()) { onSessionDeath(); return; }
-      fetchGameAndSeats(gid).then(function (data) {
-        if (!data.game || !ONLINE_SESSION) return;
-        ONLINE_GAME_ROW = data.game;
-        var wasMine = S && curId(S) === ONLINE_SESSION.myPid;
-        if (data.game.winner_player_id && S && !S.winner) {
-          applying = true;
-          fetchView(gid).then(function (vr) {
-            if (vr) { applyViewLive(vr, data.seats).then(function () {
-              applying = false; refresh();
-               
-              var winnerPid = (S && S.winner) || data.game.winner_player_id;
-              if (winnerPid && ONLINE_SESSION && winnerPid === ONLINE_SESSION.myPid) showVictory();
-              else if (ONLINE_SESSION && ONLINE_SESSION.elimVictimAtVersion != null && ONLINE_SESSION.elimVictimAtVersion === ONLINE_SESSION.version) {   }
-              else if (typeof showOnlineDefeat === 'function') showOnlineDefeat();
-            }); }
-            else applying = false;
-          }).catch(function () { applying = false; });
-          stopPoll(); return;
-        }
-        if (data.game.version !== ONLINE_SESSION.lastGameVersion) {
-          var targetVersion = data.game.version;
-          applying = true;
-          fetchView(gid).then(function (vr) {
-            if (!ONLINE_SESSION) { applying = false; return; }
-            if (vr && vr.version >= targetVersion) {
-              applyViewLive(vr, data.seats).then(function () {
-                 
-                ONLINE_SESSION.lastGameVersion = targetVersion;
-                applying = false;
-                refresh();
-                if (!wasMine && S && curId(S) === ONLINE_SESSION.myPid && !S.winner) showTurnCard(ONLINE_SESSION.myPid);
-              });
-            } else {
-               
-              pumpRunner(gid);
-              applying = false;
-            }
-          }).catch(function () { applying = false; });
-        } else {
-           
-          humanNameMap(data.seats).then(function (nm) {
-            if (!ONLINE_SESSION) return;
-            if (JSON.stringify(nm) !== JSON.stringify(ONLINE_SESSION.names || {})) {
-              ONLINE_SESSION.names = nm; patchNames(nm, data.seats); refresh();
-            }
-          }).catch(function () {});
-        }
-      }).catch(function (e) {
-         
-        if (e && e.status === 401) onSessionDeath();
-      });
+      requestPollCycle(gid);
     }, 4000);
   }
-  function leaveSession() { ONLINE_SESSION = null; stopPoll(); clearCurrentGameStash();   }
+  function leaveSession() { ONLINE_SESSION = null; OPT = []; stopPoll(); doorbellStop(); clearCurrentGameStash();   }
+
+   
+
+   
+  function doorbellShouldNudge(payload, sess) {
+    if (!payload || !sess || !sess.gameId) return false;
+    if (payload.game_id !== sess.gameId) return false;
+    var v = Number(payload.version);
+    return isFinite(v) && v > (Number(sess.version) || 0);
+  }
+
+   
+  function createDoorbellClient(deps) {
+    var ws = null, refSeq = 0, joinRef = null, heartbeatTimer = null, reconnectTimer = null,
+      reconnectDelay = 2000, stopped = true, gid = null;
+    function topic() { return 'realtime:game:' + gid; }
+    function send(topicName, event, payload) {
+      if (!ws || ws.readyState !== 1) return false;
+      var ref = String(++refSeq);
+      if (event === 'phx_join') joinRef = ref;
+      var msg = { topic: topicName, event: event, payload: payload || {}, ref: ref };
+      if (joinRef && topicName === topic()) msg.join_ref = joinRef;
+      try { ws.send(JSON.stringify(msg)); return true; } catch (e) { return false; }
+    }
+    function join() {
+      var token = deps.getToken();
+       
+      send('realtime', 'access_token', { access_token: token });
+      send(topic(), 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: '' }, private: true }, access_token: token });
+    }
+    function clearHeartbeat() { if (heartbeatTimer) { deps.clearInterval(heartbeatTimer); heartbeatTimer = null; } }
+    function scheduleReconnect() {
+      if (stopped || reconnectTimer) return;
+      var delay = reconnectDelay;
+      reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+      reconnectTimer = deps.setTimeout(function () { reconnectTimer = null; connect(); }, delay);
+    }
+    function connect() {
+      if (stopped || !gid) return;
+      var url = deps.url + '/realtime/v1/websocket?apikey=' + encodeURIComponent(deps.anonKey) + '&vsn=1.0.0';
+      var sock = null;
+      try { sock = new deps.WebSocket(url); } catch (e) { scheduleReconnect(); return; }
+      ws = sock;
+      sock.onopen = function () {
+        if (ws !== sock) return;
+        reconnectDelay = 2000;
+        join();
+        clearHeartbeat();
+        heartbeatTimer = deps.setInterval(function () { send('phoenix', 'heartbeat', {}); }, 25000);
+      };
+      sock.onmessage = function (ev) {
+        if (ws !== sock) return;
+        var msg = null;
+        try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (!msg || msg.topic !== topic()) return;
+        if (msg.event === 'broadcast' && msg.payload && msg.payload.event === 'view_settled') deps.onSettled(msg.payload.payload || {});
+         
+      };
+      sock.onclose = function () {
+        if (ws === sock) ws = null;
+        joinRef = null;
+        clearHeartbeat();
+        scheduleReconnect();
+      };
+      sock.onerror = function () { try { sock.close(); } catch (e) {} };
+    }
+    function stop() {
+      stopped = true; gid = null; joinRef = null;
+      if (reconnectTimer) { deps.clearTimeout(reconnectTimer); reconnectTimer = null; }
+      clearHeartbeat();
+      if (ws) { var s = ws; ws = null; s.onopen = null; s.onmessage = null; s.onclose = null; s.onerror = null; try { s.close(); } catch (e) {} }
+    }
+    return {
+      start: function (gameId) {
+        if (gid === gameId && (ws || reconnectTimer)) return; 
+        stop();
+        gid = gameId; stopped = false; reconnectDelay = 2000;
+        connect();
+      },
+      stop: stop,
+      pushToken: function () { if (ws && ws.readyState === 1) send('realtime', 'access_token', { access_token: deps.getToken() }); },
+      gameId: function () { return gid; }
+    };
+  }
+
+  var doorbellClient = null, doorbellAuthHooked = false;
+  function doorbellStart(gid) {
+    if (!SB() || typeof WebSocket === 'undefined') return;
+    try { if (global.localStorage && global.localStorage.getItem('wbw_doorbell_off') === '1') return; } catch (e) {}
+    if (!doorbellClient) {
+      doorbellClient = createDoorbellClient({
+        url: SB().config.url, anonKey: SB().anonKey,
+        getToken: function () { var s = SB().session(); return (s && s.access_token) || SB().anonKey; },
+        onSettled: function (payload) { doorbellOnSettled(payload); },
+        WebSocket: WebSocket,
+        setTimeout: setTimeout, clearTimeout: clearTimeout, setInterval: setInterval, clearInterval: clearInterval
+      });
+    }
+    if (!doorbellAuthHooked && typeof SB().onAuthChange === 'function') {
+      doorbellAuthHooked = true;
+       
+      SB().onAuthChange(function (s) { if (doorbellClient && s && s.access_token) doorbellClient.pushToken(); });
+    }
+    doorbellClient.start(gid);
+  }
+  function doorbellStop() { if (doorbellClient) doorbellClient.stop(); }
+  function doorbellOnSettled(payload) {
+    if (!ONLINE_SESSION) return;
+    if (!doorbellShouldNudge(payload, ONLINE_SESSION)) return;
+    requestPollCycle(ONLINE_SESSION.gameId);
+  }
+
+   
+  function runnerMove(gid, action, idemKey) {
+    const s = SB(); if (!s || !s.session) return Promise.resolve(null);
+     
+    var sess = null; try { sess = s.session(); } catch (e) {}
+    if (!sess || !sess.access_token) return Promise.resolve(null);
+    var body = { action: 'move', game_id: gid, move: action, base_version: ONLINE_SESSION.version };
+    if (idemKey) body.idem_key = idemKey;
+    var call = fetch(s.config.runnerUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: s.anonKey, Authorization: 'Bearer ' + sess.access_token }, body: JSON.stringify(body) })
+      .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })
+      .catch(function () { return null; });
+     
+    return Promise.race([call, new Promise(function (res) { setTimeout(function () { res(null); }, 4500); })]);
+  }
+   
+  function seatsHaveBots() {
+    var seats = (ONLINE_SESSION && ONLINE_SESSION.seats) || [];
+    if (seats.length) return seats.some(function (s) { return !!s.is_bot; });
+    try { var pm = (typeof PLAYER_META !== 'undefined') ? PLAYER_META : null; if (pm) return Object.keys(pm).some(function (k) { return pm[k] && pm[k].isBot; }); } catch (e) {}
+    return false;
+  }
+
+   
+  var OPT = []; 
+  function optimisticOK(action) {
+    if (!action || !S || S.winner || !ONLINE_SESSION || curId(S) !== ONLINE_SESSION.myPid) return false;
+    if (action.type === 'place' || action.type === 'moveIn' || action.type === 'endPhase') return true;
+    if (action.type === 'fortify') { var fc = S.settings && S.settings.fortifyCount; return !(fc > 0 && (S.fortifiesUsed || 0) + 1 >= fc); } 
+    return false;
+  }
+  function optApply(action) {
+    try {
+      var r = ENGINE.applyAction(S, action);
+      if (!r || !r.state || (r.events || []).some(function (e) { return e.type === 'error'; })) return false;
+      var m = S.map; S = r.state; if (!S.map) S.map = m;
+      return true;
+    } catch (e) { return false; }
+  }
+  function optReapply(version) {
+    var gid = ONLINE_SESSION && ONLINE_SESSION.gameId;
+    OPT = OPT.filter(function (o) { return o.gid === gid && !(o.target != null && version >= o.target); });
+    for (var i = 0; i < OPT.length; i++) if (!optApply(OPT[i].action)) { OPT = []; break; } 
+  }
+  function optDrop(entry) { var i = OPT.indexOf(entry); if (i >= 0) OPT.splice(i, 1); }
+  function optResync(gid) {
+    OPT = [];
+    return Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
+      if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) return; 
+      if (r[0]) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; return applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); }
+    }).catch(function () {});
+  }
+  var moveQueue = Promise.resolve();
+  function enqueueSend(fn) { var run = moveQueue.then(fn); moveQueue = run.catch(function () {}); return run; }
 
    
   function handleAction(action) {
@@ -7581,39 +7945,80 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var cur = S ? dispName(S, curId(S)) : 'another general';
       toastS('Not your turn — waiting on ' + cur); return true;
     }
-    var gid = ONLINE_SESSION.gameId, baseVersion = ONLINE_SESSION.version, prev = curId(S);
-    SB().rpc('apply_move', { p_game_id: gid, p_action: action, p_base_version: baseVersion }).then(function (res) {
+    var gid = ONLINE_SESSION.gameId, prev = curId(S);
+     
+    var entry = null;
+    if (optimisticOK(action) && optApply(action)) { entry = { action: action, gid: gid, target: null }; OPT.push(entry); try { refresh(); } catch (e) {} }
+    enqueueSend(function () { return sendQueued(action, entry, prev, gid); });
+    return true;
+  }
+   
+  function sendQueued(action, entry, prev, gid) {
+    return new Promise(function (resolve) {
+    if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) { OPT = []; resolve(); return; }
+    if (!S || curId(S) !== ONLINE_SESSION.myPid) {
+      var cur2 = S ? dispName(S, curId(S)) : 'another general';
+      toastS('Not your turn — waiting on ' + cur2);
+      if (entry) optResync(gid).then(function () { resolve(); }); else resolve();
+      return;
+    }
+    var baseVersion = ONLINE_SESSION.version;
+     
+    var idemKey = newUuid();
+    var fellBack = false;
+    var fallback = function () {
+      if (fellBack) return; fellBack = true;
+    SB().rpc('apply_move', { p_game_id: gid, p_action: action, p_base_version: baseVersion, p_idem_key: idemKey }).then(function (res) {
        
       pumpRunner(gid);
       var target = (res && res.version) || (baseVersion + 1);
+      if (entry) entry.target = target; 
       var tries = 0;
       (function pollView() {
         tries++;
         Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
           var vr = r[0];
           if (vr && vr.version >= target) {
+            if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) { resolve(); return; } 
             ONLINE_SESSION.lastGameVersion = r[1].game ? r[1].game.version : ONLINE_SESSION.lastGameVersion;
              
             if (r[1].game) ONLINE_GAME_ROW = r[1].game;
-            applyViewLive(vr, r[1].seats).then(function () { afterAction(prev); }); 
+            applyViewLive(vr, r[1].seats).then(function () { afterAction(prev); resolve(); }); 
           } else if (tries < 15) setTimeout(pollView, 700);
-          else toastS('Move sent — waiting for the runner to settle the board.');
-        }).catch(function () { if (tries < 15) setTimeout(pollView, 700); });
+          else { if (entry) optDrop(entry); toastS('Move sent — waiting for the runner to settle the board.'); resolve(); }
+        }).catch(function () { if (tries < 15) setTimeout(pollView, 700); else { if (entry) optDrop(entry); resolve(); } });
       })();
     }).catch(function (e) {
-      if (e.code === 'WBW01' || /stale/i.test(e.message || '')) {
+      if (e.code === 'WBW02' || /pending_finalize/i.test(e.message || '')) pumpRunner(gid); 
+      if (OPT.length) {
+         
+        toastS('Move refused: ' + e.message);
+        optResync(gid).then(function () { resolve(); });
+      } else if (e.code === 'WBW01' || /stale/i.test(e.message || '')) {
         toastS('The board moved under you — resyncing.');
-        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0]) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {});
+        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0] && ONLINE_SESSION && ONLINE_SESSION.gameId === gid) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {}).then(function () { resolve(); });
       } else if (e.code === 'WBW02' || /pending_finalize/i.test(e.message || '')) {
          
-        pumpRunner(gid);
         toastS('The board was still settling — one moment.');
         setTimeout(function () {
-          Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0]) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {});
+          Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0] && ONLINE_SESSION && ONLINE_SESSION.gameId === gid) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {}).then(function () { resolve(); });
         }, 1200);
-      } else toastS('Move refused: ' + e.message);
+      } else { toastS('Move refused: ' + e.message); resolve(); }
     });
-    return true;
+    };
+     
+    var endsTurn = action.type === 'endTurn' || (action.type === 'fortify' && S.settings && S.settings.fortifyCount > 0 && (S.fortifiesUsed || 0) + 1 >= S.settings.fortifyCount);
+    if (endsTurn && seatsHaveBots()) { fallback(); return; }
+    runnerMove(gid, action, idemKey).then(function (res) {
+      if (res && res.ok && res.view && res.game && ONLINE_SESSION && ONLINE_SESSION.gameId === gid && ONLINE_SESSION.seats && ONLINE_SESSION.seats.length) {
+        ONLINE_SESSION.lastGameVersion = res.game.version;
+        ONLINE_GAME_ROW = res.game; 
+        if (entry) entry.target = res.version; 
+        doorbellOnSettled({ game_id: gid, version: res.version }); 
+        applyViewLive({ view: res.view, version: res.version }, ONLINE_SESSION.seats).then(function () { afterAction(prev); resolve(); });
+      } else fallback();
+    }).catch(function () { fallback(); });
+    });
   }
 
    
@@ -7624,7 +8029,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     });
   }
 
+   
   function blitzRound(action) {
+    return enqueueSend(function () { return blitzRoundNow(action); });
+  }
+  function blitzRoundNow(action) {
     return new Promise(function (resolve) {
       if (!ONLINE_SESSION) { resolve({ ok: false, error: 'no session' }); return; }
       var gid = ONLINE_SESSION.gameId, baseVersion = ONLINE_SESSION.version;
@@ -7637,6 +8046,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       
       var moveParams = { p_game_id: gid, p_action: action, p_base_version: baseVersion, p_idem_key: newUuid() };
       function attemptMove() { return SB().rpc('apply_move', moveParams); }
+      function originalChain() {
       attemptMove().catch(function (e) {
         if (e && e.code) throw e;
         return attemptMove();
@@ -7672,6 +8082,14 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         }
         else resolve({ ok: false, error: e.message });
       });
+      }
+      runnerMove(gid, action, moveParams.p_idem_key).then(function (res) {
+        if (res && res.ok && res.view && ONLINE_SESSION && ONLINE_SESSION.gameId === gid && ONLINE_SESSION.seats && ONLINE_SESSION.seats.length) {
+          if (res.game) ONLINE_SESSION.lastGameVersion = res.game.version;
+          doorbellOnSettled({ game_id: gid, version: res.version }); 
+          applyViewLive({ view: res.view, version: res.version }, ONLINE_SESSION.seats).then(function () { resolve({ ok: true, version: res.version }); });
+        } else originalChain();
+      }).catch(function () { originalChain(); });
     });
   }
 
@@ -7703,6 +8121,34 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
    0014) is the real fix; this is defense in depth so a bad value renders as
    a neutral grey instead of breaking out of the attribute. */
 function safeColor(c) { return /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : '#888888'; }
+/* Item 7 (Tom, 2026-12-01, as amended): the turn plaque is a FILLED
+   player-colour box. The name reads BLACK on the light colours (cyan,
+   pink, orange, yellow, lime) and WHITE on the dark ones (blue, red,
+   purple, dark green, charcoal) — Tom's per-colour split. A relative-
+   luminance threshold of 0.30 reproduces that split exactly on all ten
+   roster colours and extends it to any seat colour; the fill is always
+   the true colour, never deepened. */
+function plateTextColor(hex) {
+  const m = /^#?([0-9A-Fa-f]{6})$/.exec(String(hex || ''));
+  if (!m) return '#ffffff';
+  const n = parseInt(m[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  return L > 0.30 ? '#14100a' : '#ffffff';
+}
+/* Item 10 (audit fix, 2026-12-01): the plaque name is the one JS-sized text
+   surface — refresh() shrink-to-fits it from a mode-dependent start size
+   (17px large-text / 14px normal). Re-run that sizing whenever the mode
+   flips (applyAppSettings calls this right after toggling the class), or a
+   stale 17px inline size survives a toggle-OFF until the next game render
+   and OFF stops being pixel-identical. Mirrors refresh()'s sizing exactly. */
+function resyncPlaqueSize() {
+  const tpName = $('turn-plaque-name');
+  if (!tpName) return;
+  let pfs = document.body.classList.contains('large-text') ? 17 : 14;
+  tpName.style.fontSize = pfs + 'px';
+  while (tpName.scrollWidth > tpName.clientWidth && pfs > 10) { pfs -= 1; tpName.style.fontSize = pfs + 'px'; }
+}
 /* src#9: numbers that reach innerHTML are coerced (a link-carried field may hold markup). */
 function num(n) { const v = Number(n); return Number.isFinite(v) ? v : 0; }
 /* src#9: ids that arrive from links/records are only ever plain tokens. */
@@ -7758,9 +8204,10 @@ function toast(msg, ms) {
    Battle results render in the slim strip docked in the turn bar, directly
    under the phase buttons — NEVER in the centre toast, which sat on top of
    the map and the open Transfer panel while the player was mid-decision.
-   The strip is fixed-height and always present, so a result landing never
-   moves the board; the latest result persists until the next result replaces
-   it or the phase changes (refresh() clears it on a phase transition). */
+   The latest result persists until the next result replaces it or the
+   phase changes (refresh() clears it on a phase transition). Items 5 +
+   8-ext (2026-12-01): the strip sizes to its line — long summaries wrap
+   instead of ellipsising, and an empty strip takes no height at all. */
 let RESULT_PHASE = null; // the phase the strip's current line belongs to
 function setResult(line) { const el = $('result-strip-text'); if (el) el.textContent = line; if (S) RESULT_PHASE = S.phase; }
 function clearResult() { const el = $('result-strip-text'); if (el) el.textContent = ''; }
@@ -8026,24 +8473,29 @@ let RECAP = {};                        // pid -> {lost:[{terr,by}], held:[{terr,
 let DEF_QUEUE = [];                    // defender pid per battle event in the batch being pushed (dice verdict, F6)
 let CARDS_BADGE = false;               // CARDS rail badge: a card was drawn / a set ripened (F2)
 let SET_READY_NOTIFIED = false;        // first-set toast fires once per ripening (F2)
-let ENDTURN_WARN_KEY = '', ENDTURN_WARN_AT = 0; // End Turn set-warning arm (F4)
-/* Item 23 (Tom, 2026-11-30): END TURN is two-tap arm/confirm — a player
-   reaching for FORTIFY must not end their turn by accident ("would ruin
-   game"). First tap ARMS (the button turns red — and it is permanently
-   red-differentiated from the phase tabs, armed or not); second tap ends
-   the turn. Any other action, or a few idle seconds, disarms. No modal —
-   nothing new covers the map. */
-let ENDTURN_ARMED_AT = 0, ENDTURN_ARM_TIMER = null;
-const ENDTURN_ARM_MS = 4000;
-function endTurnArmed() { return !!ENDTURN_ARMED_AT && Date.now() - ENDTURN_ARMED_AT <= ENDTURN_ARM_MS; }
-function syncEndTurnArm() { const b = document.querySelector('#turn-bar [data-seg="end"]'); if (b) b.classList.toggle('armed', endTurnArmed()); }
-function armEndTurn() {
-  ENDTURN_ARMED_AT = Date.now();
-  clearTimeout(ENDTURN_ARM_TIMER);
-  ENDTURN_ARM_TIMER = setTimeout(() => { ENDTURN_ARMED_AT = 0; syncEndTurnArm(); }, ENDTURN_ARM_MS + 60);
-  syncEndTurnArm();
+/* (The F4 End Turn set-warning arm lived here until Item 6 — the warning
+   now rides into the END TURN confirmation pop-up; see openEndTurnConfirm.) */
+/* Item 6 (Tom, 2026-12-01): the two-tap arm is GONE ("doesn't look
+   intuitive") — SUPERSEDES Item 23 (2026-11-30). Tapping END TURN now
+   opens a confirmation pop-up: "Are you sure you want to end turn?" with
+   a RED END TURN button inside that confirms, plus a clear back-out
+   (Cancel button and tap-outside). The pop-up is the stray-tap
+   protection: the tap that opens it can never be the tap that confirms
+   (separate elements, separate events), and any other action, a turn
+   change or a board tap closes it without ending anything. The F4
+   untraded-set warning rides INTO the pop-up as a line under the
+   question instead of demanding a second tap. */
+function openEndTurnConfirm() {
+  const ov = $('endturn-overlay'); if (!ov) return; // fail toward NOT ending the turn
+  const set = ENGINE.findTrade(curPlayer(S).cards || []);
+  const sl = $('endturn-setline');
+  if (sl) {
+    if (set) { sl.textContent = `You hold a set worth ${S.settings.cardValues[Math.min(S.tradesUsed, S.settings.cardValues.length - 1)]} units.`; sl.classList.remove('hidden'); }
+    else sl.classList.add('hidden');
+  }
+  ov.classList.remove('hidden');
 }
-function disarmEndTurn() { if (!ENDTURN_ARMED_AT) return; ENDTURN_ARMED_AT = 0; clearTimeout(ENDTURN_ARM_TIMER); syncEndTurnArm(); }
+function closeEndTurnConfirm() { const ov = $('endturn-overlay'); if (ov) ov.classList.add('hidden'); }
 let LAST_ATK_TOAST = 0;                // throttle for "your land is under attack" toasts (B5)
 
 /* ---------------- engine accessors (real contract + tolerance) ---------------- */
@@ -8825,7 +9277,7 @@ function startGame(settingsOverride) {
   DEFEAT_SHOWN = new Set();
   LUCK = {}; GAME_ELIMS = {}; LUCK_FOLDED = false; DAILY_RECORDED = false;
   resetChatterState(false);
-  RECAP = {}; CARDS_BADGE = false; SET_READY_NOTIFIED = false; ENDTURN_WARN_KEY = '';
+  RECAP = {}; CARDS_BADGE = false; SET_READY_NOTIFIED = false;
   resetChat(true);
   RESULT_RECORDED = false;
   FINAL_VICTIM_PID = null;
@@ -10049,10 +10501,10 @@ function refresh() {
     cmdrEl.textContent = extra.join(' · ');
     cmdrEl.classList.toggle('hidden', extra.length === 0);
   } else { cmdrEl.textContent = ''; cmdrEl.classList.add('hidden'); }
-  // TURN PLAQUE (Tom's ruling, 2026-11-30): the current general's name in their
-  // chip colour on the beige plaque in the board-tools bar — always on screen,
-  // in every mode, so whose turn it is never depends on the (dismissed) turn
-  // card or on zooming out to read the board. Turn identity is public
+  // TURN PLAQUE (Tom's ruling, 2026-11-30; RESTYLED by Item 7, 2026-12-01):
+  // a FILLED player-colour box in the board-tools bar — always on screen,
+  // in every mode, so whose turn it is never depends on the (dismissed)
+  // turn card or on zooming out to read the board. Turn identity is public
   // information; nothing fogged is involved. The name shrinks to fit its
   // plaque (GLUTENUNRAY-class names) instead of stretching the bar.
   const tpName = $('turn-plaque-name');
@@ -10062,8 +10514,14 @@ function refresh() {
     // already encodes exactly that — cf. the v2.0.9 item 13 victory credit —
     // so the plaque reads the seat name live, never the commander roster.
     tpName.textContent = cur.name;
-    tpName.style.color = cur.color || '';
-    let pfs = 14; tpName.style.fontSize = pfs + 'px';
+    // Item 7: the plaque takes the player's colour as its FILL and the
+    // name flips black/white by the lightness split (plateTextColor).
+    const plaque = $('turn-plaque');
+    const fill = safeColor(cur.color || '');
+    if (plaque) plaque.style.background = fill;
+    tpName.style.color = plateTextColor(fill);
+    let pfs = document.body.classList.contains('large-text') ? 17 : 14; // Item 10: the plaque name is JS-sized — it reads the mode class itself
+    tpName.style.fontSize = pfs + 'px';
     while (tpName.scrollWidth > tpName.clientWidth && pfs > 10) { pfs -= 1; tpName.style.fontSize = pfs + 'px'; }
   }
   const phaseNames = { place: `PLACE — ${draftRemaining()} to place`, attack: S.toPlace > 0 ? `ATTACK — ${draftRemaining()} to place (trade)` : 'ATTACK', fortify: 'FORTIFY' };
@@ -10307,7 +10765,7 @@ function renderTurnBar(myTurnHuman) {
     : (S.phase === 'attack' ? sFortify : null);
   [sAttack, sFortify].forEach(sg => { sg.classList.remove('gated'); sg.dataset.reason = ''; });
   if (epSeg) { epSeg.classList.toggle('gated', !!TURN_GATES.ep); epSeg.dataset.reason = TURN_GATES.ep ? TURN_GATES.epReason : ''; }
-  if (sEnd) { sEnd.classList.toggle('gated', !!TURN_GATES.et); sEnd.dataset.reason = TURN_GATES.et ? TURN_GATES.etReason : ''; sEnd.classList.toggle('armed', endTurnArmed()); }
+  if (sEnd) { sEnd.classList.toggle('gated', !!TURN_GATES.et); sEnd.dataset.reason = TURN_GATES.et ? TURN_GATES.etReason : ''; }
   // Cards (n): the VIEWER's own hand — count always, set-ready only on their own turn
   const vid = viewerId();
   const vp = vid ? (VIEW && VIEW.players || []).find(p => p.id === vid) : null;
@@ -10356,7 +10814,13 @@ function renderTurnBar(myTurnHuman) {
   // row 2 is the contextual strip: it collapses entirely when nothing
   // contextual exists (the war is over — Cards no longer matters)
   $('tbar-row2').classList.toggle('hidden', !!S.winner);
-  $('tbar-clock').textContent = turnClockText();
+  /* Item 8 (Tom, 2026-12-01): the turn bar no longer carries a clock at
+     all — the timer's only home is the current mover's player-table row
+     (renderPlayerTable's .pt-clk cell, ticked in place by updateClock). */
+  /* Item 9 (Tom, 2026-12-01): a NON-TURN viewer's bar renders dormant as
+     a group (see index.html's #turn-bar.dormant rules); the mover's own
+     bar is untouched. */
+  bar.classList.toggle('dormant', !myTurnHuman && !S.winner && !PASS_OPEN);
 }
 /* THE PLAYER TABLE (v2.0.2 Item 15, Tom 18:25 — WarGear's roster). Seat order, presence light, name in the fixed colour,
    cards, reserves, status, and the live turn clock on the CURRENT row only. NOT standings: no territory/unit counts.
@@ -10407,7 +10871,13 @@ function renderPlayerTable() {
     const known = !PASS_OPEN && (fogOff || team.has(p.id)), cur = p.id === cid && !S.winner;
     const lit = !isBotId(p.id) && shownAlive, nc = p.color === '#3A3A3A' ? '#ddd' : safeColor(p.color); // src#7: the derived colour sink
     const lt = `<i class="pt-lt${lit ? ' on' : ''}${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}" style="--c:${safeColor(p.color)}"></i>`;
-    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b style="color:${nc}">${esc(p.name)}</b><span>${known ? cardCountOf(p) : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
+    /* Rulings-1201 fix (v2.0.15 merge): EVERY player's name in the table is a
+       PLATE — fill = the player's true colour, text black/white by the same
+       plateTextColor split as the turn plaque. (Item 7 shipped the split on
+       the plaque only; the table still drew coloured text on brown, so most
+       players had no plate at all. The reviewer's acceptance check samples
+       every player, not just the mover.) */
+    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b class="pt-name" style="background:${safeColor(p.color)};color:${plateTextColor(p.color)}">${esc(p.name)}</b><span>${known ? cardCountOf(p) : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
   });
   if (rows === PT_LAST) return;
   PT_LAST = rows;
@@ -10423,21 +10893,11 @@ function onEndPhaseClick() {
 }
 function onEndTurnClick() {
   if (!S || S.winner || isBotId(curId(S))) return;
-  if (TURN_GATES.et) { toast(TURN_GATES.etReason || 'Not yet, general.'); return; } // F-G: say why, never a raw engine error — the refusal applies BEFORE arming matters (Item 23)
-  /* Item 23: the second tap on an ARMED button is the confirm — it ends the
-     turn. (This subsumes the old F4 tap-again-to-end-anyway: the warning
-     below now rides the arming tap.) */
-  if (endTurnArmed()) { disarmEndTurn(); doAction({ type: 'endTurn' }); return; }
-  // first tap: warn once about an untraded set (F4 — units left on the table), then ARM
-  const set = ENGINE.findTrade(curPlayer(S).cards || []);
-  if (set) {
-    const key = curId(S) + ':' + (curPlayer(S).cards || []).join(',') + ':' + S.tradesUsed;
-    if (ENDTURN_WARN_KEY !== key || Date.now() - ENDTURN_WARN_AT > 5000) {
-      ENDTURN_WARN_KEY = key; ENDTURN_WARN_AT = Date.now();
-      toast(`You hold a set worth ${S.settings.cardValues[Math.min(S.tradesUsed, S.settings.cardValues.length - 1)]} units — tap End Turn again to end anyway.`);
-    }
-  }
-  armEndTurn();
+  if (TURN_GATES.et) { toast(TURN_GATES.etReason || 'Not yet, general.'); return; } // F-G: say why, never a raw engine error — the gate applies FIRST, so a non-turn viewer never reaches the pop-up (Item 9)
+  /* Item 6: one tap on END TURN opens the confirmation pop-up — it never
+     ends the turn by itself. The pop-up's red END TURN button is the
+     only confirm. */
+  openEndTurnConfirm();
 }
 /* Cancel (Addendum 1 §4): disarm the fan-out and/or close the move panel,
    arrows cleared. On Transfer, Cancel commits the floor (0 extra) — the
@@ -10525,7 +10985,7 @@ let GAME_ID = 0;
 function doAction(action) {
   if (window.WBW_ONLINE && WBW_ONLINE.handleAction(action)) return; /* WBW-WIRE */
   if (!S || S.winner || REPLAY_MODE) return;
-  if (action.type !== 'endTurn') disarmEndTurn(); // Item 23: any other action disarms END TURN
+  closeEndTurnConfirm(); // Item 6: any action closes an open END TURN pop-up (it can never confirm a later, different state)
   recordAction(action);
   const prev = curId(S);
   const prevState = S;
@@ -10552,7 +11012,7 @@ function doAction(action) {
    when the pass screen took over (the caller stops; the ready button resumes the flow). */
 function onTurnChanged(prev, now) {
   SEL = null; clearMoveState(prev === now && !S.winner); // a staged draft never survives a TURN CHANGE (Item 12: it does survive a same-turn card detour); an open panel never survives any action
-  if (prev !== now) disarmEndTurn(); // Item 23: a new turn never inherits an armed END TURN
+  if (prev !== now) closeEndTurnConfirm(); // Item 6: a new turn never inherits an open END TURN pop-up
   PLACE_INC = 1; // v2.0.7 (Tom 2026-11-30 12:36): a new turn = a new placement phase, and the Drop amount ALWAYS starts at 1
   if (S.winner || prev === now) return false;
   /* Item 8(b) fix (resultline lane): TURN_SEQ is the trade pop-up's
@@ -11227,7 +11687,7 @@ function clearFanout() {
 }
 function onTerrClick(id, ev) {
   if (Date.now() < SUPPRESS_CLICK) return; // that "click" was the end of a pan/pinch drag
-  disarmEndTurn(); // Item 23: a board tap is another action — END TURN disarms
+  closeEndTurnConfirm(); // Item 6: a board tap closes an open END TURN pop-up
   hideTurnCard();
   if (DRAWER_OPEN) {
     /* Item 4 addendum (Tom, 2026-11-30): the tap-to-dismiss below makes sense
@@ -11671,7 +12131,33 @@ function removeGame(id) {
    that ever reappears (an old build wrote one) is migrated then, too. A
    failed store write keeps the legacy key, so the next scan retries and
    nothing is ever lost. */
+/* JOHNNY-GATE ITEM 4 (enumeration): ORPHAN ADOPTION. A war's record and
+   its index entry are two separate storage writes (writeActive stores the
+   record, then the index); if the index write ever fails (quota) the
+   record exists on the device but is in no index, so HOME — which lists
+   from the index — never shows it and it can never be resumed: a save
+   that exists but is invisible. Records are only ever deleted by
+   removeGame, which deletes the record key itself, so every surviving
+   'lob_game_v2__<id>' key IS a live record: adopt any whose id is missing
+   from the index. All downstream hygiene (loadGameSave's per-record
+   checks, HOME's mode filter) applies to adopted ids exactly as to
+   indexed ones. Idempotent; a failed index write is retried next scan. */
+function adoptOrphanedGames() {
+  try {
+    const ids = loadGamesIndexRaw();
+    const have = new Set(ids);
+    let changed = false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf(LS_GAME_PREFIX) !== 0) continue;
+      const id = k.slice(LS_GAME_PREFIX.length);
+      if (id && !have.has(id)) { ids.push(id); have.add(id); changed = true; }
+    }
+    if (changed) { try { localStorage.setItem(LS_GAMES, JSON.stringify(ids)); } catch (e) { /* next scan retries */ } }
+  } catch (e) { /* storage unavailable — the store simply reads as-is */ }
+}
 function ensureGamesMigrated() {
+  adoptOrphanedGames();
   try {
     const raws = [];
     const activeRaw = localStorage.getItem(LS_ACTIVE);
@@ -12791,7 +13277,13 @@ function applyAppSettings() {
   const a = bgm();
   if (a) { a.volume = (APPSET.volume || 0) / 100; a.muted = !APPSET.music; if (!APPSET.music && !a.paused) a.pause(); }
   document.body.style.filter = APPSET.brightness === 100 ? '' : `brightness(${APPSET.brightness}%)`;
-  document.documentElement.style.fontSize = APPSET.largeText ? '18px' : '';
+  /* Item 10 (Tom, 2026-12-01): LARGE TEXT is a body class now. The old
+     line set documentElement fontSize to 18px — inert, because the whole
+     stylesheet is px (zero rem), so the toggle changed nothing visible.
+     body.large-text carries the real ~+20% text overrides in index.html;
+     OFF (class absent) is pixel-identical to before. */
+  document.body.classList.toggle('large-text', !!APPSET.largeText);
+  resyncPlaqueSize(); // Item 10: the JS-sized plaque name follows the mode in-session, both ways
   document.body.classList.toggle('reduce-motion', !!APPSET.calm);
   document.querySelectorAll('.vol-btn').forEach(b => b.classList.toggle('on', +b.dataset.vol === volStep()));
   const m = $('app-music'); if (m) m.checked = !!APPSET.music;
@@ -14164,7 +14656,11 @@ function updateClock() {
       }
     } else line.innerHTML = '';
   }
-  const tc = $('tbar-clock'); if (tc) tc.textContent = turnClockText(); // the turn bar carries the same clock, every tick
+  /* Item 8: the mover's player-table clock cell ticks HERE, in place —
+     the same turnClockText() every other readout uses, so the row can
+     never drift from them, and the table itself never re-renders for it. */
+  const ptClk = document.querySelector('.pt-r.cur .pt-clk');
+  if (ptClk && S && !REPLAY_MODE) { const t = turnClockText(); if (ptClk.textContent !== t) ptClk.textContent = t; }
   renderPlayerTable(); // ...and so does the current player's table row
   CLOCK_TICK_LAST = Date.now();
 }
@@ -14230,6 +14726,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast(url.length > 120000 ? 'Replay link copied.' : 'Replay link copied — anyone with it can watch this war.'));
     else toast('Copy the replay link from the address bar.');
   });
+  /* Item 6: the END TURN confirmation pop-up's own controls — the red
+     button confirms (the ONLY path from the pop-up to an ended turn),
+     Cancel and a tap on the backdrop back out. Wired once here; the
+     opening tap lands on the turn-bar segment, a different element, so
+     it can never fall through to the confirm. */
+  const etConfirm = $('btn-endturn-confirm');
+  if (etConfirm) etConfirm.addEventListener('click', () => { closeEndTurnConfirm(); doAction({ type: 'endTurn' }); });
+  const etCancel = $('btn-endturn-cancel');
+  if (etCancel) etCancel.addEventListener('click', closeEndTurnConfirm);
+  const etOv = $('endturn-overlay');
+  if (etOv) etOv.addEventListener('click', e => { if (e.target === etOv) closeEndTurnConfirm(); });
   setInterval(updateClock, 1000);
 });
 
