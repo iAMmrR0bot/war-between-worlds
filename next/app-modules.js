@@ -3064,6 +3064,8 @@ try { (function () {
   function bootedTag(p) { return (p && p.booted) ? ' <span class="online-sub" title="dropped their helmet">OUT — dropped their helmet</span>' : ''; }
   global.WBW_HELMET = { svg: HELMET_SVG, forPlayer: helmetFor, bootedTag: bootedTag };
 
+  /* src#9: profile numbers (QUICKPLAY is self-reported by the player) are coerced before they reach innerHTML. */
+  function n0(v) { var x = Number(v); return isFinite(x) ? x : 0; }
   function escS(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function el(id) { return document.getElementById(id); }
   function toastS(m) { try { toast(m); } catch (e) { console.log('[online]', m); } }
@@ -3076,6 +3078,15 @@ try { (function () {
      Bots keep their general names. Fetched fresh on every call; nothing is
      persisted. Direct select first; the public-profile RPC is the fallback
      for any id the select cannot see. */
+  /* public #31 5f: a profile created without a chosen username carries the generated handle
+     'player-<hex>'. That is an id, not a name: the profile's display name speaks for it, then the
+     seat's own display name, then the general — never the raw handle. */
+  var AUTO_HANDLE = /^player-[0-9a-f]{6,}$/i;
+  function realName(v) { return (typeof v === 'string' && v.trim() && !AUTO_HANDLE.test(v.trim())) ? v.trim() : null; }
+  function profileName(r) { return r ? (realName(r.username) || realName(r.display_name)) : null; }
+  function seatLabel(s, nameMap) {
+    return (s && s.profile_id && nameMap && nameMap[s.profile_id]) || realName(s && s.display_name) || (s && s.general_id) || 'General';
+  }
   function fetchUsernames(ids) {
     var want = (ids || []).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
     if (!want.length || !SB()) return Promise.resolve({});
@@ -3084,14 +3095,14 @@ try { (function () {
       if (!missing.length) return map;
       return Promise.all(missing.map(function (id) {
         return SB().rpc('get_public_profile', { p_id: id }).then(function (p) {
-          if (p && (p.username || p.display_name)) map[id] = p.username || p.display_name;
+          var nm = profileName(p); if (nm) map[id] = nm;
         }).catch(function () {});
       })).then(function () { return map; });
     }
     var q = 'profiles?select=id,username,display_name&id=in.(' + want.join(',') + ')';
     return SB().select(q).then(function (rows) {
       var map = {};
-      (rows || []).forEach(function (r) { if (r.username) map[r.id] = r.username; else if (r.display_name) map[r.id] = r.display_name; });
+      (rows || []).forEach(function (r) { var nm = profileName(r); if (nm) map[r.id] = nm; });
       return fillMissing(map);
     }).catch(function () { return fillMissing({}); });
   }
@@ -3100,12 +3111,15 @@ try { (function () {
   }
   /* Patch the adopted view's player labels: human seats -> live username. */
   function patchNames(nameMap, seats) {
-    if (!S || !nameMap) return;
+    if (!S) return;
+    nameMap = nameMap || {};
     (seats || []).forEach(function (s) {
       if (!s.profile_id || s.is_bot) return;
-      var nm = nameMap[s.profile_id]; if (!nm) return;
       var pl = (S.players || []).find(function (p) { return p.id === s.engine_player_id; });
-      if (pl) pl.name = nm;
+      if (!pl) return;
+      // the live name when it has landed; until then never leave a raw 'player-<hex>' handle showing (#31 5f)
+      var nm = nameMap[s.profile_id] || (realName(pl.name) ? null : seatLabel(s, null));
+      if (nm) pl.name = nm;
     });
   }
   function myUid() { var u = SB() && SB().getUser(); return u ? u.id : null; }
@@ -3134,7 +3148,7 @@ try { (function () {
         if (name === 'continue' && detail.user) {
           gate.classList.add('hidden'); gate.innerHTML = '';
           if (authGateInst) { try { authGateInst.destroy(); } catch (e) {} authGateInst = null; }
-          if (pendingInvite) { showOnline(); openRoom(pendingInvite.gameId); }
+          if (pendingInvite) { showScreen('screen-online'); openRoom(pendingInvite.gameId); }
           else showOnline();
         }
       }
@@ -3147,12 +3161,16 @@ try { (function () {
   /* Addendum A — multi-game registry cache: disposable, display-only.
    * Paints the list instantly from last-known metadata; the server list is
    * authoritative and replaces it wholesale on arrival. */
+  /* src#8: the cache is per online account ('wbw_online_registry_v1:<uid>'); a cache written by a
+     different account (or the old un-keyed one) is never painted. */
   var REG_KEY = 'wbw_online_registry_v1';
-  function regRead() { try { return JSON.parse(localStorage.getItem(REG_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function regKey() { var u = myUid(); return u ? REG_KEY + ':' + u : null; }
+  function regRead() { var k = regKey(); if (!k) return {}; try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
   function regWrite(games) {
     var reg = {};
     games.forEach(function (x) { reg[x.game.id] = { name: x.game.name, status: x.game.status, group: x.group, turn_number: x.game.turn_number || null, updatedAt: Date.now() }; });
-    try { localStorage.setItem(REG_KEY, JSON.stringify(reg)); } catch (e) {}
+    var k = regKey(); if (!k) return;
+    try { localStorage.setItem(k, JSON.stringify(reg)); } catch (e) {}
   }
   function groupOf(x) {
     var g = x.game;
@@ -3193,7 +3211,7 @@ try { (function () {
       var info = g.status === 'lobby' ? 'WAITING FOR PLAYERS' // Addendum B: no countdown in the lobby — the clock has not started
         : g.status === 'active' ? ('Turn ' + (g.turn_number || 1) + ' · seat ' + ((g.current_seat || 0) + 1) + ' to move' + clockText(g)) : g.status;
       return head + '<div class="online-row"><div class="grow"><b>' + escS(g.name) + '</b><div class="online-sub">' + escS(info) + (x.seat.general_id ? ' · you are ' + escS(myName || x.seat.general_id || '') : '') + '</div></div>' +
-        '<button class="ghost-btn" data-open-game="' + g.id + '" data-status="' + g.status + '">' + (g.status === 'active' ? 'ENTER GAME' : g.status === 'lobby' ? 'LOBBY ROOM' : 'VIEW') + '</button></div>';
+        '<button class="ghost-btn" data-open-game="' + escS(g.id) + '" data-status="' + escS(g.status) + '">' + (g.status === 'active' ? 'ENTER GAME' : g.status === 'lobby' ? 'LOBBY ROOM' : 'VIEW') + '</button></div>';
     }).join('');
     setBody(
       '<h3 class="online-h">MY GAMES</h3>' + (rows || '<p class="online-sub">No online games yet. Create one below, or open an invite link.</p>') +
@@ -3260,6 +3278,10 @@ try { (function () {
   function openRoom(gid) {
     stopLobbyPoll();
     fetchGameAndSeats(gid).then(function (data) {
+      /* public #31 3a/3c: a guest who is not seated yet cannot read the game (RLS), so the room
+         never rendered and the invite fell back to MY GAMES with no way to join. Holding this war's
+         invite, the guest gets the seat-claim panel first; claiming seats them, then the room opens. */
+      if (!data.game && pendingInvite && pendingInvite.gameId === gid && pendingInvite.token) { renderInviteJoin(pendingInvite); return; }
       if (!data.game) { toastS('That game could not be found.'); refreshLobby(); return; }
       currentRoom = data;
       humanNameMap(data.seats).then(function (nm) { ROOM_NAMES = nm; renderRoom(); });
@@ -3286,7 +3308,7 @@ try { (function () {
     var runnerUrl = SB().config.runnerUrl;
     var seatRows = data.seats.map(function (s) {
       var who = s.is_bot ? ('BOT · ' + escS(s.general_id || '') + ' (' + escS(s.bot_level || 'KNIGHT') + ')')
-        : s.profile_id ? escS(ROOM_NAMES[s.profile_id] || s.general_id || 'General') : 'OPEN SEAT';
+        : s.profile_id ? escS(seatLabel(s, ROOM_NAMES)) : 'OPEN SEAT';
       var clear = (isHost && g.status === 'lobby' && s.seat_index !== 0 && !s.profile_id) ? ' <button class="ghost-btn" data-clear-seat="' + s.seat_index + '">CLEAR</button>' : '';
       return '<div class="online-row"><span class="dot" style="background:' + (/^#[0-9A-Fa-f]{6}$/.test(s.color || '') ? s.color : '#666') + '"></span><div class="grow"><b>Seat ' + (s.seat_index + 1) + ' · ' + escS(s.general_id || '—') + '</b><div class="online-sub">' + who + '</div></div>' + clear + '</div>';
     }).join('');
@@ -3350,6 +3372,16 @@ try { (function () {
       SB().rpc('lobby_leave', { p_game_id: g.id }).then(function () { stopLobbyPoll(); refreshLobby(); }).catch(function (e) { toastS(e.message); });
     });
   }
+  function renderInviteJoin(inv) {
+    showScreen('screen-online');
+    var gs = generals();
+    setBody('<button class="ghost-btn" id="on-back">← MY GAMES</button>' +
+      '<h3 class="online-h">TAKE A SEAT</h3>' +
+      '<label class="online-l">YOUR GENERAL <select id="on-join-general">' + gs.map(function (x) { return '<option value="' + escS(x.name) + '">' + escS(x.name) + '</option>'; }).join('') + '</select></label>' +
+      '<button class="ghost-btn" id="on-join-seat">JOIN THIS WAR</button><div id="online-profile-panel"></div>');
+    el('on-back').addEventListener('click', function () { stopLobbyPoll(); refreshLobby(); });
+    el('on-join-seat').addEventListener('click', function () { claimInvite(inv, el('on-join-general').value); });
+  }
   function claimInvite(inv, generalName) {
     var gg = generals()[generalIdx(generalName)] || {};
     SB().rpc('claim_invite', { p_token: inv.token, p_general_id: generalName, p_color: gg.color || '#888888', p_display_name: myDisplayName('') })
@@ -3374,8 +3406,9 @@ try { (function () {
     if (!inv.gameId) return;
     if (inv.token) pendingInvite = inv;
     if (!SB() || !SB().session()) { mountAuthGate(); return; }
-    showOnline();
     // Already seated (or host) → straight to the room; otherwise the room renders the join control.
+    // (Not showOnline(): its MY GAMES list resolves later and painted over the room — #31 3a.)
+    showScreen('screen-online');
     openRoom(inv.gameId);
   }
   function routeFromHash() { var inv = parseHash(); if (inv && inv.gameId) { routeInvite(inv); return true; } return false; }
@@ -3386,7 +3419,7 @@ try { (function () {
     SB().rpc('search_profiles', { p_query: q, p_limit: 20 }).then(function (rows) {
       var box = el('online-search-results');
       box.innerHTML = (rows || []).map(function (r) {
-        return '<div class="online-row"><div class="grow"><b>' + escS(r.display_name || r.username) + '</b><div class="online-sub">@' + escS(r.username) + ' · ' + (r.wins || 0) + 'W / ' + (r.losses || 0) + 'L online' + (r.rating != null ? ' · rating ' + Math.round(r.rating) : '') + '</div></div><button class="ghost-btn" data-profile="' + r.id + '">PROFILE</button></div>';
+        return '<div class="online-row"><div class="grow"><b>' + escS(r.display_name || r.username) + '</b><div class="online-sub">@' + escS(r.username) + ' · ' + n0(r.wins) + 'W / ' + n0(r.losses) + 'L online' + (r.rating != null ? ' · rating ' + Math.round(n0(r.rating)) : '') + '</div></div><button class="ghost-btn" data-profile="' + escS(r.id) + '">PROFILE</button></div>';
       }).join('') || '<p class="online-sub">No generals matched.</p>';
       box.querySelectorAll('[data-profile]').forEach(function (b) { b.addEventListener('click', function () { showProfile(b.dataset.profile); }); });
     }).catch(function (e) { toastS('Search failed: ' + e.message); });
@@ -3394,8 +3427,8 @@ try { (function () {
   function block(title, o, note) {
     if (!o) return '';
     return '<div class="online-block"><h4>' + title + '</h4><div class="online-sub">' + (note || '') + '</div>' +
-      '<div>Games ' + (o.games != null ? o.games : ((o.wins || 0) + (o.losses || 0))) + ' · Wins ' + (o.wins || 0) + ' · Losses ' + (o.losses || 0) +
-      (o.eliminations != null ? ' · Eliminations ' + o.eliminations : '') + '</div></div>';
+      '<div>Games ' + (o.games != null ? n0(o.games) : (n0(o.wins) + n0(o.losses))) + ' · Wins ' + n0(o.wins) + ' · Losses ' + n0(o.losses) +
+      (o.eliminations != null ? ' · Eliminations ' + n0(o.eliminations) : '') + '</div></div>';
   }
   function showProfile(id) {
     SB().rpc('get_public_profile', { p_id: id }).then(function (p) {
@@ -3404,8 +3437,8 @@ try { (function () {
       panel.innerHTML = '<div class="online-block"><h4>' + escS(p.display_name || p.username) + ' <span class="online-sub">@' + escS(p.username) + '</span></h4>' +
         (p.default_general ? '<div class="online-sub">General: ' + escS(p.default_general) + '</div>' : '') +
         block('ONLINE', p.online, 'Server record — verified.') + block('QUICKPLAY', p.quickplay, 'Self-reported — unverified.') + block('TOTAL', p.total, '') +
-        (p.rating ? '<div>Rating: ' + Math.round(p.rating.rating) + ' (RD ' + Math.round(p.rating.rd || 0) + (p.rating.provisional ? ', provisional' : '') + ')</div>' : '') +
-        (p.nemesis_vs_me ? '<div>Nemesis vs you: ' + p.nemesis_vs_me.games + ' games · ' + p.nemesis_vs_me.wins + 'W / ' + p.nemesis_vs_me.losses + 'L · elims ' + p.nemesis_vs_me.eliminations_for + ' for / ' + p.nemesis_vs_me.eliminations_against + ' against</div>' : '') +
+        (p.rating ? '<div>Rating: ' + Math.round(n0(p.rating.rating)) + ' (RD ' + Math.round(n0(p.rating.rd)) + (p.rating.provisional ? ', provisional' : '') + ')</div>' : '') +
+        (p.nemesis_vs_me ? '<div>Nemesis vs you: ' + n0(p.nemesis_vs_me.games) + ' games · ' + n0(p.nemesis_vs_me.wins) + 'W / ' + n0(p.nemesis_vs_me.losses) + 'L · elims ' + n0(p.nemesis_vs_me.eliminations_for) + ' for / ' + n0(p.nemesis_vs_me.eliminations_against) + ' against</div>' : '') +
         troph + '</div>';
     }).catch(function (e) { toastS('Could not load that profile: ' + e.message); });
   }
@@ -3451,7 +3484,8 @@ try { (function () {
     });
     var mine = (seats || []).find(function (s) { return s.profile_id === myUid(); });
     if (mine) { PROFILE_PID = mine.engine_player_id; ONLINE_SESSION.myPid = mine.engine_player_id; }
-    if (nameMap) { ONLINE_SESSION.names = nameMap; patchNames(nameMap, seats); } // human labels = live usernames
+    if (nameMap) ONLINE_SESSION.names = nameMap;
+    patchNames(nameMap, seats); // human labels = live names (a raw handle is replaced even before they land)
     ONLINE_SESSION.version = viewRow.version;
     try { GAME_NAME = ONLINE_SESSION.name || GAME_NAME; } catch (e) {}
     RESULT_RECORDED = true; // the server books the result — local record stays OFF in online games
@@ -3514,15 +3548,21 @@ try { (function () {
           }).catch(function () { applying = false; });
           stopPoll(); return;
         }
-        if (data.game.version !== ONLINE_SESSION.lastGameVersion) {
-          var targetVersion = data.game.version;
+        /* public #31 5c: games.version bumps when a move is APPLIED, the view only when it is
+           FINALIZED. Keyed on games.version, a tick that landed in between grabbed the pre-finalize
+           view, recorded the new version and never refetched — the turn pass and YOUR TURN were lost.
+           The watch now keys on the VIEW: while the applied view is behind games.version it refetches
+           every tick, and it applies any view newer than the one on the board. */
+        if (data.game.version > (ONLINE_SESSION.version || 0) || data.game.version !== ONLINE_SESSION.lastGameVersion) {
           applying = true;
           fetchView(gid).then(function (vr) {
             if (!vr || !ONLINE_SESSION) { applying = false; return; }
+            if (vr.version <= (ONLINE_SESSION.version || 0)) { // not finalized yet — the next tick asks again
+              if (vr.version >= data.game.version) ONLINE_SESSION.lastGameVersion = data.game.version;
+              applying = false; return;
+            }
             applyViewLive(vr, data.seats).then(function () {
-              /* the marker advances only once the view is actually applied —
-                 a failed fetch never skips a version; the next tick retries */
-              ONLINE_SESSION.lastGameVersion = targetVersion;
+              if (vr.version >= data.game.version) ONLINE_SESSION.lastGameVersion = data.game.version;
               applying = false;
               refresh();
               if (!wasMine && S && curId(S) === ONLINE_SESSION.myPid && !S.winner) showTurnCard(ONLINE_SESSION.myPid);
@@ -3543,38 +3583,63 @@ try { (function () {
   function leaveSession() { ONLINE_SESSION = null; stopPoll(); }
 
   /* ---------------- action seam (client.js doAction) ---------------- */
-  function handleAction(action) {
-    if (!ONLINE_SESSION) return false;
+  /* public #31 5e: a move sent while the previous one was still settling went out on the
+     pre-settle board (its base version and turn), and the server refused it — the first END TURN
+     after attacking came back "not_your_turn". Moves now go out ONE AT A TIME: each waits for the
+     previous move's view to settle, then is re-checked against the settled board's turn before it is sent
+     (the server stays the judge of everything else).
+     sendAction returns a promise of { ok } that resolves once THIS move's view is on the board
+     (5d: online blitz awaits each round through it). */
+  var moveQueue = Promise.resolve();
+  function sendAction(action) {
+    var run = moveQueue.then(function () { return sendNow(action); });
+    moveQueue = run.catch(function () {});
+    return run;
+  }
+  function sendNow(action) {
+    if (!ONLINE_SESSION) return Promise.resolve({ ok: false });
     if (!S || curId(S) !== ONLINE_SESSION.myPid) {
       var cur = S ? dispName(S, curId(S)) : 'another general';
-      toastS('Not your turn — waiting on ' + cur); return true;
+      toastS('Not your turn — waiting on ' + cur); return Promise.resolve({ ok: false });
     }
     var gid = ONLINE_SESSION.gameId, baseVersion = ONLINE_SESSION.version, prev = curId(S);
-    SB().rpc('apply_move', { p_game_id: gid, p_action: action, p_base_version: baseVersion }).then(function (res) {
+    return SB().rpc('apply_move', { p_game_id: gid, p_action: action, p_base_version: baseVersion }).then(function (res) {
       var target = (res && res.version) || (baseVersion + 1);
       var tries = 0;
-      (function pollView() {
-        tries++;
-        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
-          var vr = r[0];
-          if (vr && vr.version >= target) {
-            ONLINE_SESSION.lastGameVersion = r[1].game ? r[1].game.version : ONLINE_SESSION.lastGameVersion;
-            applyViewLive(vr, r[1].seats).then(function () { afterAction(prev); }); // same post-action UI path doAction uses — persist/record stay gated by the seams
-          } else if (tries < 15) setTimeout(pollView, 700);
-          else toastS('Move sent — waiting for the runner to settle the board.');
-        }).catch(function () { if (tries < 15) setTimeout(pollView, 700); });
-      })();
+      return new Promise(function (resolve) {
+        (function pollView() {
+          tries++;
+          if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) { resolve({ ok: false }); return; }
+          Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
+            var vr = r[0];
+            if (vr && vr.version >= target) {
+              ONLINE_SESSION.lastGameVersion = r[1].game ? r[1].game.version : ONLINE_SESSION.lastGameVersion;
+              applyViewLive(vr, r[1].seats).then(function () { afterAction(prev); resolve({ ok: true }); }); // same post-action UI path doAction uses — persist/record stay gated by the seams
+            } else if (tries < 15) setTimeout(pollView, 700);
+            else { toastS('Move sent — waiting for the runner to settle the board.'); resolve({ ok: false, pending: true }); }
+          }).catch(function () { if (tries < 15) setTimeout(pollView, 700); else resolve({ ok: false, pending: true }); });
+        })();
+      });
     }).catch(function (e) {
       if (e.code === 'WBW01' || /stale/i.test(e.message || '')) {
         toastS('The board moved under you — resyncing.');
-        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0]) { applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {});
-      } else toastS('Move refused: ' + e.message);
+        return Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
+          if (r[0]) return applyViewLive(r[0], r[1].seats).then(function () { refresh(); return { ok: false }; });
+          return { ok: false };
+        }).catch(function () { return { ok: false }; });
+      }
+      toastS('Move refused: ' + e.message);
+      return { ok: false };
     });
+  }
+  function handleAction(action) {
+    if (!ONLINE_SESSION) return false;
+    sendAction(action);
     return true;
   }
 
   global.WBW_ONLINE = { enter: enter, showOnline: showOnline, refreshLobby: refreshLobby, openRoom: openRoom,
-    openGame: openGame, routeFromHash: routeFromHash, handleAction: handleAction, sessionActive: sessionActive,
+    openGame: openGame, routeFromHash: routeFromHash, handleAction: handleAction, sendAction: sendAction, sessionActive: sessionActive,
     leaveSession: leaveSession, _session: function () { return ONLINE_SESSION; } };
   global.WBW_ONLINE_ACTIVE = sessionActive;
 })(typeof window !== 'undefined' ? window : globalThis);

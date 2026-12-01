@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261201T101023Z-569e328a -->
-<script>window.__WBW_BUILD="wbw-20261201T101023Z-569e328a";</script>
+<!-- WBW_BUILD wbw-20261201T110804Z-d6c05681 -->
+<script>window.__WBW_BUILD="wbw-20261201T110804Z-d6c05681";</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -3566,6 +3566,10 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
    0014) is the real fix; this is defense in depth so a bad value renders as
    a neutral grey instead of breaking out of the attribute. */
 function safeColor(c) { return /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : '#888888'; }
+/* src#9: numbers that reach innerHTML are coerced (a link-carried field may hold markup). */
+function num(n) { const v = Number(n); return Number.isFinite(v) ? v : 0; }
+/* src#9: ids that arrive from links/records are only ever plain tokens. */
+const SAFE_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
 /* Item 35: client error reporting. Catches window.onerror, unhandled
    promise rejections, and failed API requests (sb.js reports those through
@@ -3814,6 +3818,11 @@ function resolveMapRef(ref) {
   try { if (window.WBW_MAP_PIN && typeof WBW_MAP_PIN.resolve === 'function') { const pm = WBW_MAP_PIN.resolve(ref); if (pm && mapHash(pm) === ref.hash) return pm; } } catch (e) { /* unresolvable */ }
   return null;
 }
+/* Cheap: is this board already hashed and confirmed in the map store this session? */
+function mapRefCached(map, gen) {
+  const h = map && MAP_HASHES.get(map); const id = h && cardIdOfMap(map);
+  return !!(id && STORED_KEYS.has(mapStoreKey({ id, gen: map.mapGen != null ? map.mapGen : gen, hash: h })));
+}
 function mapRefFor(map, gen) {
   const id = map && cardIdOfMap(map); if (!id) return null;
   const ref = { id, gen: map.mapGen != null ? map.mapGen : gen, hash: mapHash(map) };
@@ -4002,7 +4011,7 @@ const dispName = (st, pid) => { const p = playerById(st, pid); return p ? p.name
 const colorOf = (st, pid) => {
   if (pid === 'neutral') return '#8d8163';
   if (pid === 'unknown') return '#cfc4a5';
-  const p = playerById(st, pid); return p ? p.color : '#888';
+  const p = playerById(st, pid); return p ? safeColor(p.color) : '#888888'; // src#7: every colorOf consumer (bot feed, washes, pulses) gets a palette-safe hex
 };
 const isBotId = pid => { const m = PLAYER_META[pid]; return !!(m && m.isBot); };
 /* TEAMS (v2.0.2 Items 16-18, Tom 18:27-18:29: "your team is effectively you"). ONE predicate for every surface.
@@ -4033,19 +4042,19 @@ function fmtEvent(e, st) {
   const nm = id => esc(dispName(st, id));
   switch (e.type) {
     case 'turn': return { cls: 'big', html: `<b>${nm(e.player)}</b> takes the field.` };
-    case 'income': return { cls: 'dim', html: `${nm(e.player)} musters <b>${e.amount}</b> units${e.reservesConverted ? ` (+${e.reservesConverted} from reserves)` : ''}.` };
-    case 'place': return { cls: '', html: `${nm(e.player)} places ${e.n} in <b>${esc(terrName(e.terr))}</b>.` };
-    case 'battle': return { cls: e.captured ? 'good' : '', html: `${nm(e.player)} attacks <b>${esc(terrName(e.to))}</b> from ${esc(terrName(e.from))}: [${e.atkRolls.join(',')}] vs [${e.defRolls.join(',')}] — attacker −${e.atkLoss}, defender −${e.defLoss}${e.captured ? ' — <b>CAPTURED!</b>' : ''}` };
-    case 'capture': return { cls: 'good', html: `${nm(e.player)} captures <b>${esc(terrName(e.to))}</b>, moving ${e.moveIn} in.` };
-    case 'moveIn': return { cls: '', html: `${nm(e.player)} reinforces ${esc(terrName(e.to))} with ${e.n} more.` };
-    case 'fortify': return { cls: '', html: `${nm(e.player)} fortifies: ${e.n} from ${esc(terrName(e.from))} → ${esc(terrName(e.to))}.` };
-    case 'trade': return { cls: 'good', html: `${nm(e.player)} trades [${e.cards.join(' ')}] for <b>${e.value}</b> units${e.forced ? ' (forced — hand limit!)' : ''}.` };
+    case 'income': return { cls: 'dim', html: `${nm(e.player)} musters <b>${num(e.amount)}</b> units${e.reservesConverted ? ` (+${num(e.reservesConverted)} from reserves)` : ''}.` };
+    case 'place': return { cls: '', html: `${nm(e.player)} places ${num(e.n)} in <b>${esc(terrName(e.terr))}</b>.` };
+    case 'battle': return { cls: e.captured ? 'good' : '', html: `${nm(e.player)} attacks <b>${esc(terrName(e.to))}</b> from ${esc(terrName(e.from))}: [${(e.atkRolls || []).map(num).join(',')}] vs [${(e.defRolls || []).map(num).join(',')}] — attacker −${num(e.atkLoss)}, defender −${num(e.defLoss)}${e.captured ? ' — <b>CAPTURED!</b>' : ''}` };
+    case 'capture': return { cls: 'good', html: `${nm(e.player)} captures <b>${esc(terrName(e.to))}</b>, moving ${num(e.moveIn)} in.` };
+    case 'moveIn': return { cls: '', html: `${nm(e.player)} reinforces ${esc(terrName(e.to))} with ${num(e.n)} more.` };
+    case 'fortify': return { cls: '', html: `${nm(e.player)} fortifies: ${num(e.n)} from ${esc(terrName(e.from))} → ${esc(terrName(e.to))}.` };
+    case 'trade': return { cls: 'good', html: `${nm(e.player)} trades [${(e.cards || []).map(esc).join(' ')}] for <b>${num(e.value)}</b> units${e.forced ? ' (forced — hand limit!)' : ''}.` };
     case 'draw': return { cls: 'dim', html: `${nm(e.player)} earns a troop card.` };
-    case 'reshuffle': return { cls: 'dim', html: `The deck ran dry — the discard pile is shuffled into a new deck (${e.count} cards).` };
+    case 'reshuffle': return { cls: 'dim', html: `The deck ran dry — the discard pile is shuffled into a new deck (${num(e.count)} cards).` };
     case 'elimination': return null; // Tom's rule: eliminations are NEVER announced — it's an information game.
-    case 'reservesOverflow': return { cls: 'bad', html: `${nm(e.player)} loses ${e.amount} reserves over the cap.` };
+    case 'reservesOverflow': return { cls: 'bad', html: `${nm(e.player)} loses ${num(e.amount)} reserves over the cap.` };
     case 'win': { const wc = cmdOf(e.player); return { cls: 'big', html: `<b>${nm(e.player)}</b> — THE WORLD IS YOURS, GENERAL. ALL HAIL THE ${wc && wc.gender === 'F' ? 'QUEEN' : 'KING'}.` }; }
-    case 'phase': return { cls: 'dim', html: `${nm(e.player)} moves to the ${e.phase} phase.` };
+    case 'phase': return { cls: 'dim', html: `${nm(e.player)} moves to the ${esc(e.phase)} phase.` };
     case 'error': return { cls: 'bad', html: `${esc(e.reason || 'illegal move')}` };
     default: return null;
   }
@@ -4194,7 +4203,7 @@ function recapLines(pid) {
   const heldBy = {};
   r.held.forEach(h => { (heldBy[h.by] = heldBy[h.by] || []).push(h); });
   Object.keys(heldBy).forEach(by => {
-    heldBy[by].slice(0, 2).forEach(h => lines.push(`${esc(dispName(S, by))} attacked your ${esc(terrName(h.terr))} — your garrison held (they lost ${h.atkLoss}, you lost ${h.defLoss}).`));
+    heldBy[by].slice(0, 2).forEach(h => lines.push(`${esc(dispName(S, by))} attacked your ${esc(terrName(h.terr))} — your garrison held (they lost ${num(h.atkLoss)}, you lost ${num(h.defLoss)}).`));
     if (heldBy[by].length > 2) lines.push(`…and ${heldBy[by].length - 2} more attack${heldBy[by].length - 2 === 1 ? '' : 's'} on your land were thrown back.`);
   });
   return lines.slice(0, 4);
@@ -4647,6 +4656,7 @@ function startGame(settingsOverride) {
   PROFILE_PID = computeProfilePid();
   showLoading();
   enterBoard();
+  flushPersist(); // #28 F4/F8: a new war is saved (and its board pinned in the map store) at once, not on the debounce — the exit flush stays cheap
   setTimeout(hideLoading, 900);
 }
 function enterBoard() {
@@ -5550,14 +5560,14 @@ function incomeBreakdown(st, pid) {
   const n = Object.values(t).filter(c => c.owner === pid).length;
   const base = Math.floor(n / st.settings.incomeDivisor);
   const rows = [`<div class="kv"><span>Territories held</span><b>${n}</b></div>`,
-    `<div class="kv"><span>Territory income (÷${st.settings.incomeDivisor})</span><b>${base}</b></div>`];
+    `<div class="kv"><span>Territory income (÷${num(st.settings.incomeDivisor)})</span><b>${num(base)}</b></div>`]; // src#9: a link carries its own map + settings
   let cont = 0;
   (st.map.continents || []).forEach(c => {
-    if (c.territories.every(id => t[id] && t[id].owner === pid)) { cont += c.bonus; rows.push(`<div class="kv"><span>${esc(c.name)}</span><b>+${c.bonus}</b></div>`); }
+    if (c.territories.every(id => t[id] && t[id].owner === pid)) { cont += num(c.bonus); rows.push(`<div class="kv"><span>${esc(c.name)}</span><b>+${num(c.bonus)}</b></div>`); }
   });
-  const total = Math.max(st.settings.incomeMin, base) + cont;
-  if (base < st.settings.incomeMin) rows.push(`<div class="kv"><span>Minimum muster</span><b>${st.settings.incomeMin}</b></div>`);
-  rows.push(`<div class="kv"><span>Income per turn</span><b>${total}</b></div>`);
+  const total = Math.max(num(st.settings.incomeMin), base) + cont;
+  if (base < st.settings.incomeMin) rows.push(`<div class="kv"><span>Minimum muster</span><b>${num(st.settings.incomeMin)}</b></div>`);
+  rows.push(`<div class="kv"><span>Income per turn</span><b>${num(total)}</b></div>`);
   return rows.join('');
 }
 /* The Continents panel (P1-1, WarGear shape): one scrollable row per continent —
@@ -5582,9 +5592,9 @@ function renderContinents() {
         else { const pl = (S.players || []).find(p => p.id === o); holder = pl ? esc(pl.name) : '—'; }
       }
     }
-    return `<button class="cont-row" data-cont="${c.id}">
-      <span class="cont-name">${esc(c.name)}<span class="cont-sub">${mine}/${c.territories.length} yours</span></span>
-      <span class="cont-chip">+${c.bonus}</span>
+    return `<button class="cont-row" data-cont="${esc(c.id)}">
+      <span class="cont-name">${esc(c.name)}<span class="cont-sub">${num(mine)}/${num((c.territories || []).length)} yours</span></span>
+      <span class="cont-chip">+${num(c.bonus)}</span>
       <span class="cont-holder">${holder}</span></button>`;
   }).join('');
 }
@@ -5611,7 +5621,7 @@ function refresh() {
   /* WBW-WIRE (Addendum C): dropped-helmet marker in the turn plaque — no-ops unless the view player carries missStreak (online views only) */
   if (window.WBW_HELMET && cur.missStreak >= 1) $('banner-name').innerHTML = esc(cur.name) + window.WBW_HELMET.forPlayer(cur) + window.WBW_HELMET.bootedTag(cur);
   else $('banner-name').textContent = cur.name;
-  $('banner-name').style.color = cur.color === '#3A3A3A' ? '#ddd' : cur.color;
+  $('banner-name').style.color = cur.color === '#3A3A3A' ? '#ddd' : safeColor(cur.color);
   $('banner-cmdr').textContent = cmd ? cmd.name + (isBotId(cid) ? ` · BOT (${BOT_DIFF})` : '') : '';
   const phaseNames = { place: `PLACE — ${draftRemaining()} to place`, attack: S.toPlace > 0 ? `ATTACK — ${draftRemaining()} to place (trade)` : 'ATTACK', fortify: 'FORTIFY' };
   $('banner-phase').textContent = S.winner ? 'WAR OVER' : (phaseNames[S.phase] || S.phase);
@@ -5626,8 +5636,8 @@ function refresh() {
   // design, so there it keeps the acting player's breakdown from true state.
   if (REPLAY_MODE) {
     $('income-box').innerHTML = incomeBreakdown(S, cid) +
-      `<div class="kv"><span>Reserves</span><b>${cur.reserves}</b></div>` +
-      (S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${Math.max(0, S.settings.fortifyCount - S.fortifiesUsed)}</b></div>` : '');
+      `<div class="kv"><span>Reserves</span><b>${num(cur.reserves)}</b></div>` +
+      (S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${num(Math.max(0, S.settings.fortifyCount - S.fortifiesUsed))}</b></div>` : '');
   } else if (PASS_OPEN) {
     $('income-box').innerHTML = '';
   } else {
@@ -5636,8 +5646,8 @@ function refresh() {
     $('income-box').innerHTML = meP ?
       (meId !== cid ? `<div class="kv"><span><b>Your income</b></span><b></b></div>` : '') +
       incomeBreakdown(VIEW, meId) +
-      `<div class="kv"><span>Reserves</span><b>${meP.reserves}</b></div>` +
-      (meId === cid && S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${Math.max(0, S.settings.fortifyCount - S.fortifiesUsed)}</b></div>` : '') : '';
+      `<div class="kv"><span>Reserves</span><b>${num(meP.reserves)}</b></div>` +
+      (meId === cid && S.phase === 'fortify' ? `<div class="kv"><span>Fortifies left</span><b>${num(Math.max(0, S.settings.fortifyCount - S.fortifiesUsed))}</b></div>` : '') : '';
   }
   // cards (current player's own hand — the pass screen guards hotseat privacy)
   // the drawer shows the VIEWER's hand (v2.0.2: it used to read the ACTING player's, which put a bot's hand on screen on a bot turn)
@@ -5724,8 +5734,8 @@ function showTurnCard(pid) {
   RECAP[pid] = { lost: [], held: [] }; // consumed — the next report starts from this moment
   $('turn-card-recap').innerHTML = recap.length ? recap.map(l => `<div class="rc-line">${l}</div>`).join('') : '';
   $('turn-card-body').innerHTML = incomeBreakdown(S, pid) +
-    `<div class="kv"><span>Reserves in hand</span><b>${p.reserves}</b></div>` +
-    `<div class="kv"><span><b>To place now</b></span><b>${S.toPlace}</b></div>`;
+    `<div class="kv"><span>Reserves in hand</span><b>${num(p.reserves)}</b></div>` +
+    `<div class="kv"><span><b>To place now</b></span><b>${num(S.toPlace)}</b></div>`;
   $('turn-card').classList.remove('hidden');
   sfxTurnSting(); // your turn has a sound signature now (F1/P3)
   clearTimeout(TURN_CARD_TIMER);
@@ -5862,7 +5872,7 @@ function renderPlayerTable() {
   S.players.forEach((p, i) => {
     const shownAlive = dispAlive(p);
     const known = !PASS_OPEN && (fogOff || team.has(p.id)), cur = p.id === cid && !S.winner;
-    const lit = !isBotId(p.id) && shownAlive, nc = p.color === '#3A3A3A' ? '#ddd' : p.color;
+    const lit = !isBotId(p.id) && shownAlive, nc = p.color === '#3A3A3A' ? '#ddd' : safeColor(p.color); // src#7: the derived colour sink
     const lt = `<i class="pt-lt${lit ? ' on' : ''}${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}" style="--c:${safeColor(p.color)}"></i>`;
     strip += lt;
     if (cur) strip += `<b style="color:${nc}">${esc(p.name)}</b>`;
@@ -6469,7 +6479,7 @@ function showElimSpoils(e, victimCards) {
   const victim = (S.players || []).find(p => p.id === e.player);
   const cmd = cmdOf(e.player);
   const name = cmd ? cmd.name : (victim ? victim.name : 'a general');
-  const color = victim && victim.color ? (victim.color === '#3A3A3A' ? '#ddd' : victim.color) : 'var(--gold-hi)';
+  const color = victim && victim.color ? (victim.color === '#3A3A3A' ? '#ddd' : safeColor(victim.color)) : 'var(--gold-hi)'; // src#7
   /* v2.0.9 item 12 (Tom): the title is TWO lines — "You eliminated", then the general's
      full name in their colour on its own line, NEVER wrapped mid-name; a long name
      (GENERAL BIOSIS class) shrinks to fit one line instead (fit loop below). */
@@ -6478,8 +6488,8 @@ function showElimSpoils(e, victimCards) {
   $('elim-cards-wrap').classList.toggle('hidden', !(e.cardsCaptured > 0 && cards.length));
   $('elim-cards').innerHTML = cards.slice(0, e.cardsCaptured || cards.length).map(cardChipHtml).join('');
   const lines = [];
-  if (e.reservesCaptured != null) lines.push(`Reserves captured: <b>${e.reservesCaptured}</b>`);
-  if (e.bonus) lines.push(`Elimination bonus: <b>+${e.bonus}</b>`);
+  if (e.reservesCaptured != null) lines.push(`Reserves captured: <b>${num(e.reservesCaptured)}</b>`);
+  if (e.bonus) lines.push(`Elimination bonus: <b>+${num(e.bonus)}</b>`);
   $('elim-lines').innerHTML = lines.join('<br>');
   ELIM_UI = true;
   $('elim-overlay').classList.remove('hidden');
@@ -6964,7 +6974,7 @@ function saveState(st, dropMap) {
   return o;
 }
 let persistTimer = null;
-function writeActive() {
+function writeActive(onExit) {
   /* WBW-WIRE (golive rebase): the multi-game store made writeActive destructive
      in both directions — its LOCAL_GAME branch writes CUR_SAVE_ID's record and
      its other branch REMOVES it. An online session must never reach either:
@@ -6981,7 +6991,9 @@ function writeActive() {
     if (!CUR_SAVE_ID) { CUR_SAVE_ID = newSaveId(); CUR_SAVE_REV = 0; } // a live war always owns a store entry
     if (storedRev(CUR_SAVE_ID) > CUR_SAVE_REV) { markSaveStale(); return; } // #28 F2: another tab wrote this war
     CUR_SAVE_REV++;
-    const mapRef = mapRefFor(S.map, MAP_GEN); // #28 F8
+    /* #28 F8: on the way out (pagehide / hidden) the browser gives the handler little time — never
+       hash or compress a board there; a board not yet in the map store rides embedded this once. */
+    const mapRef = onExit && !mapRefCached(S.map, MAP_GEN) ? null : mapRefFor(S.map, MAP_GEN);
     const wrote = lsSet(gameKey(CUR_SAVE_ID), {
       v: 1, id: CUR_SAVE_ID, rev: CUR_SAVE_REV, settingsGen: SETTINGS_GEN, mapGen: MAP_GEN, mapRef: mapRef || undefined, state: saveState(S, !!mapRef), actions: ACTION_LOG, local: LOCAL_GAME, meta: PLAYER_META, mode: MODE,
       gameName: GAME_NAME, botDiff: BOT_DIFF, seed: GAME_SEED,
@@ -7003,16 +7015,16 @@ function persistActive() {
 }
 let persistSince = 0;
 /* Write the pending save NOW (turn-ending actions, page hidden/closing). */
-function flushPersist() {
+function flushPersist(onExit) {
   clearTimeout(persistTimer); persistTimer = null;
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) return;
   if (REPLAY_MODE) return;
-  writeActive();
+  writeActive(onExit === true);
 }
 /* #28 F4: a phone may kill a hidden tab without warning — flush on the way out. */
 try {
-  window.addEventListener('pagehide', flushPersist);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPersist(); });
+  window.addEventListener('pagehide', () => flushPersist(true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPersist(true); });
 } catch (e) { /* harness without a DOM */ }
 /* #28 F2: another tab wrote the war this tab has open — stop before we clobber it. */
 try {
@@ -7119,6 +7131,10 @@ function resumeWar(id) {
   if (gate && gate.repairs && gate.repairs.length) LOG.push({ cls: 'dim', html: 'Save check on resume — ' + gate.repairs.map(r => esc(r.reason)).join(' ') });
   buildBoardStatic();
   enterBoard();
+  /* #28 F2: opening a war is not a move. Drop the save enterBoard scheduled (nothing changed
+     since the load) so merely opening a war in a second tab never bumps its rev and makes the
+     tab that is actually playing it stale. Repairs from the resume check still save. */
+  if (!(gate && gate.repairs && gate.repairs.length)) { clearTimeout(persistTimer); persistTimer = null; }
 }
 
 /* ---------------- play-by-link ---------------- */
@@ -7179,6 +7195,8 @@ function importPayload(payload) {
      with the plain-language reason, never adopted. */
   const gate = integrityGate(payload);
   if (gate && !gate.ok) { toast('This war link cannot be opened. ' + integrityRefusalText(gate)); return false; }
+  /* src#9: every player id in a link is a plain token (engine ids are p1…p10) — anything else is refused. */
+  if (!payload.state.players.every(pl => pl && SAFE_ID.test(String(pl.id)))) { toast('This war link cannot be opened. A player in it has an invalid id.'); return false; }
   sanitizeImported(payload); // Item 39 (src#9): scrub link-carried strings before anything renders them
   LOCAL_GAME = false; // link wars arrive mid-story — no complete action log, no replay
   CUR_SAVE_ID = null; CUR_SAVE_REV = 0; // #28 F1: a link war is not the local war last open — never write or remove that record
@@ -7948,7 +7966,7 @@ function renderProfile() {
   renderDailyRecord();
   $('trophy-shelf').innerHTML = PROFILE.trophies.length ? PROFILE.trophies.map(t => `
     <div class="trophy-item">
-      ${t.img ? `<img src="${t.img}" alt="">` : TROPHY_SVG}
+      ${t.img ? `<img src="${esc(t.img)}" alt="">` : TROPHY_SVG}
       <div class="tn">${esc(t.name)}</div>
       <div class="td">CHAMPION · ${new Date(t.date).toLocaleDateString()}</div>
     </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No trophies yet. Win a TOURNAMENT EVENT to add one.</div>';
@@ -7967,11 +7985,11 @@ function renderTourneyList() {
     <div class="claim-row">
       <span class="trophy-glyph"></span>
       <span class="cname-l">${esc(t.name)}</span>
-      <span style="color:var(--cream-dim);font-size:12px">${new Date(t.created).toLocaleDateString()} · ${t.invites.length} invited</span>
+      <span style="color:var(--cream-dim);font-size:12px">${new Date(t.created).toLocaleDateString()} · ${num((t.invites || []).length)} invited</span>
       <span class="sp"></span>
       <span style="font-size:12.5px;font-weight:bold;color:var(--gold-hi)">${t.winner ? 'CHAMPION: ' + esc(t.winner) : 'No champion yet'}</span>
-      <button class="ghost-btn" data-tview="${t.id}">View</button>
-      <button class="ghost-btn" data-tdel="${t.id}">${ICON_X}</button>
+      <button class="ghost-btn" data-tview="${esc(t.id)}">View</button>
+      <button class="ghost-btn" data-tdel="${esc(t.id)}">${ICON_X}</button>
     </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No tournaments yet.</div>';
   document.querySelectorAll('[data-tview]').forEach(b => b.addEventListener('click', () => { SEL_TOURNEY = b.dataset.tview; renderTourneyDetail(); }));
   document.querySelectorAll('[data-tdel]').forEach(b => b.addEventListener('click', () => {
@@ -7989,7 +8007,7 @@ function renderTourneyDetail() {
     <h3 style="margin:2px 0 4px" class="chiseled">${esc(t.name)}</h3>
     <div style="display:flex;gap:16px;flex-wrap:wrap">
       <div style="flex:0 0 180px;text-align:center">
-        ${t.trophy ? `<img src="${t.trophy}" alt="Trophy" style="width:180px;height:135px;object-fit:cover;border:3px solid var(--bronze);border-radius:9px;box-shadow:0 3px 0 #000">` : TROPHY_SVG}
+        ${t.trophy ? `<img src="${esc(t.trophy)}" alt="Trophy" style="width:180px;height:135px;object-fit:cover;border:3px solid var(--bronze);border-radius:9px;box-shadow:0 3px 0 #000">` : TROPHY_SVG}
         <div style="font-size:11px;color:var(--cream-dim);letter-spacing:.1em;font-weight:bold;margin-top:4px">THE TROPHY</div>
       </div>
       <div style="flex:1;min-width:230px">
@@ -8439,7 +8457,7 @@ function renderChat() {
     const others = S.players.filter(p => p.id !== me);
     const sel = $('chat-dm-select');
     if (!others.some(p => p.id === CHAT_DM)) CHAT_DM = others.length ? others[0].id : null;
-    sel.innerHTML = others.map(p => { const c = cmdOf(p.id); return `<option value="${p.id}">${esc(p.name)}${c ? ' · ' + esc(c.name) : ''}${isBotId(p.id) ? ' · BOT' : ''}</option>`; }).join('');
+    sel.innerHTML = others.map(p => { const c = cmdOf(p.id); return `<option value="${esc(p.id)}">${esc(p.name)}${c ? ' · ' + esc(c.name) : ''}${isBotId(p.id) ? ' · BOT' : ''}</option>`; }).join('');
     sel.value = CHAT_DM || '';
   }
   // thread
@@ -8577,10 +8595,10 @@ function renderFinishedGames() {
     <div class="claim-row">
       <span class="tag draft">REPLAY</span>
       <span class="cname-l">${esc(recordMapName(g))}</span>
-      <span style="color:var(--cream-dim);font-size:12px">${new Date(g.date).toLocaleDateString()} · ${g.players.length} generals · ${g.turns} turns · won by ${esc(g.winnerName)}</span>
+      <span style="color:var(--cream-dim);font-size:12px">${new Date(g.date).toLocaleDateString()} · ${num((g.players || []).length)} generals · ${num(g.turns)} turns · won by ${esc(g.winnerName)}</span>
       <span class="sp"></span>
-      <button class="gold-btn" data-watch="${g.id}">${ICON_PLAY} WATCH</button>
-      <button class="ghost-btn" data-delreplay="${g.id}">${ICON_X}</button>
+      <button class="gold-btn" data-watch="${esc(g.id)}">${ICON_PLAY} WATCH</button>
+      <button class="ghost-btn" data-delreplay="${esc(g.id)}">${ICON_X}</button>
     </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No finished wars yet. When a war ends, its replay is saved here.</div>';
   box.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => enterReplay(b.dataset.watch)));
   box.querySelectorAll('[data-delreplay]').forEach(b => b.addEventListener('click', () => {
@@ -8906,7 +8924,7 @@ function showBotBattle(e, st) {
   if (BOT_TURN_BATTLES <= BOT_FEED_FULL && observable) {
     const defName = def && def !== 'unknown' && def !== 'neutral' ? dispName(st, def) : terrName(e.to);
     const out = e.captured ? `${terrName(e.to)} captured` : `atk −${e.atkLoss} · def −${e.defLoss}`;
-    showBotFeed(`<b style="color:${colorOf(st, e.player)}">${esc(dispName(st, e.player))}</b> → ${esc(defName)} · ${esc(terrName(e.to))} <span class="bf-dice">[${(e.atkRolls || []).join(' ')}] vs [${(e.defRolls || []).join(' ')}]</span> <span class="bf-out">${out}</span>`);
+    showBotFeed(`<b style="color:${colorOf(st, e.player)}">${esc(dispName(st, e.player))}</b> → ${esc(defName)} · ${esc(terrName(e.to))} <span class="bf-dice">[${(e.atkRolls || []).map(num).join(' ')}] vs [${(e.defRolls || []).map(num).join(' ')}]</span> <span class="bf-out">${esc(out)}</span>`);
   } else {
     if (!BOT_AGG) BOT_AGG = { battles: 0, captures: 0, conts: new Set() };
     BOT_AGG.battles++;
@@ -9064,6 +9082,9 @@ function runDice(item) {
 let BLITZING = false, FX_SUPPRESS = false;
 function assault(from, to, maxRounds, pushAll) {
   if (BLITZING || !S || S.winner || S.phase !== 'attack') return;
+  /* public #31 5d (DECISIONS 2026-11-30 21:03, Item 30): online, doAction is seam-intercepted to the
+     server and returns no events — the loop must await each round's SETTLED view before rolling again. */
+  if (window.WBW_ONLINE && WBW_ONLINE.sessionActive() && typeof WBW_ONLINE.sendAction === 'function') { onlineAssault(from, to, maxRounds, pushAll); return; }
   const cid = curId(S);
   const defOwner0 = (terrMap(S)[to] || {}).owner;
   BLITZING = true; FX_SUPPRESS = true; // rounds resolve silently; the posting below speaks
@@ -9085,6 +9106,11 @@ function assault(from, to, maxRounds, pushAll) {
       if (b.captured) { captured = true; break; }
     }
   } finally { BLITZING = false; FX_SUPPRESS = false; }
+  assaultPost(cid, from, to, defOwner0, rounds, aLoss, dLoss, captured, roundEvents, pushAll);
+}
+/* The assault's posting (dice to the log, summary, T's push-all, Transfer panel) — shared by the local
+   loop and the online loop, so both post exactly the same way. */
+function assaultPost(cid, from, to, defOwner0, rounds, aLoss, dLoss, captured, roundEvents, pushAll) {
   flushPendingElim(); // a blitz elimination's spoils pop-up lands now the sim is over (Fix 10)
   /* DICE POSTING (Addendum 4 — Tom: "You'd still run the dice in simulation
      though and that should be posted somewhere"): every round's dice go to
@@ -9119,6 +9145,38 @@ function assault(from, to, maxRounds, pushAll) {
   } else toast('Nothing to blitz — that assault cannot be fought.');
   refresh();
   if (captured && !pushAll) maybeTransferPanel();
+}
+/* Online assault (public #31 5d): each round is one attack sent through the online seam and AWAITED
+   until the server's view settles; the same stop conditions as the local loop (capture, attacker down
+   to 1, target already taken, phase over), then the same posting. The round's battle comes from the
+   settled view's log (own battles are always in the viewer's log); a view without it is read from the
+   unit changes instead. */
+async function onlineAssault(from, to, maxRounds, pushAll) {
+  const cid = curId(S);
+  const defOwner0 = (terrMap(S)[to] || {}).owner;
+  BLITZING = true; FX_SUPPRESS = true;
+  let rounds = 0, aLoss = 0, dLoss = 0, captured = false;
+  const roundEvents = [];
+  const cap = Math.min(maxRounds == null ? Infinity : maxRounds, 500);
+  try {
+    for (let i = 0; i < cap; i++) {
+      const f = terrMap(S)[from], t2 = terrMap(S)[to];
+      if (!f || !t2 || S.phase !== 'attack' || S.winner) break;
+      if (t2.owner === cid) { captured = true; break; }
+      if (f.owner !== cid || f.units <= 1) break;
+      const logLen = (S.log || []).length, fU = f.units, tU = t2.units;
+      const r = await WBW_ONLINE.sendAction({ type: 'attack', from, to, dice: Math.min(3, f.units - 1) });
+      if (!r || !r.ok) break;
+      DEF_QUEUE.length = 0;
+      const f2 = terrMap(S)[from], t3 = terrMap(S)[to], took = !!(t3 && t3.owner === cid);
+      let b = (S.log || []).slice(logLen).filter(x => x && x.type === 'battle' && x.from === from && x.to === to).pop();
+      if (!b) b = { type: 'battle', player: cid, from, to, atkLoss: took ? 0 : Math.max(0, fU - (f2 ? f2.units : fU)), defLoss: took ? tU : Math.max(0, tU - (t3 ? t3.units : tU)), captured: took, derived: true };
+      rounds++; aLoss += b.atkLoss || 0; dLoss += b.defLoss || 0;
+      if (!b.derived) roundEvents.push(b);
+      if (b.captured || took) { captured = true; break; }
+    }
+  } finally { BLITZING = false; FX_SUPPRESS = false; }
+  assaultPost(cid, from, to, defOwner0, rounds, aLoss, dLoss, captured, roundEvents, pushAll);
 }
 /* the standing name for the until-capture loop (A = Allocate's semantics) */
 function blitz(from, to) { assault(from, to, Infinity, false); }
@@ -9440,7 +9498,8 @@ function importReplayCode(code) {
   const p = deserializeGame(code);
   if (!p || !p.replay || !p.replay.actions) return false;
   sanitizeImported(p); // Item 39 (src#9): the record is stored, then rendered from the list / YOUR RECORD — scrub before it lands
-  if (!verifyReplayRecord(p.replay).ok) { toast('That replay link could not be verified, so it was not opened.'); return false; }
+  if (!SAFE_ID.test(String(p.replay.id)) || !verifyReplayRecord(p.replay).ok) { toast('That replay link could not be verified, so it was not opened.'); return false; } // src#9: plain-token id + engine re-run
+  p.replay.turns = num(p.replay.turns);
   if (!findReplay(p.replay.id)) {
     const linked = lsGet(LS_LINKED, []).filter(g => g.id !== p.replay.id);
     linked.unshift(p.replay);
@@ -9640,6 +9699,9 @@ function signOutNow() {
      local clear must never wait on the network. */
   try { if (window.WBW_SB && WBW_SB.signOut) WBW_SB.signOut(); } catch (e) {}
   setAccountScope(null); // #28 F7: the signed-out device shows no account's data (the open war was saved to its account first)
+  /* src#8: nothing of the online account outlives Sign out on this device — the stored session
+     (sb.js clears it too, after its network call) and every online cache (game registry etc.). */
+  try { Object.keys(localStorage).filter(k => /^wbw_sb_session|^wbw_online/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
   AUTH_USER = null; // before the reset below: signed-out defaults are never persisted
   if (window.WBW_PREFS) { APPSET = window.WBW_PREFS.defaults(); applyAppSettings(); }
   Promise.resolve(AUTH_ADAPTER && AUTH_ADAPTER.signOut()).then(() => showAuthGate());
