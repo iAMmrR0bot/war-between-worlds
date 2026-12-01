@@ -1,0 +1,14 @@
+WAR BETWEEN WORLDS — staged build (next/)
+build stamp:  wbw-20261201T101023Z-569e328a
+version:      2.0.13-next
+staged at:    2026-12-01T10:10:24Z
+src repo:     https://github.com/iAMmrR0bot/war-between-worlds-src
+src ref:      origin/claude/reviewer-integration
+src sha:      02241315c66c4fd84c44d9e8f0216dcf28234a56
+merged:       claude/fix-build-inline-modules@f82e7ab claude/fix-29-30-engine@7a64994 claude/fix-source-live-parity@0c12589
+build head:   4a92c9702619c3153b8eb19550372476f464527c (local merge commit)
+board inputs: extracted from the live board-art.js; next/board-art.js = live board-art.js
+sizes (bytes, push ceiling 3200000):
+  index.html      3082175
+  app-modules.js  197834
+  board-art.js    1532982
