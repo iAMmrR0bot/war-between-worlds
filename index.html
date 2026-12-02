@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261202T004520Z-802f25c2 -->
-<script>window.__WBW_BUILD="wbw-20261202T004520Z-802f25c2";</script>
+<!-- WBW_BUILD wbw-20261202T023319Z-fc1ad0ac -->
+<script>window.__WBW_BUILD="wbw-20261202T023319Z-fc1ad0ac";</script>
 
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://qhcsnngvsdhaesrixaro.supabase.co wss://qhcsnngvsdhaesrixaro.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>WAR BETWEEN WORLDS</title>
@@ -435,7 +437,7 @@
   .hd-tab:active{transform:translateY(2px);}
   /* v2.0.4: no rail column — #board-region is the drawer's anchor, #game-flow is the board screen's flow (board panel, then the
      player table section). Desktop/landscape: a fixed-height column exactly as before (the panel flexes, the table is capped). */
-  #board-region{position:relative; flex:1 1 auto; min-height:0; display:flex;}
+  #board-region{position:relative; flex:1 1 auto; min-height:0; display:flex; overflow-x:clip;}
   #game-flow{flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; gap:4px;}
   #board-panel{position:relative; flex:1 1 auto; min-width:0; min-height:0; padding:4px 6px; display:flex; flex-direction:column;}
   svg#board{flex:1 1 auto; min-height:0; width:100%; height:100%; display:block; border-radius:6px; touch-action:none; cursor:grab;
@@ -667,6 +669,8 @@
   #tbar-inc-wrap::after{content:'▾'; position:absolute; right:-3px; top:50%; transform:translateY(-50%); font-size:8px; opacity:.7; pointer-events:none;}
   #tbar-apply, #tbar-remove, #tbar-cancel{padding:4px 12px; font-size:12.5px; white-space:nowrap;}
   #tbar-undo-prev{padding:4px 12px; font-size:12.5px; white-space:nowrap;}
+  #tbar-undos{display:flex; align-items:center; gap:5px;}
+  #tbar-undos:not(:has(> :not(.hidden))){display:none;}
   /* Apply is GREEN (WarGear's word, WarGear's colour): the draft commit */
   .apply-btn{background:linear-gradient(180deg,#4d8038,#2f5a20); color:#eaf7df; border:2px solid #79b657;
     border-radius:9px 11px 8px 12px; font-family:var(--font-head); font-weight:700; letter-spacing:.05em; cursor:pointer;
@@ -1007,7 +1011,8 @@
   @keyframes dicesettle{0%{transform:translateY(-7px) scale(1.14);} 55%{transform:translateY(1px) scale(.95);} 100%{transform:translateY(0) scale(1);}}
   .tab-badge.pop{animation:badgepop .45s ease;}
   @keyframes badgepop{0%{transform:scale(1);} 40%{transform:scale(1.5);} 100%{transform:scale(1);}}
-  #bot-chip{position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:44; pointer-events:none;
+  /* docked IN-FLOW under the board (like #bot-feed), never an overlay over the board (DECISIONS 2026-12-01 19:26) */
+  #bot-chip{position:relative; flex:0 0 auto; align-self:center; width:fit-content; margin:4px auto 0; z-index:44; pointer-events:none;
     background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk); border-radius:20px;
     color:var(--cream); font-size:12.5px; font-weight:700; letter-spacing:.06em; padding:6px 14px; box-shadow:0 4px 14px #000a;
     animation:chipin .25s ease-out; white-space:normal; text-align:center; max-width:92%; font-family:var(--font-head);}
@@ -1017,19 +1022,22 @@
   #bot-chip .bc-msg{display:block; font-size:11px; font-weight:400; letter-spacing:.05em; color:var(--cream-dim); line-height:1.2;}
   .ann-name{display:block; font-weight:700;}
   .ann-msg{display:block;}
-  @keyframes chipin{from{opacity:0; transform:translateX(-50%) translateY(-6px);} to{opacity:1; transform:translateX(-50%) translateY(0);}}
+  @keyframes chipin{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
   .dice-chip{position:absolute; z-index:36; transform:translate(-50%,-140%); background:rgba(20,14,4,.92); border:2px solid var(--bronze); border-radius:999px; color:var(--cream); font-size:12px; font-weight:700; padding:3px 10px; pointer-events:none; white-space:nowrap; box-shadow:0 3px 8px rgba(0,0,0,.5); font-family:var(--font-head);}
   .overlay .box{animation:boxin .32s ease-out;}
   @keyframes boxin{from{opacity:0; transform:translateY(10px) scale(.97);} to{opacity:1; transform:none;}}
   #defeat-overlay .box{animation:defeatin 1.1s ease-out;}
   @keyframes defeatin{from{opacity:0; transform:translateY(14px);} 60%{opacity:1;} to{opacity:1; transform:none;}}
   #btn-surrender.armed{background:#7a1f1f; color:#ffe9c9; border-color:#e5484d; animation:pulse 1s infinite;}
-  /* v2.0.7: the toast lives INSIDE #board-panel (position:absolute against the panel's
-     position:relative), anchored at the top of the board region — it can never overlap the
-     header, the CHAT/CARDS/LOG tabs row, or the turn bar again (Tom's 2026-11-30 playtest:
-     the old position:fixed card at top:64px covered the top chrome). */
-  #toast{position:absolute; top:6px; left:50%; transform:translateX(-50%); z-index:90; background:var(--parchment); border:2.5px solid var(--bronze-dk);
+  /* docked IN-FLOW under the board (DECISIONS 2026-12-01 19:26 — a summary never sits over the board) */
+  #toast{position:relative; flex:0 0 auto; align-self:center; width:fit-content; margin:4px auto 0; z-index:90; background:var(--parchment); border:2.5px solid var(--bronze-dk);
     color:var(--ink-on-parch); padding:9px 18px; border-radius:7px 9px 8px 10px; font-weight:700; box-shadow:0 6px 24px #000; max-width:92%; text-align:center; font-family:var(--font-head); font-size:14px; cursor:pointer;}
+  /* An open drawer, floating move panel or overlay is a deliberate player action; a toast is
+     transient. While one is open the in-layout toast stacks BELOW it, so it can never sit over
+     the drawer's / panel's controls; with nothing open it keeps z 90 and stays tappable. */
+  #game-screen:has(#drawer.open) #toast,
+  #game-screen:has(#move-panel:not(.hidden)) #toast,
+  body:has(.overlay:not(.hidden)) #toast{z-index:30;}
   .daily-line{display:flex; justify-content:space-between; gap:8px; padding:3px 0; font-size:14px; border-bottom:1px dotted #5d4a1e;}
   .daily-line:last-child{border-bottom:0;}
   .daily-line b{color:var(--gold-hi); font-variant-numeric:tabular-nums;}
@@ -1046,6 +1054,13 @@
   #bot-feed .ghost-btn{flex:0 0 auto; padding:2px 8px; font-size:12px;}
   #bot-feed.hidden{display:none;}
   #bot-feed .bf-line{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  /* #25 (day-one audit): on a phone the one-line readout cut the battle's outcome off mid-word.
+     Narrow screens wrap the readout instead; the strip always reserves two lines so the board
+     doesn't jump between battles. Wide screens keep the single line. */
+  @media (max-width:600px){
+    #bot-feed .bf-line{white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere;
+      line-height:1.25; min-height:2.5em;}
+  }
   #bot-feed .bf-dice{color:var(--cream-dim); font-variant-numeric:tabular-nums;}
   #bot-feed .bf-out{color:var(--gold-hi); font-weight:700;}
   #btn-bot-skip{flex:0 0 auto; padding:4px 9px; font-size:12px; display:inline-flex; align-items:center; gap:5px;}
@@ -1055,7 +1070,13 @@
   /* an armed abandon (board exit + TABLE drawer share the arm) */
   #btn-new-game.armed{background:#7a1f1f; color:#ffe9c9; border-color:#e5484d; animation:pulse 1s infinite;}
   /* daily-war terms + locked roster controls (A2) */
-  #daily-terms{flex:0 0 auto; margin-top:9px; border:2px solid var(--bronze); border-radius:8px; padding:8px 11px;
+  /* THE DAILY WAR's War Council (A2): its terms are fixed, so no rules control is shown (a change would be
+     ignored by startGame) — the board + terms line, the lineup and START only. Restored for every other war. */
+  #screen-settings.daily-council .gn-panel, #screen-settings.daily-council .preset-row,
+  #screen-settings.daily-council .ledger, #screen-settings.daily-council .back-link[data-nav="map"]{display:none !important;}
+  #screen-settings #council-terms{margin-top:0; margin-bottom:6px;}
+  #screen-settings.daily-council .screen-head{min-height:46px; padding-right:96px;} /* the absolute HOME button keeps its own row once the back-link is gone */
+  #daily-terms, #council-terms{flex:0 0 auto; margin-top:9px; border:2px solid var(--bronze); border-radius:8px; padding:8px 11px;
     font-size:13px; color:var(--gold-hi); background:rgba(84,67,26,.25); font-weight:700;}
   .sel-controls.locked .stepper button, .sel-controls.locked .diff-btn{opacity:.45; cursor:not-allowed;}
   .sel-controls.locked .diff-btn.on{opacity:1;}
@@ -1068,7 +1089,7 @@
   .home-div{font-family:var(--font-head); letter-spacing:.16em; font-size:16.5px; color:var(--gold-hi); margin:10px 2px 4px;}
   .home-row .hr-state{font-size:12.5px; letter-spacing:.05em; color:var(--cream-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;}
   .home-row .hr-state.mine{font-family:var(--font-head); font-size:13.5px;}
-  .home-sec{display:flex; flex-direction:column; min-height:0; flex:0 1 auto;}
+  .home-sec{display:flex; flex-direction:column; min-height:0; flex:0 0 auto;} /* v2.0.16: never shrink — the list scrolls; a shrunk section let the YOUR TURNS empty line spill onto the WAITING heading once HOME gained the online section + REMATCH + Daily War rows */
   /* GAME-LIST SCROLL REGIONS (Tom's ruling, 2026-11-30): a list of your games
      scrolls inside its OWN bounded region — the screen around it (head, foot,
      buttons) stays fixed and the page itself never grows or scrolls because
@@ -1106,6 +1127,7 @@
   .home-empty{color:var(--cream-dim); font-size:14px; padding:6px 2px; flex:0 0 auto;}
   .home-foot{flex:0 0 auto; padding-top:18px;}
   .home-create{width:100%; min-height:56px; font-size:19px; letter-spacing:.08em;}
+  .home-rematch{width:100%; min-height:44px; margin-top:8px; font-size:15px; letter-spacing:.06em;} /* REMATCH: SAME RULES — full-width companion to CREATE NEW GAME */
   .home-sub{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
   .home-sub .ghost-btn{min-height:44px; font-size:13px; padding:8px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15;}
   .home-sub .ghost-btn small{font-size:11px; color:var(--cream-dim); font-family:var(--font-body); letter-spacing:0; margin-top:1px;}
@@ -1152,6 +1174,22 @@
   #game-screen.flow svg#board{width:100%; height:56vh; border-radius:0;}
   #game-screen.flow .board-tools{padding:3px 8px 0;}
   #game-screen.flow #ptable{margin-top:4px; padding-bottom:8px;}
+
+  /* ---------- M4 PIN + FILL (Tom's live-playtest rulings, 2026-12-01) ----------
+     (1) The bottom section (map controls + hint line + player table) sits at
+     the bottom of the screen at ALL times, in every state: the flow column is
+     exactly the region's height and never scrolls, the board panel flexes to
+     absorb every spare pixel, so a short waiting/dormant column can no longer
+     leave a dead void beneath the table. (2) At full-fit the board region
+     takes ALL the height between the turn bar and the pinned bottom section
+     and the map is scaled to fill it (client.js: the portrait fitted view is
+     the fill framing; flowBox derives the window from the flexed box). No
+     control moves; the board's chrome-trim budget (hand-held rules below)
+     still funds the board floor — the panel, never the pin, gives. */
+  #game-screen.flow #game-flow{display:flex; flex-direction:column; overflow:hidden;}
+  #game-screen.flow #board-panel{display:flex; flex-direction:column; flex:1 1 auto; min-height:0;}
+  #game-screen.flow svg#board{flex:1 1 auto; min-height:0; height:auto; width:100%;}
+  #game-screen.flow #ptable{flex:0 0 auto;}
 
   /* ---------- HAND-HELD CHROME TRIM (Tom's ruling, 2026-12-01, via the
      reviewer): the board's 553px floor (@390x844) is NOT paid for by the
@@ -1220,6 +1258,25 @@
     .world-node:hover .wn-tag{border-color:var(--bronze);}
     svg#board .terr:hover{filter:brightness(1.13);}
   }
+/* ---------- #24 visual audit: phone tap targets >= 44x44 CSS px, no clipping ----------
+     One block at the end so it layers over the rules above without touching them. The draft
+     cluster (#tbar-draft, Apply / Undo / Cards), #toast and #bot-chip are other lanes (PRs #18/#21/#22). */
+  @media (max-width:760px), (pointer:coarse){
+    .tseg{min-height:44px;}                                         /* Place / Attack / Fortify / End Turn: 26 -> 44 tall */
+    .hd-tab{width:44px; min-height:44px;}                           /* CHAT / CARDS / LOG / TABLE / ARCADE: 38x31 */
+    #btn-zoom-out, #btn-zoom-in{min-width:44px; min-height:44px;}   /* board zoom - / +: 26x30 */
+    .board-tools .ghost-btn{min-height:44px;}                       /* Reset view / My land keep the zoom buttons' line height */
+    #mp-push, #mp-blitz{min-width:44px; min-height:44px;}           /* attack panel A / T: 32x34 */
+    #mp-x{min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center;} /* 33x26 */
+    #replay-bar .rp-line{flex-wrap:wrap; row-gap:4px;}              /* Exit was cut off at 360 (333-376) */
+    #replay-bar .rp-line > button{min-width:44px; min-height:44px; justify-content:center;} /* transport 30x28, speed 25x28 */
+    #rp-share{margin-left:auto;}                                    /* Share + Exit stay right-aligned when they wrap */
+    .stepper button{width:44px; height:44px;}                       /* Total players - / +: 32x32 */
+    .seg-row .diff-btn{min-width:44px; min-height:44px;}            /* bot difficulty, Settings segmented rows (42x33) */
+    .fld .chk{min-height:44px;}                                     /* Settings toggle rows: the whole row is the target (32 tall) */
+    .back-link, .screen-head .home-link{min-height:44px;}           /* back links: 23-31 tall */
+    #app-brightness{height:44px;}                                   /* brightness slider: 16 tall */
+  }
 </style>
 </head>
 <body>
@@ -1228,7 +1285,7 @@
 
 <header class="top">
 
-<div class="ttl chiseled" id="app-title" title="Home">WAR BETWEEN WORLDS</div>
+<div class="ttl chiseled" id="app-title" title="Home" role="button" tabindex="0">WAR BETWEEN WORLDS</div>
 <div class="spacer"></div>
 <div id="engine-note"></div>
 <button class="ghost-btn" id="btn-profile-head" title="Your profile and RECORD"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M5.5 19.5c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/></svg> <span id="profile-chip">Profile</span></button>
@@ -1239,7 +1296,7 @@
 <section id="screen-title" class="screen">
 <div class="montage" id="title-montage"></div>
 <div class="montage-shade"></div>
-<div class="version-tag">Ver. 2.0.15</div>
+<div class="version-tag">Ver. 2.0.16</div>
 <div class="title-inner">
 <img class="hero-logo" src="data:image/jpeg;base64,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" alt="WAR BETWEEN WORLDS"
 onerror="this.style.display='none';document.getElementById('title-fallback').classList.remove('hidden')">
@@ -1248,7 +1305,7 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 </div>
 <div class="press-start chiseled">CLICK TO CONTINUE</div>
 </div>
-<div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.15</div>
+<div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.16</div>
 </section>
 
 
@@ -1274,6 +1331,7 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 </div>
 <div class="home-foot">
 <button class="gold-btn home-create" id="btn-create-game">CREATE NEW GAME</button>
+<button class="ghost-btn home-rematch hidden" id="btn-rematch-home">REMATCH: SAME RULES</button>
 <div class="home-sub">
 <button class="ghost-btn" id="home-record">YOUR RECORD</button>
 <button class="ghost-btn" id="home-daily"><span>THE DAILY WAR</span><small id="home-daily-st"></small></button>
@@ -1428,6 +1486,7 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 </div>
 
 <div id="world-sheet" class="panel hidden">
+<button class="ghost-btn" id="ws-x" aria-label="Close" style="position:absolute;top:6px;right:6px;min-width:44px;min-height:44px;padding:6px;font-size:17px;line-height:1">×</button>
 <div class="ws-body">
 <h3 class="ws-name chiseled" id="ws-name">—</h3>
 <div class="ws-desc" id="ws-desc"></div>
@@ -1480,8 +1539,9 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 <button class="back-link" data-nav="map"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg> Choose the Battlefield</button>
 <h2 class="screen-h chiseled">WAR COUNCIL</h2>
 </div>
+<div id="council-terms" class="hidden"></div>
 <div class="panel gn-panel">
-<label class="gn-label">GAME NAME — online lobbies get a title</label>
+<label class="gn-label">GAME NAME</label>
 <input type="text" id="set-gamename" placeholder="Name this war… (optional)">
 </div>
 <div class="preset-row" id="preset-row">
@@ -1510,7 +1570,6 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 </div>
 <div class="fld"><label>HAND LIMIT (cards)</label>
 <input type="number" id="set-handlimit" min="3" max="10" step="1">
-<div class="note">Hit the limit after a kill and you must trade mid-turn — the cascade.</div>
 </div>
 <div class="fld"><label>CARD CAPTURE</label>
 <label class="chk"><input type="checkbox" id="set-cardcapture"> Take a victim's cards on elimination</label>
@@ -1544,18 +1603,6 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 <option value="900">15 minutes per turn</option>
 </select>
 <div class="note">Online games don't use this — they run on the 24-hour rule and vacation mode.</div>
-</div>
-<div class="fld off"><label>MUST CAPTURE TO EARN A CARD</label>
-<label class="chk"><input type="checkbox" checked disabled> Always on</label>
-<div class="note">A card is earned only by capturing.</div>
-</div>
-<div class="fld off"><label>RETURN TO PLACEMENT FROM ATTACK</label>
-<label class="chk"><input type="checkbox" checked disabled> Always on</label>
-<div class="note">Mid-attack trades can be placed immediately — that's the cascade.</div>
-</div>
-<div class="fld off"><label>DICE SIDES (attacker / defender)</label>
-<input type="text" value="6 / 6" disabled>
-<div class="note">The dice are six-sided.</div>
 </div>
 </div>
 </div>
@@ -1609,14 +1656,13 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 <button class="diff-btn speed-btn" data-speed="fast">FAST</button>
 <button class="diff-btn speed-btn" data-speed="instant">INSTANT</button>
 </div>
-<div style="font-size:12px;color:#7a6535;margin-top:4px;font-style:italic">How long the dice animation runs — for your battles and the bots'. Calm Motion implies at least FAST.</div>
 </div>
 <div class="fld"><label>Board Display</label>
 <div style="display:flex;gap:6px;flex-wrap:wrap">
 <button class="diff-btn bd-btn" data-bd="wbw">War Between Worlds</button>
 <button class="diff-btn bd-btn" data-bd="legacy">Legacy</button>
 </div>
-<div style="font-size:12px;color:#7a6535;margin-top:4px;font-style:italic">Your board's look, on your screen only — change it any time, even mid-war. Applies to the Colossal Crusade board. It never changes the war itself or what anyone else sees.</div>
+<div style="font-size:12px;color:#7a6535;margin-top:4px;font-style:italic">Applies to the Colossal Crusade board.</div>
 </div>
 </div>
 </div>
@@ -1645,7 +1691,6 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <label style="color:var(--cream-dim)">3 · THE TROPHY (optional — upload an image)</label>
 <input type="file" id="tourney-trophy-file" accept="image/*" style="color:var(--cream-dim)">
 <div id="tourney-trophy-preview" style="margin-top:8px"></div>
-<div style="font-size:12px;color:var(--cream-dim);font-style:italic">Win the tournament and this trophy hangs in your TROPHY ROOM.</div>
 </div>
 <div class="rowline" style="margin-bottom:0">
 <button class="gold-btn" id="btn-tourney-create" style="font-size:16px;padding:12px 24px">CREATE TOURNAMENT</button>
@@ -1716,7 +1761,6 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <div class="panel" style="margin-top:12px">
 <h3 style="margin:2px 0 8px" class="chiseled">FINISHED WARS — REPLAYS</h3>
 <div id="finished-list"></div>
-<div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">Replays unlock only when a war ends — full information, fog lifted. Mid-game replays are not available.</div>
 </div>
 <div class="panel" style="margin-top:12px">
 <h3 style="margin:2px 0 8px" class="chiseled">TROPHY ROOM</h3>
@@ -1753,8 +1797,8 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 </select>
 </label>
 <button class="apply-btn hidden" id="tbar-apply">Apply</button>
-<button class="ghost-btn hidden" id="tbar-undo-prev">Undo</button>
-<button class="ghost-btn hidden" id="tbar-remove">Undo All</button>
+<span id="tbar-undos"><button class="ghost-btn hidden" id="tbar-undo-prev" title="Undo the last drop">Undo</button>
+<button class="ghost-btn hidden" id="tbar-remove">Undo All</button></span>
 </div>
 <span style="flex:1"></span>
 <button class="ghost-btn hidden" id="tbar-cancel">Cancel</button>
@@ -1783,12 +1827,13 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <div id="board-region">
 <div id="game-flow">
 <div class="panel" id="board-panel">
-<div id="toast" class="hidden"></div>
 <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
 <div id="bot-feed" class="hidden" title="Tap to skip to the end of this turn">
 <span class="bf-line" id="bot-feed-line"></span>
 <button class="ghost-btn" id="btn-bot-skip"><svg class="ic-svg" viewBox="0 0 24 24" fill="#c9a44a" stroke="#c9a44a" stroke-width="1.6" stroke-linejoin="round"><path d="M5 5.5v13l8-6.5z"/><path d="M13 5.5v13l8-6.5z"/></svg> Skip</button>
 </div>
+<div id="bot-chip" class="hidden"></div>
+<div id="toast" class="hidden"></div>
 <div class="board-tools">
 <button class="ghost-btn" id="btn-zoom-out">−</button>
 <button class="ghost-btn" id="btn-zoom-in">+</button>
@@ -1812,11 +1857,7 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <div id="turn-card-sub" style="font-size:12.5px;color:var(--cream-dim);margin:2px 0 6px"></div>
 <div id="turn-card-recap"></div>
 <div id="turn-card-body"></div>
-<div style="font-size:11.5px;color:var(--cream-dim);margin-top:5px;font-style:italic">Tap to dismiss — full details in the TABLE tab.</div>
 </div>
-
-<div id="bot-chip" class="hidden"></div>
-
 
 <div id="drawer">
 <div class="drawer-head"><span id="drawer-title" class="chiseled">Panel</span><button class="ghost-btn" id="drawer-close"><svg class="ic-svg ic-sm" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1846,7 +1887,6 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <div class="cards-row" id="cards-row"></div>
 <div id="cards-team"></div>
 <div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px" id="trade-hint"></div>
-<div style="font-size:12px;color:var(--cream-dim);margin-top:4px;font-style:italic">Trading happens from the action bar below — the CARD SET button lights up when a set is ready.</div>
 <div style="margin-top:8px"><button class="gold-btn gated" id="btn-trade" aria-disabled="true">CARD SET</button></div>
 </div>
 </div>
@@ -1875,18 +1915,13 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 </div>
 <div class="panel">
 <div class="plist" id="plist"></div>
-<div style="font-size:11.5px;color:var(--cream-dim);margin-top:6px;font-style:italic">No standings — this is an information game. With fog OFF you may count shadow cards (face down only). With fog ON, no card counts are shown.</div>
 </div>
 <div class="panel">
 <h3 style="margin:0 0 6px" class="chiseled">Continents</h3>
 <div id="cont-list"></div>
-<div style="font-size:11.5px;color:var(--cream-dim);margin-top:6px;font-style:italic">Tap a continent to light it up on the board — the light holds until your next tap. Holders are named only when you can see the whole continent.</div>
 </div>
 <div class="panel">
 <h3 style="margin:0 0 6px" class="chiseled" id="link-panel-title">Play-by-link</h3>
-<div style="font-size:12.5px;color:var(--cream-dim);margin-bottom:8px" id="link-panel-blurb">
-Finished your turn? Copy the link and send it to the next general — their board updates from it.
-</div>
 <div class="rowline" style="margin:0">
 <button class="gold-btn" id="btn-export">Copy turn link</button>
 <button class="ghost-btn btn-abandon" id="btn-new-game">Abandon war</button>
@@ -1909,7 +1944,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 <div class="box panel">
 <div id="pass-portrait" style="display:flex;justify-content:center"></div>
 <h2 id="pass-title" class="chiseled">Pass the device</h2>
-<p id="pass-sub">The board is hidden until the next player is ready.</p>
 <button class="gold-btn" id="btn-pass-ready" style="font-size:16px;padding:12px 22px">I am ready — reveal my board</button>
 </div>
 </div>
@@ -1932,7 +1966,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 <div class="box panel">
 <div id="defeat-portrait" style="display:flex;justify-content:center"></div>
 <h2 class="chiseled" id="defeat-title" style="font-size:26px;line-height:1.25">YOU HAVE LOST THE BATTLE, GENERAL.</h2>
-<p id="defeat-sub">Your lands have fallen. The war continues without you — you may keep watching.</p>
+<p id="defeat-sub"></p>
 <p class="taunt-line" id="defeat-taunt"></p>
 <p class="luck-line" id="defeat-luck"></p>
 <button class="gold-btn" id="btn-defeat-watch" style="font-size:16px;padding:12px 22px">Keep watching the war</button>
@@ -1949,6 +1983,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 <p id="trade-sub">Pick the three cards to trade.</p>
 <div id="trade-cards" style="display:flex;flex-wrap:nowrap;gap:8px;justify-content:center;overflow-x:auto;padding-top:8px"></div>
 <p id="trade-readout" style="min-height:20px"></p>
+<p id="trade-lookahead" style="font-size:12.5px;color:var(--cream-dim);margin-top:2px"></p>
 <button class="ghost-btn" id="btn-trade-auto" style="font-size:14px;padding:9px 16px">AUTO</button>
 <button class="gold-btn" id="btn-trade-confirm" style="font-size:15px;padding:9px 20px;margin-left:8px">CONFIRM</button>
 </div>
@@ -1997,7 +2032,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 
 <div id="auth-gate" class="hidden" role="dialog" aria-label="Sign in"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js" integrity="sha512-qtX0GLM3qX8rxJN1gyDfcnMFFrKvixfoEOwbBib9VafR5vbChV5LeE5wSI/x+IlCkTY5ZFddFDCCfaVJJNnuKQ==" crossorigin="anonymous"></script>
 <script>
 "use strict";
 /*
@@ -2030,6 +2065,25 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var NEUTRAL_UNITS = 2;      // "low neutrals" on leftover territories
   var SETUP_UNITS = 3;        // units per dealt territory
   var WILD = "W";
+
+  // Rules revision: createGame stamps new games with RULES_REV; a state whose
+  // settings carry no rulesRev keeps the rules it was played under.
+  //   rev 2: Item 11 trade windows + #29 per-turn fortify count.
+  //   rev 1: place/attack-anytime trades; fortify count resets on phase entry.
+  var RULES_REV = 2;
+  function rulesRev(state) {
+    var r = state && state.settings && state.settings.rulesRev;
+    return (typeof r === "number" && isFinite(r)) ? r : 1;
+  }
+  // Settings to recreate a RECORDED game: a record made before rulesRev
+  // existed is pinned to rev 1 so it replays exactly.
+  function replaySettings(settings) {
+    var out = {};
+    var k;
+    if (settings) for (k in settings) out[k] = settings[k];
+    if (typeof out.rulesRev !== "number") out.rulesRev = 1;
+    return out;
+  }
 
   var DEFAULT_SETTINGS = {
     incomeDivisor: 3,
@@ -2182,6 +2236,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     for (k in DEFAULT_SETTINGS) st[k] = DEFAULT_SETTINGS[k];
     if (settings) for (k in settings) st[k] = settings[k];
     st.cardValues = (st.cardValues || [5]).slice();
+    // new games play the current rules; an explicit rulesRev (replays of old
+    // records via replaySettings) is honoured as given
+    if (typeof st.rulesRev !== "number") st.rulesRev = RULES_REV;
 
     var rng = makeRng(seed === undefined ? 0x9E3779B9 : seed);
 
@@ -2326,8 +2383,17 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 
   // A player-CHOSEN set (v2.0.7 Fix 9): exactly 3 cards, every one held, and a
   // legal combination — 3 of a kind, one each of 3 kinds, or any 3 with a wild.
+  // src#15: a player-chosen set comes straight off the wire. Only a real array
+  // of exactly 3 card strings is a set; anything else is rejected here, before
+  // any array method runs.
+  function isCardTriple(cards) {
+    if (!Array.isArray(cards) || cards.length !== 3) return false;
+    for (var i = 0; i < 3; i++) if (typeof cards[i] !== "string") return false;
+    return true;
+  }
+
   function isValidSet(cards, hand) {
-    if (!cards || cards.length !== 3 || !hand) return false;
+    if (!isCardTriple(cards) || !Array.isArray(hand)) return false;
     var pool = hand.slice();
     for (var i = 0; i < 3; i++) {
       var j = pool.indexOf(cards[i]);
@@ -2395,7 +2461,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var idFields = ["terr", "from", "to"];
     for (var fi = 0; fi < idFields.length; fi++) {
       var idv = action[idFields[fi]];
-      if (idv !== undefined && idv !== null && terrIds[idv] !== true) {
+      if (idv !== undefined && idv !== null && (typeof idv !== "string" || terrIds[idv] !== true)) { // src#15: a non-string id never reaches a property lookup
         return fail("unknown territory");
       }
     }
@@ -2477,6 +2543,15 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         // performTrade directly and are unaffected.
         if (state.phase !== "place" && state.phase !== "attack") {
           return fail("can only trade during place/attack phase");
+        }
+        // rev 1 (pre-revision games and replays): the deployed behaviour —
+        // a trade is legal in the place or attack phase whenever the set is
+        // valid. The Item 11 windows below bind rev 2 only.
+        if (rulesRev(state) < 2) {
+          if (action.cards) {
+            if (!isValidSet(action.cards, cur.cards)) return fail("not a valid card set");
+          } else if (!findTrade(cur.cards)) return fail("no valid card set to trade");
+          return OK;
         }
         // Item 11 (Tom, 2026-11-30 — P0 rules ruling): a card set may be USED
         // in exactly two windows: (a) at TURN START, before any placement
@@ -2814,7 +2889,10 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           events.push({ type: "phase", player: cur.id, phase: "attack" });
         } else if (ns.phase === "attack") {
           ns.phase = "fortify";
-          ns.fortifiesUsed = 0;
+          // #29: fortifiesUsed is a PER-TURN count — it resets only at turn
+          // start (finishTurn), never on a back-to-attack cycle. Pre-rev-2
+          // games keep the old reset so their logs replay exactly.
+          if (rulesRev(ns) < 2) ns.fortifiesUsed = 0;
           events.push({ type: "phase", player: cur.id, phase: "fortify" });
         } else if (ns.phase === "fortify") {
           // backToAttack: return to attack phase
@@ -2884,6 +2962,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     applyAction: applyAction,
     viewFor: viewFor,
     isLegal: isLegal,
+    replaySettings: replaySettings,
+    rulesRev: rulesRev,
+    RULES_REV: RULES_REV,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     NEUTRAL_ID: NEUTRAL_ID,
     WILD: WILD
@@ -3313,15 +3394,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     root.appendChild(style);
 
     var picker = el(doc, 'div', 'wbwa-picker-view');
-    var head = el(doc, 'div', 'wbwa-head');
-    // v2.0.7 dedupe: no internal THE ARCADE title — the drawer header already titles this page.
-    head.appendChild(el(doc, 'div', 'wbwa-sub', 'For generals awaiting their turn.'));
-    picker.appendChild(head);
     var cabList = el(doc, 'div', 'wbwa-cabinets');
     var cabButtons = {};
     var cabBestLabels = {};
-    [['pong', 'PONG', 'Outlast the bronze warden. First to fall five times loses.'],
-     ['snake', 'SNAKE', 'Eat the golden stores. Mind the walls, and yourself.']
+    [['pong', 'PONG', 'First to miss five times loses.'],
+     ['snake', 'SNAKE', 'Eat to grow. Hitting a wall or your own tail ends the run.']
     ].forEach(function (def) {
       var btn = el(doc, 'button', 'wbwa-cab');
       btn.setAttribute('type', 'button');
@@ -3338,7 +3415,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     });
     picker.appendChild(cabList);
     picker.appendChild(el(doc, 'div', 'wbwa-note',
-      'Scores are for pride — the arcade pays no gold. Your war is still waiting beneath this drawer, exactly as you left it.'));
+      'Arcade scores earn no gold. Close the arcade to return to your war.'));
     root.appendChild(picker);
 
     var stage = el(doc, 'div', 'wbwa-stage-view');
@@ -3427,12 +3504,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       if (isBest) { bests[cab] = score; saveBests(store, storageKey, bests); refreshPicker(); }
       updateHud();
       if (cab === 'pong') {
-        showOverlay(session.sim.won ? 'THE WARDEN FALLS' : 'THE WARDEN PREVAILS',
+        showOverlay(session.sim.won ? 'YOU WIN' : 'YOU LOSE',
           'You scored ' + score + '.' + (isBest ? ' A new personal best.' : ' Best: ' + bests.pong + '.'),
           'PLAY AGAIN');
       } else {
         showOverlay(session.sim.won ? 'THE WHOLE STOREHOUSE' : 'THE SERPENT RESTS',
-          'You ate ' + score + ' of the golden stores.' + (isBest ? ' A new personal best.' : ' Best: ' + bests.snake + '.'),
+          'You ate ' + score + '.' + (isBest ? ' A new personal best.' : ' Best: ' + bests.snake + '.'),
           'PLAY AGAIN');
       }
     }
@@ -3486,7 +3563,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       if (!session || session.state !== 'playing') return;
       session.state = 'paused';
       stopLoop();
-      showOverlay('PAUSED', 'The cabinet waits. Your war waits with it.', 'RESUME');
+      showOverlay('PAUSED', '', 'RESUME');
     }
 
     function resumeGame() {
@@ -3510,13 +3587,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       stage.hidden = false;
       hint.textContent = cab === 'pong'
         ? 'Drag on the field, move the mouse, or hold the up and down arrow keys to work your paddle.'
-        : 'Swipe on the field, or use the arrow keys and WASD, to steer the serpent.';
+        : 'Swipe on the field, or use the arrow keys and WASD.';
       updateHud();
       draw();
       showOverlay(cab === 'pong' ? 'PONG' : 'SNAKE',
-        cab === 'pong'
-          ? 'Put the shot past the bronze warden. He needs five past you to win; ten past him is a rout.'
-          : 'Eat the golden stores and grow. The walls and your own tail are the only enemies here.',
+        '',
         'PLAY');
       focusRoot();
     }
@@ -4425,7 +4500,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       remBox.addEventListener('change', function () { state.remember = !!remBox.checked; });
       var remText = el('span');
       remText.appendChild(el('span', 'wbwa-rt', 'REMEMBER THIS DEVICE'));
-      remText.appendChild(el('span', 'wbwa-rs', 'Stay signed in on this phone. Leave it off on a shared device.'));
+
       rem.appendChild(remBox); rem.appendChild(remText);
       card.appendChild(rem);
 
@@ -4626,7 +4701,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var card = el('div', 'wbwa-card');
       root.appendChild(card);
       header(card, 'DISPLAY NAME');
-      var nameIn = field(card, 'YOUR NAME IN THE LEDGER', textInput('text', 'nickname', state.user ? state.user.displayName : ''));
+      var nameIn = field(card, 'DISPLAY NAME', textInput('text', 'nickname', state.user ? state.user.displayName : ''));
       var errs = errorBox(card);
       var btn = el('button', 'wbwa-primary', 'SAVE NAME');
       card.appendChild(btn);
@@ -4638,9 +4713,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           renderSignedIn();
         });
         card.appendChild(skip);
-        var note = el('p', 'wbwa-flavor', 'Skip, and you fight under your general\u2019s name until you set one.');
-        note.style.marginTop = '12px';
-        card.appendChild(note);
       } else {
         var cancel = el('button', 'wbwa-ghost', 'CANCEL');
         cancel.addEventListener('click', function () { renderSignedIn(); });
@@ -5252,7 +5324,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function capCheck(listing, positions, quotes, postTradeValue) {
     var totals = exposureTotals(positions, quotes);
     if (listing.kind === 'equity' && postTradeValue > CAPS.PER_EQUITY + 1e-9) {
-      return 'The stall caps one equity at ' + CAPS.PER_EQUITY + ' gold. Even he has limits.';
+      return 'The stall caps one equity at ' + CAPS.PER_EQUITY + ' gold.';
     }
     if (listing.kind === 'bond') {
       var cur = positions && positions[listing.id] ? positionValue(positions[listing.id], quotes[listing.id]) : 0;
@@ -5262,7 +5334,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     }
     var curTotal = positions && positions[listing.id] ? positionValue(positions[listing.id], quotes[listing.id]) : 0;
     if (totals.total - curTotal + postTradeValue > CAPS.TOTAL + 1e-9) {
-      return 'Total market exposure caps at ' + CAPS.TOTAL + ' gold. The stall is not a bank.';
+      return 'Total market exposure caps at ' + CAPS.TOTAL + ' gold.';
     }
     return null;
   }
@@ -5451,12 +5523,15 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     '.wbwm-shelf-n{font-size:11px;font-style:italic;color:#b3a888}',
     '.wbwm-shelf-row{display:flex;gap:8px}',
     '.wbwm-shelf .wbwm-card{flex:1 1 0;min-width:0}',
+    '.wbwm-shelf .wbwm-tag{white-space:normal;max-width:100%;box-sizing:border-box}', /* #24: "2,400 GOLD" overflowed a 3-up shelf card at 360/390 — it wraps inside the card instead */
     /* category chips — the one horizontal scroller in the shop */
     '.wbwm-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}',
+    /* #24: the row runs off-screen on phones — fade its right edge as the scroll cue; the end padding lets the last chip clear the fade */
+    '.wbwm-chips{padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}',
     '.wbwm-chip{flex:0 0 auto;font-family:var(--font-head,\'Cinzel\',serif);font-size:11px;font-weight:700;',
     'letter-spacing:1px;padding:7px 10px;border-radius:999px;border:1px solid #6FA287;cursor:pointer;',
     'background:#12202B;color:#9DB38A}',
-    '.wbwm-chip[aria-selected="true"]{background:#5C6B3C;color:#E4D5B0;border-color:#E8A33D}',
+    '.wbwm-chip[aria-selected="true"]{background:#4F5D33;color:#E4D5B0;border-color:#E8A33D}',
     /* the ledger — internal scroller, the screen frame never scrolls */
     '.wbwm-ledger{max-height:44vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;',
     'padding:8px;border:1px solid #6E5636;border-radius:8px;',
@@ -5479,7 +5554,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     'background:#241d12;color:#E8A33D;border:1.5px solid #6FA287;border-radius:6px;padding:8px 11px;cursor:pointer}',
     '.wbwm-btn:active{border-color:#E8A33D;background:#2e2413}',
     '.wbwm-btn[disabled]{opacity:0.45;cursor:default}',
-    '.wbwm-btn-wax{background:#5C6B3C;color:#E4D5B0}',
+    '.wbwm-btn-wax{background:#4F5D33;color:#E4D5B0}',
     '.wbwm-btn-seal{background:#12202B;color:#4FBFA8;border-color:#4FBFA8}',
     '.wbwm-fresh{display:inline-block;font-family:var(--font-head,\'Cinzel\',serif);font-size:10px;font-weight:700;',
     'letter-spacing:2px;color:#dce8c8;background:#5C6B3C;border:1px solid #9DB38A;border-radius:3px;',
@@ -5517,7 +5592,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     '.wbwm-tab{font-size:13px;padding:13px 6px;letter-spacing:1.5px}',
     '.wbwm-view{padding:16px 20px}',
     '.wbwm-shelf-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}',
-    '.wbwm-chips{flex-wrap:wrap;overflow:visible}',
+    '.wbwm-chips{flex-wrap:wrap;overflow:visible;padding-right:0;-webkit-mask-image:none;mask-image:none}',
     '.wbwm-ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:10px}',
     '}',
     '.wbwm-caps{font-size:11px;color:#9DB38A;line-height:1.5;margin-top:10px;text-align:center}',
@@ -5877,7 +5952,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var shelf = el(doc, 'div', 'wbwm-shelf');
     var shelfHead = el(doc, 'div', 'wbwm-shelf-h');
     shelfHead.appendChild(el(doc, 'span', 'wbwm-shelf-t', 'FRESH GOODS'));
-    shelfHead.appendChild(el(doc, 'span', 'wbwm-shelf-n', 'rotated daily · catalog prices · the stamp is a lie'));
+
     shelf.appendChild(shelfHead);
     var shelfRow = el(doc, 'div', 'wbwm-shelf-row');
     shelf.appendChild(shelfRow);
@@ -5929,7 +6004,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         : item.kind === 'music' ? ('Music pack · ' + item.ctx)
         : ('Regalia · ' + item.sub);
       card.appendChild(el(doc, 'div', 'wbwm-card-meta', meta + ' · ' + item.tier));
-      card.appendChild(el(doc, 'div', 'wbwm-card-joke', item.joke));
+
       var row = el(doc, 'div', 'wbwm-card-row');
       var price = priceFor(item);
       var rec = haggleRecord(item.id);
@@ -5986,7 +6061,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var z = luckZ();
       var pct = Math.round(haggleChance(z) * 100);
       clear(luckLine);
-      luckLine.appendChild(doc.createTextNode('Your dice have been… noted. Today he caves at '));
+      luckLine.appendChild(doc.createTextNode('Today he caves at '));
       var b = el(doc, 'b', null, pct + '%');
       luckLine.appendChild(b);
       luckLine.appendChild(doc.createTextNode(' on a haggle — one attempt per item, per day. Winning buys 15% off until tomorrow; losing costs you 8%.'));
@@ -6011,9 +6086,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var marketMsg = el(doc, 'p', 'wbwm-msg', '');
     marketView.appendChild(marketMsg);
     marketView.appendChild(el(doc, 'p', 'wbwm-caps',
-      'Caps, enforced at the counter: ' + CAPS.PER_EQUITY + ' per equity · ' + CAPS.BONDS_SUBTOTAL +
+      'Caps: ' + CAPS.PER_EQUITY + ' per equity · ' + CAPS.BONDS_SUBTOTAL +
       ' across bonds · ' + CAPS.TOTAL + ' total exposure · minimum trade ' + CAPS.MIN_TRADE +
-      '. Bonds pay their carry daily into your spendable gold. The ticker explains everything and predicts nothing.'));
+      '. Bonds pay their carry daily into your spendable gold.'));
     root.appendChild(marketView);
 
     function renderMarket() {
@@ -6043,7 +6118,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         right.appendChild(chg);
         top.appendChild(right);
         row.appendChild(top);
-        row.appendChild(el(doc, 'div', 'wbwm-mflavor', l.flavor));
+
         var pos = state.positions[l.id];
         if (pos && pos.shares > 0) {
           var val = positionValue(pos, q);
@@ -6122,7 +6197,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       ['IT LIVES ON YOUR EMAIL. ', 'It lives on your email account, not on this device. Lose the phone, keep the gold.'],
       ['SPEND IT AT THE MERCHANT. ', 'Spend it at the Merchant on clothes, colors, backgrounds, sounds and music for your general.'],
       ['FEELING CONFIDENT? ', 'Every game offers THE POT: a fresh 1,000 allowance, one bet on yourself before turn one, winners split the pot. Watching a fog-off war instead? THE EXCHANGE prices every general live — bet bank gold on the field, and whatever the market does not pay out crowns the winner as the Champion\u2019s Purse.'],
-      ['THAT\u2019S GOLD. ', 'The Merchant is downstairs. The market is through the damp door. Mind the puddle.']
+      ['THAT\u2019S GOLD. ', 'The Merchant is downstairs.']
     ].forEach(function (pair) {
       var p = el(doc, 'p');
       p.appendChild(el(doc, 'b', null, pair[0]));
@@ -6333,9 +6408,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     deckPerSuit:    { type: "int",  def: 14,   min: 1, max: 30,    label: "Cards per suit" },
     wilds:          { type: "int",  def: 2,    min: 0, max: 10,    label: "Wild cards in the deck" },
     maxReserves:    { type: "intOrNull", def: 15, min: 0, max: 99, label: "Reserve cap" },
-    history:        { type: "bool", def: true,                     label: "Battle history visible" },
-    turnTimer:      { type: "int",  def: 0,    min: 0, max: 86400, label: "Turn timer (seconds)" },
-    teamplay:       { type: "bool", def: false,                    label: "Team play" }
+    history:        { type: "bool", def: true,                     label: "Battle history visible", optional: true },
+    turnTimer:      { type: "int",  def: 0,    min: 0, max: 86400, label: "Turn timer (seconds)", optional: true },
+    teamplay:       { type: "bool", def: false,                    label: "Team play", optional: true },
+    // Rules revision (engine.js RULES_REV). OPTIONAL: absent means rev 1, the
+    // rules every pre-revision save was played under, so an absent key is left
+    // absent (no fill, no repair); a malformed value is clamped/restored.
+    rulesRev:       { type: "int",  def: 1,    min: 1, max: 99,    label: "Rules revision", optional: true }
   };
 
   // Keys the Fix 12 provenance fill may restore in pre-marker saves.
@@ -6462,6 +6541,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           reason: spec.label + ": " + LEGACY_FILL_REASON });
         continue;
       }
+      if (!has && spec.optional) continue; // absent is meaningful (see the spec) — keep it absent
       if (!has) {
         out[key] = defOf(spec);
         repairs.push({ key: key, kind: "filled", from: undefined, to: cloneVal(spec.def),
@@ -6905,6 +6985,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (r.display_name && String(r.display_name).trim()) return r.display_name;
     return null;
   }
+   
+  var AUTO_HANDLE = /^player-[0-9a-f]{6,}$/i;
+  function realName(v) { return (typeof v === 'string' && v.trim() && !AUTO_HANDLE.test(v.trim())) ? v.trim() : null; }
+  function seatLabel(s, nameMap) {
+    return (s && s.profile_id && nameMap && nameMap[s.profile_id]) || realName(s && s.display_name) || (s && s.general_id) || 'General';
+  }
   function fetchUsernames(ids) {
     var want = (ids || []).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; });
     if (!want.length || !SB()) return Promise.resolve({});
@@ -6929,15 +7015,20 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   }
    
   function patchNames(nameMap, seats) {
-    if (!S || !nameMap) return;
+    if (!S) return;
+    nameMap = nameMap || {};
     (seats || []).forEach(function (s) {
       if (!s.profile_id || s.is_bot) return;
       var pl = (S.players || []).find(function (p) { return p.id === s.engine_player_id; });
       if (!pl) return;
-      var nm = nameMap[s.profile_id];
-      if (nm) { pl.name = nm; return; }
-       
-      if (PLACEHOLDER_NAME.test(pl.name || '') && s.general_id) pl.name = s.general_id;
+      
+      
+      
+      
+      
+      var dealtOk = realName(pl.name) && !/^player$/i.test(String(pl.name).trim());
+      var nm = nameMap[s.profile_id] || (dealtOk ? null : seatLabel(s, null));
+      if (nm) pl.name = nm;
     });
   }
   function myUid() { var u = SB() && SB().getUser(); return u ? u.id : null; }
@@ -7172,9 +7263,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       '<h3 class="online-h">CREATE A WAR</h3>' +
       '<label class="online-l">NAME <input id="on-name" type="text" placeholder="Untitled War"></label>' +
       '<label class="online-l">YOUR GENERAL <select id="on-general">' + gs.map(function (g) { return '<option value="' + escS(g.name) + '">' + escS(g.name) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="online-l">SEATS (2-10) <input id="on-seats" type="number" min="2" max="10" value="4"></label>' +
+      '<label class="online-l">SEATS <select id="on-seats">' + [2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '"' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
       '<label class="online-l">FOG <select id="on-fog">' + FOGS.map(function (f) { return '<option value="' + f + '"' + (f === 'medium' ? ' selected' : '') + '>' + f.toUpperCase() + '</option>'; }).join('') + '</select></label>' +
-      '<label class="online-l">TURN HOURS <input id="on-hours" type="number" min="1" value="24"></label>' +
+      '<label class="online-l">TURN HOURS <select id="on-hours">' + [1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 168].map(function (n) { return '<option value="' + n + '"' + (n === 24 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
       '<label class="online-l">MAP <select id="on-map">' + ONLINE_MAPS.map(function (m) { return '<option value="' + m.id + '">' + escS(homeMapName(m.id)) + '</option>'; }).join('') + '</select></label>' +
       '<button class="ghost-btn" id="on-create">CREATE LOBBY</button>' +
       '<h3 class="online-h">JOIN BY INVITE LINK</h3>' +
@@ -7317,7 +7408,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var runnerUrl = SB().config.runnerUrl;
     var seatRows = data.seats.map(function (s) {
       var who = s.is_bot ? ('BOT · ' + escS(s.general_id || '') + ' (' + escS(s.bot_level || 'KNIGHT') + ')')
-        : s.profile_id ? escS(ROOM_NAMES[s.profile_id] || s.general_id || 'General') : OPEN_SEAT_LABEL;
+        : s.profile_id ? escS(seatLabel(s, ROOM_NAMES)) : OPEN_SEAT_LABEL; 
       var clear = (isHost && g.status === 'lobby' && s.seat_index !== 0 && !s.profile_id) ? ' <button class="ghost-btn" data-clear-seat="' + s.seat_index + '">CLEAR</button>' : '';
       return '<div class="online-row"><span class="dot" style="background:' + (/^#[0-9A-Fa-f]{6}$/.test(s.color || '') ? s.color : '#666') + '"></span><div class="grow"><b>Seat ' + (s.seat_index + 1) + ' · ' + escS(s.general_id || '—') + '</b><div class="online-sub">' + who + '</div></div>' + clear + '</div>';
     }).join('');
@@ -7606,6 +7697,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     try { GAME_NAME = ONLINE_SESSION.name || GAME_NAME; } catch (e) {}
     RESULT_RECORDED = true; 
     noteOnlineElimination(prevView, prevPid);
+    noteOnlineLogFresh(prevView);
   }
    
   function noteOnlineElimination(prevView, pid) {
@@ -7630,6 +7722,129 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         showElimVictim(ev);
       } catch (e) {}
     }, 650);
+  }
+   
+  function spoilsShownSet() {
+    var sess = ONLINE_SESSION;
+    if (!sess) return new Set();
+    if (!sess.spoilsShown) {
+      sess.spoilsShown = new Set();
+      try {
+        var raw = sessionStorage.getItem('wbw_spoils_shown_' + sess.gameId);
+        if (raw) JSON.parse(raw).forEach(function (k) { sess.spoilsShown.add(k); });
+      } catch (e) {}
+    }
+    return sess.spoilsShown;
+  }
+  function saveSpoilsShown() {
+    var sess = ONLINE_SESSION;
+    if (!sess || !sess.spoilsShown) return;
+    try { sessionStorage.setItem('wbw_spoils_shown_' + sess.gameId, JSON.stringify(Array.from(sess.spoilsShown))); } catch (e) {}
+  }
+  function noteOnlineLogFresh(prevView) {
+    var sess = ONLINE_SESSION;
+    if (!sess || !S || !Array.isArray(S.log)) return;
+    if (sess.logSeen == null || sess.logSeen > S.log.length) {
+       
+      sess.logSeen = S.log.length;
+      sess.logFromStart = S.log.length <= 1;
+      var shown = spoilsShownSet();
+      if (sess.myPid) {
+        S.log.forEach(function (e) {
+          if (e && e.type === 'elimination' && e.by === sess.myPid) shown.add(sess.gameId + ':' + e.player);
+        });
+        saveSpoilsShown();
+      }
+      return;
+    }
+    var fresh = S.log.slice(sess.logSeen);
+    sess.logSeen = S.log.length;
+    if (!fresh.length) return;
+    noteOnlineLuck(fresh, prevView);
+    noteOnlineSpoils(fresh, prevView);
+    noteOnlineBattleFx(fresh, prevView);
+  }
+   
+  function noteOnlineBattleFx(fresh, prevView) {
+    var sess = ONLINE_SESSION;
+    if (!sess || !S) return;
+    var keepLog = null;
+    try { keepLog = logFilterFor(S); } catch (e) { keepLog = null; }
+    fresh.forEach(function (e) {
+      if (!e) return;
+      if (e.type === 'phase' || e.type === 'turn') { try { LAST_ROLL = null; } catch (err) {} return; }
+      var observable = !keepLog || keepLog(e, prevView);
+      if (e.type === 'battle' && observable) {
+        try { LAST_ROLL = { gid: GAME_ID, line: rollLineOf(e) }; } catch (err) {}
+      }
+      if (FX_SUPPRESS && (e.type === 'battle' || e.type === 'capture')) return;
+      if (keepLog && !observable) return;
+      try { var f = fmtEvent(e, S); if (f) LOG.push(f); } catch (err) {}
+      if (e.type === 'battle' && observable) {
+        try {
+          if (isBotId(e.player)) showBotBattle(e, S);
+          else {
+            DEF_QUEUE.push(prevView && prevView.terr && prevView.terr[e.to] ? prevView.terr[e.to].owner : undefined);
+            showDice(e, S);
+          }
+        } catch (err) {}
+      }
+    });
+    if (LOG.length > 220) LOG = LOG.slice(-220);
+  }
+   
+  function noteOnlineSpoils(fresh, prevView) {
+    var sess = ONLINE_SESSION;
+    if (!sess || !sess.myPid || !S || S.winner) return;
+    var me = sess.myPid;
+    try { if (isBotId(me) || REPLAY_MODE) return; } catch (e) { return; }
+    fresh.forEach(function (e) {
+      if (!e || e.type !== 'elimination' || e.by !== me) return;
+      var key = sess.gameId + ':' + e.player;
+      var shown = spoilsShownSet();
+      if (shown.has(key)) return;
+      shown.add(key); saveSpoilsShown();
+      var cards = [];
+      var nCap = e.cardsCaptured || 0;
+      if (nCap > 0 && prevView) {
+        var before = ((prevView.players || []).find(function (p) { return p.id === me; }) || {}).cards || [];
+        var after = ((S.players || []).find(function (p) { return p.id === me; }) || {}).cards || [];
+        var rest = after.slice();
+        before.forEach(function (c) { var i = rest.indexOf(c); if (i >= 0) rest.splice(i, 1); });
+        cards = rest.slice(0, nCap);
+      }
+      try {
+        if (FX_SUPPRESS) PENDING_ELIM = { e: e, cards: cards };
+        else showElimSpoils(e, cards);
+      } catch (err) {}
+    });
+  }
+   
+  function noteOnlineLuck(fresh, prevView) {
+    var sess = ONLINE_SESSION;
+    if (!sess || !sess.myPid || !sess.luck) return;
+    var me = sess.myPid;
+    fresh.forEach(function (e) {
+      if (!e || e.type !== 'battle') return;
+      var ad = (e.atkRolls || []).length, dd = (e.defRolls || []).length;
+      if (!ad || !dd) return; 
+      var def = prevView && prevView.terr && prevView.terr[e.to] ? prevView.terr[e.to].owner : null;
+      if (e.player !== me && def !== me) return;
+      var dist = roundDist(ad, dd);
+      var varNet = Math.max(0, (dist.eAtk2 - dist.eAtk * dist.eAtk) + (dist.eDef2 - dist.eDef * dist.eDef) - 2 * (dist.eCross - dist.eAtk * dist.eDef));
+      if (e.player === me) sess.luck.net += (dist.eAtk - e.atkLoss) + (e.defLoss - dist.eDef);
+      if (def === me) sess.luck.net += (dist.eDef - e.defLoss) + (e.atkLoss - dist.eAtk);
+      sess.luck.var += varNet;
+      sess.luck.battles++;
+    });
+  }
+   
+  function onlineLuckLedger(pid) {
+    var zero = { net: 0, var: 0, battles: 0 };
+    var sess = ONLINE_SESSION;
+    if (!sess || !sess.myPid || pid !== sess.myPid) return zero;
+    if (!sess.logFromStart) return zero;
+    return sess.luck || zero;
   }
    
    
@@ -7710,7 +7925,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         currentRoom = data; renderRoom(); return;
       }
       ONLINE_GAME_ROW = data.game;
-      ONLINE_SESSION = { gameId: gid, myPid: null, version: viewRow.version, name: data.game.name, lastGameVersion: viewRow.version };
+      ONLINE_SESSION = { gameId: gid, myPid: null, version: viewRow.version, name: data.game.name, lastGameVersion: viewRow.version,
+         
+        logSeen: null, logFromStart: false, luck: { net: 0, var: 0, battles: 0 }, spoilsShown: null };
       if (data.game.version > viewRow.version) pumpRunner(gid); 
       applyViewLive(viewRow, data.seats).then(function () {
         try { GAME_ID++; BOT_RUNNING = false; } catch (e) {}
@@ -8155,7 +8372,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
 
   global.WBW_ONLINE = { enter: enter, routeStashIfSession: routeStashIfSession, showOnline: showOnline, refreshLobby: refreshLobby, renderHomeSection: renderHomeSection, openRoom: openRoom, blitzRound: blitzRound,
     openGame: openGame, routeFromHash: routeFromHash, handleAction: handleAction, sessionActive: sessionActive,
-    leaveSession: leaveSession, noteSignOut: noteSignOut, _session: function () { return ONLINE_SESSION; } };
+    leaveSession: leaveSession, noteSignOut: noteSignOut, luckLedger: onlineLuckLedger, _closeDoorbell: function () { try { doorbellStop(); } catch (e) {   } }, _session: function () { return ONLINE_SESSION; } };
   global.WBW_ONLINE_ACTIVE = sessionActive;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -8313,9 +8530,17 @@ const COMMANDERS = [
 /* (The generals' gender field and the KING/QUEEN victory ending were
    deleted by Tom's ruling of 2026-12-01: the victory line names the
    winner instead — see victoryLine() at showVictory.) */
+/* #24: the fallback initial sits on the general's own colour, so white failed on light colours
+   (1.34:1 on Spice Cadet yellow). Pick whichever of white / near-black reads better; the colour itself is unchanged. */
+const initialInk = col => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(col || '').trim()); if (!m) return '#fff';
+  const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const n = parseInt(m[1], 16), L = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.0538 ? '#fff' : '#120b04'; // 0.0538 = L(#120b04) + 0.05
+};
 const portraitHTML = (c, size) =>
   `<div class="portrait" style="width:${size}px;height:${size}px;background:${safeColor(c.color)}">
-     <span class="initial" style="font-size:${Math.round(size * 0.44)}px;color:#fff">${esc(c.name[0])}</span>
+     <span class="initial" style="font-size:${Math.round(size * 0.44)}px;color:${initialInk(safeColor(c.color))}">${esc(c.name[0])}</span>
      <img src="${assetUri(c.file)}" alt="${esc(c.name)}" onerror="this.remove()">
    </div>`;
 
@@ -8329,7 +8554,7 @@ const MAP_CARDS = [
     flavor: 'The classic chart, exact from the printed board: 42 territories, six continents, escalating cards.' },
   { id: 'europe1560', world: 'medieval', name: 'Europe 1560', tint: '#8a6d3b', playable: false,
     flavor: "Visit the lawless worlds of medieval times where swords are a man's best friend, dragons fly overhead, and you may sleep with a sibling." },
-  { id: 'sectorprimus', world: 'scifi', name: 'Sector Primus', tint: '#5d4a7a', playable: true,
+  { id: 'sectorprimus', world: 'scifi', name: 'Sector Primus', tint: '#5d4a7a', playable: false, // PULLED until it has art (Tom, via reviewer 2026-12-01): renders UNCHARTED; saved Primus wars still resume
     mapFile: 'map-space.json', preset: 'reaches', terr: 85, conts: 7,
     flavor: 'A long time ago in a universe far, far away....' },
   { id: 'antastic', world: 'colony', name: 'Antastic Depths', tint: '#96622e', playable: false,
@@ -8395,6 +8620,109 @@ function embeddedMap(id) {
   if (id === 'crusade' && window.__LOB_MAP) return window.__LOB_MAP;
   return null;
 }
+/* #28 F8 — MAP REFERENCES. Saved wars and replays store mapRef = { id, gen, hash }
+   instead of the whole board (~190 KB each). The board is pinned once per version to a
+   content-addressed store (lob_map_v1__<id>_<gen>_<hash>, LZString); a record never drops
+   its map unless that store write succeeded. Reads accept both shapes. */
+const LS_MAP_PREFIX = 'lob_map_v1__';
+const MAP_HASHES = new WeakMap();
+const STORED_MAPS = {};
+const STORED_KEYS = new Set();
+function mapHash(m) {
+  if (!m || typeof m !== 'object') return null;
+  let h = MAP_HASHES.get(m); if (h) return h;
+  const j = JSON.stringify(m, function (k, v) { return (this === m && k === 'mapGen') ? undefined : v; });
+  let x = 0x811c9dc5;
+  for (let i = 0; i < j.length; i++) { x ^= j.charCodeAt(i); x = Math.imul(x, 16777619); }
+  h = (x >>> 0).toString(36) + '.' + j.length.toString(36);
+  MAP_HASHES.set(m, h); return h;
+}
+function mapStoreKey(ref) { return LS_MAP_PREFIX + ref.id + '_' + ref.gen + '_' + ref.hash; }
+function buildMapFor(id) { // this build's board data for a card id (normalized exactly as ensureMapForCard does)
+  let m = MAP_CACHE[id] || embeddedMap(id);
+  if (!m || !m.territories) return null;
+  normalizeAnchorMap(m);
+  if (!MAP_CACHE[id]) MAP_CACHE[id] = m;
+  return m;
+}
+function storeMap(ref, map) {
+  const key = mapStoreKey(ref);
+  if (STORED_KEYS.has(key)) return true; // cheap path: this session already confirmed/wrote this board (hash is memoised per map object)
+  try { if (localStorage.getItem(key) != null) { STORED_KEYS.add(key); return true; } } catch (e) { return false; }
+  let payload = '';
+  try {
+    const j = JSON.stringify(map);
+    payload = (window.LZString && LZString.compressToUTF16) ? 'u' + LZString.compressToUTF16(j) : 'j' + j;
+    localStorage.setItem(key, payload);
+    STORED_MAPS[key] = map; STORED_KEYS.add(key);
+    return true;
+  } catch (e) { STORAGE_NEED = Math.max(STORAGE_NEED, payload.length || 200000); return false; } // F3: sizes the out-of-space offer
+}
+function loadStoredMap(ref) {
+  const key = mapStoreKey(ref);
+  if (STORED_MAPS[key]) return STORED_MAPS[key];
+  let raw = null; try { raw = localStorage.getItem(key); } catch (e) { return null; }
+  if (!raw) return null;
+  const build = buildMapFor(ref.id);
+  if (build && mapHash(build) === ref.hash) return (STORED_MAPS[key] = build); // identical bytes — keep the build's object identity
+  try {
+    const j = raw[0] === 'u' ? LZString.decompressFromUTF16(raw.slice(1)) : raw.slice(1);
+    const m = j && JSON.parse(j);
+    if (m && mapHash(m) === ref.hash) return (STORED_MAPS[key] = m);
+  } catch (e) { /* undecodable — unresolvable, record left untouched */ }
+  return null;
+}
+function resolveMapRef(ref) {
+  if (!ref || !ref.id || !ref.hash) return null;
+  const sm = loadStoredMap(ref); if (sm) return sm;
+  const m = buildMapFor(ref.id);
+  if (m && mapHash(m) === ref.hash) return m;
+  try { if (window.WBW_MAP_PIN && typeof WBW_MAP_PIN.resolve === 'function') { const pm = WBW_MAP_PIN.resolve(ref); if (pm && mapHash(pm) === ref.hash) return pm; } } catch (e) { /* unresolvable */ }
+  return null;
+}
+/* Cheap: is this board already hashed and confirmed in the map store this session? */
+function mapRefCached(map, gen) {
+  const h = map && MAP_HASHES.get(map); const id = h && cardIdOfMap(map);
+  return !!(id && STORED_KEYS.has(mapStoreKey({ id, gen: map.mapGen != null ? map.mapGen : gen, hash: h })));
+}
+function mapRefFor(map, gen) {
+  const id = map && cardIdOfMap(map); if (!id) return null;
+  const ref = { id, gen: map.mapGen != null ? map.mapGen : gen, hash: mapHash(map) };
+  return storeMap(ref, map) ? ref : null; // never strip a map whose pinned copy is not safely stored
+}
+/* Delete stored boards nothing references any more (no record, replay, backup or
+   other stored value carries their hash). Run after records/replays are removed. */
+function gcStoredMaps() {
+  try {
+    const maps = [], others = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k) continue; (k.indexOf(LS_MAP_PREFIX) === 0 ? maps : others).push(k); }
+    if (!maps.length) return;
+    const vals = others.map(k => localStorage.getItem(k) || '');
+    for (const k of maps) {
+      const hash = k.slice(k.lastIndexOf('_') + 1), needle = '"hash":"' + hash + '"';
+      if (!vals.some(v => v.indexOf(needle) >= 0)) { localStorage.removeItem(k); delete STORED_MAPS[k]; STORED_KEYS.delete(k); }
+    }
+  } catch (e) { /* GC is best-effort; keeping a board is always safe */ }
+}
+/* Records whose board reference this build cannot resolve. They stay stored,
+   untouched; HOME cannot open them. SETTINGS lists them under "Saved data that
+   couldn't be opened" (unopenableKeys, #28 F10), with COPY JSON. A replay is named
+   '<replay store key>#<replay id>'; copyStoredText copies that one entry. */
+function unresolvableMapRefKeys() {
+  const out = [];
+  try {
+    for (const id of loadGamesIndexRaw()) { const r = lsGetSafe(gameKey(id), null); if (r && r.mapRef && r.state && !r.state.map && !resolveMapRef(r.mapRef)) out.push(gameKey(id)); }
+    for (const g of lsGetSafe(LS_FINISHED, [])) if (g && g.mapRef && !g.map && !resolveMapRef(g.mapRef)) out.push(LS_FINISHED + '#' + g.id);
+  } catch (e) { /* noop */ }
+  return out;
+}
+/* Fill in a record's map from its reference (mutates obj; returns false if it cannot). */
+function hydrateMapRef(obj, holder) {
+  if (!obj || !holder || holder.map || !obj.mapRef) return true;
+  const m = resolveMapRef(obj.mapRef); if (!m) return false;
+  holder.map = m; return true;
+}
+
 /* Anchor-only boards (no traced polys) declare their plate size in the data
    (Outer Reaches: 1920x1280). The legacy renderer works in a ~1000-unit frame
    (the classic chart's scale — chip sizes, MIN_SEP and arrow geometry are all
@@ -8686,12 +9014,19 @@ function noteLuck(e, def) {
   if (def && def !== 'neutral' && def !== 'unknown' && !isBotId(def)) { const L = luckOf(def); L.net += (dist.eDef - e.defLoss) + (e.atkLoss - dist.eAtk); L.var += varNet; L.battles++; }
 }
 function luckLine(pid) {
-  const L = LUCK[pid]; if (!L || !L.battles) return '';
+  /* v2.0.16 A3: in an online session the local LUCK ledger is never
+     filled (server games produce no local engine events) — read the
+     online ledger priced off the dealt log instead. WBW_ONLINE's
+     luckLedger collapses to a zero ledger unless this session witnessed
+     the game from its opening view, so a partial history renders as no
+     line at all, never a wrong number. */
+  const L = (window.WBW_ONLINE && WBW_ONLINE.sessionActive() && WBW_ONLINE.luckLedger) ? WBW_ONLINE.luckLedger(pid) : LUCK[pid];
+  if (!L || !L.battles) return '';
   const sig = Math.sqrt(Math.max(0, L.var));
   if (L.battles < 8) return `The dice have barely spoken — ${L.battles} battle${L.battles === 1 ? '' : 's'} is too few to judge a general's luck.`;
-  if (L.net > 0.5) return `The dice ran hot for you — ${L.net.toFixed(1)} armies better than fair across ${L.battles} battles (σ ${sig.toFixed(1)}). The Luck Ledger has it in ink.`;
-  if (L.net < -0.5) return `The dice froze you out — ${Math.abs(L.net).toFixed(1)} armies worse than fair across ${L.battles} battles (σ ${sig.toFixed(1)}). The Luck Ledger remembers, even if the table forgets.`;
-  return `The dice were honest — within a whisper of fair across ${L.battles} battles (σ ${sig.toFixed(1)}). No excuses either way.`;
+  if (L.net > 0.5) return `The dice ran hot for you — ${L.net.toFixed(1)} armies better than fair across ${L.battles} battles (σ ${sig.toFixed(1)}).`;
+  if (L.net < -0.5) return `The dice froze you out — ${Math.abs(L.net).toFixed(1)} armies worse than fair across ${L.battles} battles (σ ${sig.toFixed(1)}).`;
+  return `The dice were honest across ${L.battles} battles (σ ${sig.toFixed(1)}). No excuses either way.`;
 }
 function foldLuckCareer() {
   if (LUCK_FOLDED) return;
@@ -8850,10 +9185,13 @@ function showScreen(id) {
   $('game-screen').classList.add('hidden');
   document.body.classList.remove('noscroll');
   window.scrollTo(0, 0);
+  if (id === 'screen-home' || id === 'screen-modes') DAILY_PENDING = false; // HOME / the modes menu leave the Daily War flow (A2)
   if (id === 'screen-modes') { BACK_TO = 'modes'; renderDailyTile(); }
   if (id === 'screen-home') { BACK_TO = 'home'; renderHome(); }
   if (id === 'screen-debrief') renderDebrief();
   if (id === 'screen-appsettings' || id === 'screen-tournament' || id === 'screen-profile') setBackTarget(id);
+  if (id === 'screen-appsettings') renderUnopenableData(); // v2.0.16 (reviewer-integration port)
+  if (id === 'screen-settings') syncCouncil(); // THE DAILY WAR's council hides its fake-live controls
   if (id !== 'screen-home') stopHomeClock();
   if (id === 'screen-home' || id === 'screen-title') applyBoardMusic(false); // menus always carry the main theme
 }
@@ -9026,13 +9364,13 @@ function selectSub() {
   // THE DAILY WAR names itself (A2) — the select screen never calls it QUICKPLAY.
   if (DAILY_PENDING) {
     title.textContent = 'THE DAILY WAR';
-    el.textContent = 'One war a day — the same war for every general. Fixed terms below; first attempt counts.';
+    el.textContent = '';
   } else if (MODE === 'quick') {
     title.textContent = 'QUICKPLAY';
-    el.textContent = 'Claim your general. Bots fill the rest of the table.';
+    el.textContent = '';
   } else if (MODE === 'pass') {
     title.textContent = 'LOCAL MODE';
-    el.textContent = 'Generals are claimed in order: Player 1, Player 2, … Bots fill the remaining seats.';
+    el.textContent = 'Generals are claimed in order: Player 1, Player 2, …';
   } else {
     title.textContent = 'ONLINE MODE';
     el.textContent = 'Claim your general. The rest of the table is filled by bots; wars with friends run by invite link.';
@@ -9059,7 +9397,7 @@ function renderSelect() {
   }
   // the single action under the stage: CLAIM for an untaken general, or the way onward
   const btn = $('btn-confirm');
-  if (done) { btn.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'CONTINUE TO GALAXY MAP'; }
+  if (done) { btn.classList.remove('hidden'); btn.disabled = false; btn.textContent = DAILY_PENDING ? 'CONTINUE TO WAR COUNCIL' : 'CONTINUE TO GALAXY MAP'; } // the Daily's board is fixed: straight to the War Council
   else if (focused && fClaim < 0) { btn.classList.remove('hidden'); btn.disabled = false; btn.textContent = `CLAIM ${focused.name.toUpperCase()}`; }
   else btn.classList.add('hidden');
   // the portrait grid: portraits ONLY — no letters on an unclaimed slot (FLOW:
@@ -9098,15 +9436,41 @@ function renderSelect() {
   $('sel-controls').classList.toggle('locked', daily);
   ['tot-minus', 'tot-plus', 'hum-minus', 'hum-plus'].forEach(id => { $(id).disabled = daily; });
   document.querySelectorAll('#diff-row .diff-btn').forEach(b => { b.disabled = daily; });
+  ['diff-row', 'tot-minus', 'hum-minus'].forEach(id => { const row = $(id) && $(id).closest('.rowline'); if (row) row.classList.toggle('hidden', daily); }); // Tom 2026-12-01: fixed Daily terms are HIDDEN, not shown as options
+  if (daily) $('daily-terms').textContent = dailyTermsText();
 }
 function confirmSelect() {
-  if (CLAIMS.length >= HUMANS) { finalizeRoster(); showScreen('screen-galaxy'); renderLineups(); return; }
+  if (CLAIMS.length >= HUMANS) {
+    finalizeRoster();
+    if (DAILY_PENDING) {
+      (async () => {
+        const card = dailyCard(); SEL_MAP_CARD = card.id;
+        if (!(await ensureMapForCard(card))) return; // load failed: the toast says so; the screen does not advance
+        const preset = PRESETS[card.preset] ? card.preset : 'classic';
+        markPreset(preset); fillSettingsForm(PRESETS[preset].s);
+        renderLineups(); showScreen('screen-settings');
+      })();
+      return;
+    }
+    showScreen('screen-galaxy'); renderLineups(); return;
+  }
   if (FOCUS == null || claimedCi(FOCUS) >= 0) return; // a claimed general is unselectable — one general, one player
   CLAIMS.push({ ci: FOCUS, name: claimNameFor(FOCUS, CLAIMS.length) });
   FOCUS = null; // the next claim starts neutral too — nothing is ever pre-chosen
   renderSelect();
 }
 function finalizeRoster(humanFirst) {
+  if (DAILY_PENDING) {
+    // THE DAILY WAR: bot general + seating come from the date seed — identical for every general
+    const rnd = dailyRng(), human = CLAIMS[0];
+    const order = seededShuffle(COMMANDERS.map((c, i) => i), rnd).filter(ci => ci !== human.ci);
+    const bots = order.slice(0, DAILY_SEATS - 1);
+    const humanSeat = Math.floor(rnd() * DAILY_SEATS);
+    const seats = bots.map(ci => ({ name: COMMANDERS[ci].name, color: COMMANDERS[ci].color, commanderIdx: ci, isBot: true }));
+    seats.splice(humanSeat, 0, { name: human.name || COMMANDERS[human.ci].name, color: COMMANDERS[human.ci].color, commanderIdx: human.ci, isBot: false });
+    FINAL_PLAYERS = seats.map((p, i) => Object.assign(p, { id: 'p' + (i + 1) }));
+    return;
+  }
   const used = new Set(CLAIMS.map(c => c.ci));
   const free = shuffle(COMMANDERS.map((c, i) => i).filter(i => !used.has(i)));
   const botsNeeded = TOTAL - CLAIMS.length;
@@ -9154,6 +9518,7 @@ function buildGalaxy() {
   el('path', { d: 'M 30 580 Q 190 520 400 341', fill: 'none', stroke: '#f0c75e', 'stroke-width': 2.6, 'stroke-linecap': 'round', class: 'travel-path', opacity: 0.85 });
 }
 function openWorldSheet(key) {
+  const wsx = $('ws-x'); if (wsx) wsx.onclick = () => closeWorldSheet(); // ux-minors: the sheet carries its own ×
   SEL_WORLD = key;
   const w = WORLDS[key]; if (!w) return;
   document.querySelectorAll('.world-node').forEach(n => n.classList.toggle('sel', n.dataset.world === key));
@@ -9228,7 +9593,7 @@ function renderMapCards() {
         ${art ? `<img src="${art}" alt="" onerror="this.remove()">` : ''}
       </div>
       <div class="name-plate">${esc(c.name)}</div>
-      <div class="card-sub">${c.playable ? `${c.terr} territories · ${c.conts} continents · 2–10 players` : 'Uncharted.'}</div>
+      <div class="card-sub">${c.playable ? `${c.terr} territories · ${c.conts} continents · 2–10 players` : ''}</div>
     </button>`; }).join('') || '<div style="color:var(--cream-dim)">No maps in this category yet.</div>';
   document.querySelectorAll('[data-mapcard]').forEach(b => b.addEventListener('click', () => { SEL_MAP_CARD = b.dataset.mapcard; renderMapCards(); }));
   renderMapBar();
@@ -9246,7 +9611,7 @@ function renderMapBar() {
 
 /* ---------------- settings (War Ledger) ---------------- */
 const PRESETS = {
-  cc: { label: 'Colossal Crusade — the verified CC panel', short: 'Colossal Crusade preset', s: { fog: 'medium', history: false, cardValues: [5], handLimit: 5, cardCapture: true, reserveCapture: true, elimBonus: 10, maxReserves: 15, incomeDivisor: 3, incomeMin: 5, fortifyCount: 3, fortifyType: 'bordered', backToAttack: false } },
+  cc: { label: 'Colossal Crusade', short: 'Colossal Crusade preset', s: { fog: 'medium', history: false, cardValues: [5], handLimit: 5, cardCapture: true, reserveCapture: true, elimBonus: 10, maxReserves: 15, incomeDivisor: 3, incomeMin: 5, fortifyCount: 3, fortifyType: 'bordered', backToAttack: false } },
   classic: { label: 'Classic — open board, escalating cards, one fortify, back-to-attack ON', short: 'Classic preset', s: { fog: 'none', history: false, cardValues: [4, 6, 8, 10, 12, 15, 20, 25, 30, 35, 40], handLimit: 5, cardCapture: true, reserveCapture: false, elimBonus: 0, maxReserves: null, incomeDivisor: 3, incomeMin: 3, fortifyCount: 1, fortifyType: 'bordered', backToAttack: true } },
   /* WARFARE (boards lane, 2026-11-30): the classic chart's own terms. The card
      ladder is the board data's own (map-warfare-geo.json card_sets: 4,6,8,10,
@@ -9272,6 +9637,14 @@ function fillSettingsForm(s) {
   $('set-incomemin').value = s.incomeMin;
   $('set-fortifycount').value = s.fortifyCount;
   $('set-backtoattack').checked = !!s.backToAttack;
+}
+/* THE DAILY WAR's War Council (A2): startGame fixes the Daily's rules, name and board, so the council shows no
+   control for them — the fixed terms line, the lineup and START only. Derived from DAILY_PENDING on every visit. */
+function syncCouncil() {
+  const daily = !!DAILY_PENDING;
+  $('screen-settings').classList.toggle('daily-council', daily);
+  $('council-terms').classList.toggle('hidden', !daily);
+  $('council-terms').textContent = daily ? dailyTermsText() : '';
 }
 function markPreset(name) {
   curPreset = name;
@@ -9315,20 +9688,22 @@ function startGame(settingsOverride) {
   let settings = settingsOverride ? JSON.parse(JSON.stringify(settingsOverride)) : readSettingsForm();
   // THE DAILY WAR: the setup and the seed are fixed by the date — the War Council's
   // form never gets a say, so every general who fights today fights the identical war.
-  GAME_IS_DAILY = DAILY_PENDING;
+  GAME_IS_DAILY = DAILY_PENDING; GAME_DAILY_DATE = DAILY_PENDING ? dailyDateStr() : null;
+  if (DAILY_PENDING && CUR_MAP_ID !== DAILY_MAP_ID) { $('settings-msg').textContent = 'The map has not loaded yet — one moment…'; GAME_IS_DAILY = false; return; }
   if (DAILY_PENDING) {
-    settings = JSON.parse(JSON.stringify(PRESETS.classic.s));
+    settings = JSON.parse(JSON.stringify((PRESETS[(dailyCard() || {}).preset] || PRESETS.classic).s));
     BOT_DIFF = 'KNIGHT'; // the Daily's terms are fixed — UI and engine can never disagree (A2)
     document.querySelectorAll('#diff-row .diff-btn').forEach(x => x.classList.toggle('on', x.dataset.diff === 'KNIGHT'));
     DAILY_PENDING = false;
   }
-  if (!settingsOverride) GAME_NAME = $('set-gamename').value.trim() || GAME_NAME || `${mapDisplayName()} — ${new Date().toLocaleDateString()}`;
+  if (!settingsOverride && !GAME_IS_DAILY) GAME_NAME = $('set-gamename').value.trim() || GAME_NAME || `${mapDisplayName()} — ${new Date().toLocaleDateString()}`;
   else if (!GAME_NAME) GAME_NAME = `${mapDisplayName()} — ${new Date().toLocaleDateString()}`;
   TURN_STARTED_AT = Date.now(); VACATION = {};
   const players = FINAL_PLAYERS.map(p => ({ id: p.id, name: p.name, color: p.color }));
   PLAYER_META = {}; FINAL_PLAYERS.forEach(p => { PLAYER_META[p.id] = { commanderIdx: p.commanderIdx, isBot: p.isBot }; });
   const seed = GAME_IS_DAILY ? dailySeedFor(dailyDateStr()) : Math.floor(Math.random() * 1e9);
   GAME_SEED = seed; GAME_PLAYERS_SNAP = JSON.parse(JSON.stringify(FINAL_PLAYERS)); GAME_SETTINGS_SNAP = JSON.parse(JSON.stringify(settings));
+  if (!GAME_IS_DAILY) { PROFILE.lastSetup = { players: GAME_PLAYERS_SNAP, settings: GAME_SETTINGS_SNAP, mapId: CUR_MAP_ID, mode: MODE, botDiff: BOT_DIFF, at: Date.now() }; saveProfile(); } // v2.0.16 REMATCH: SAME RULES (reviewer-integration port)
   LOCAL_GAME = true; REPLAY_SAVED = false; ACTION_LOG = [];
   try { S = ENGINE.createGame(MAP, players, settings, seed); }
   catch (e) { $('settings-msg').textContent = 'The engine refused this war: ' + e.message; return; }
@@ -9355,9 +9730,6 @@ function enterBoard() {
   if (chatGateOnline() && DRAWER_OPEN === 'chat') closeDrawer();
   $('game-title').textContent = GAME_NAME ? `${GAME_NAME}` : '';
   $('link-panel-title').textContent = MODE === 'online' ? 'Play-by-link — your move, then send it on' : 'Play-by-link';
-  $('link-panel-blurb').textContent = MODE === 'online'
-    ? 'When your turn is done, copy the link and send it to the next general. Their board wakes up exactly where you left it.'
-    : 'Finished your turn? Copy the link and send it to the next general — their board updates from it.';
   openView(); // every game opens at RESET VIEW (Tom's ruling, 2026-11-30) — see openView()
   /* Item 4 addendum (Tom, 2026-11-30, refined): the TABLE's default state at
      game open. The player's own open/closed choice persists per device
@@ -9989,12 +10361,10 @@ function applyViewBox() {
 function coverView(b) {
   const svg = $('board'); const r = svg ? svg.getBoundingClientRect() : null;
   if (!r || r.width < 10 || r.height < 10) return { x: b.x, y: b.y, w: b.w, h: b.h };
-  if (flowOn()) { // portrait flow: the box is sized from the view (flowBox), so "cover" = fill the screen-height cap
-    const cap = flowCap(); if (cap <= 0) return { x: b.x, y: b.y, w: b.w, h: b.h };
-    const w = Math.min(BASE_VB.w, b.w, b.h * r.width / cap);
-    const h = Math.min(w * cap / r.width, BASE_VB.h);
-    return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
-  }
+  /* M4 (2026-12-01): the portrait board box is flex-sized to the full region
+     (index.html M4 block), so the one rect formula serves every orientation —
+     the old flow branch sized the box from the view via flowCap, which is
+     what let full-fit sit in a short natural-aspect region. */
   const a = r.width / r.height, ba = b.w / b.h;
   let w, h;
   if (a < ba) { h = b.h; w = b.h * a; } else { w = b.w; h = b.w / a; }
@@ -10017,7 +10387,20 @@ let VIEW_MODE = 'contain';
 function containView(b) {
   const svg = $('board'); const r = svg ? svg.getBoundingClientRect() : null;
   if (!r || r.width < 10 || r.height < 10) return { x: b.x, y: b.y, w: b.w, h: b.h };
-  if (flowOn()) return { x: b.x, y: b.y, w: b.w, h: b.h };
+  if (flowOn()) {
+    /* M4 FULL-FIT MUST FILL (Tom, 2026-12-01, supersedes the v2.0.4 portrait
+       natural-aspect full-fit for the phone): at full-fit the board region
+       takes ALL the height between the turn bar and the pinned bottom
+       section, and the map scales to FILL it — the cover framing against
+       the flexed board box. A wide board in a tall region fills by height
+       and crops the flanks (pan/zoom are detail choices, never the layout
+       fix); a tall board fills by width. Desktop/landscape contain below
+       is unchanged. */
+    const a = r.width / r.height, ba = b.w / b.h;
+    let w, h;
+    if (a < ba) { h = b.h; w = b.h * a; } else { w = b.w; h = b.w / a; }
+    return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
+  }
   const a = r.width / r.height, ba = b.w / b.h;
   let w, h;
   if (a > ba) { w = b.h * a; h = b.h; } else { w = b.w; h = b.w / a; }
@@ -10056,27 +10439,17 @@ function flowCap() {
    as tall as their natural aspect; zoomed-in views stop growing at the cap (the page below scrolls). Returns false while hidden. */
 function flowBox() {
   const svg = $('board'); if (!svg || !viewBox) return false;
-  if (svg.__camHold) {
-    // CAMERA HOLD (zoom-strobe fix, Tom 2026-11-30 19:18): a board gesture or wheel burst owns the
-    // camera. Run the SAME state maths (same hpx rounding, same derived h) but write NO layout: the
-    // board element's box stays frozen for the whole gesture, so its raster surface is never resized
-    // mid-gesture — the per-frame surface resize + full reflow was the strobe (measured: 17 height
-    // writes + 64 flowBox calls in one 1.1s pinch, presented frames collapsed to ~15fps while rAF
-    // ticked at 60). flowCap is invariant to the svg's own height (it subtracts it back out of the
-    // panel height), so h lands bit-identical to the un-held path. The gesture's commit
-    // (wireBoardGestures holdOff) clears the hold and calls applyViewBox once, which runs this
-    // function un-held and writes the final height exactly once.
-    const W = svg.getBoundingClientRect().width, cap = flowCap(); if (W < 10 || cap <= 0) return false;
-    viewBox.w = Math.min(viewBox.w, BASE_VB.w);
-    const hpx = Math.round(Math.min(cap, W * BASE_VB.h / viewBox.w));
-    viewBox.h = viewBox.w * hpx / W;
-    return true;
-  }
-  const W = svg.getBoundingClientRect().width, cap = flowCap(); if (W < 10 || cap <= 0) return false;
+  /* M4 (2026-12-01): the portrait board box is FLEX-sized (index.html M4
+     block) — it is exactly the region between the turn bar and the pinned
+     bottom section, in every state. flowBox therefore never writes layout
+     at all now: the window's height derives from the box the flex layout
+     already gave the svg. This also retires the CAMERA HOLD split path —
+     its whole purpose was avoiding per-frame height writes mid-gesture,
+     and there are no height writes left to avoid; the gesture maths below
+     is the same derivation the hold used to mirror. */
+  const r = svg.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return false;
   viewBox.w = Math.min(viewBox.w, BASE_VB.w);
-  const hpx = Math.round(Math.min(cap, W * BASE_VB.h / viewBox.w));
-  svg.style.height = hpx + 'px';
-  viewBox.h = viewBox.w * hpx / W;
+  viewBox.h = viewBox.w * r.height / r.width;
   return true;
 }
 /* EVERY game opens at RESET VIEW (Tom's ruling, 2026-11-30: "Game should start at reset view" —
@@ -10142,13 +10515,16 @@ function zoomBy(f, px, py) {
   VIEW_FITTED = false;
   const cx = px != null ? px : viewBox.x + viewBox.w / 2, cy = py != null ? py : viewBox.y + viewBox.h / 2;
   if (flowOn()) {
-    // portrait flow: zooming OUT stops at the FULL-FIT (board width = screen width, natural height) — that is the minimum zoom.
-    // The anchor keeps its fractional place in the box as the box itself grows/shrinks with the view.
+    // portrait flow: zooming OUT stops at the FULL-FIT — since M4 that is the
+    // FILL framing (fittedView), whose width is the widest window that still
+    // fills the region; zooming out past it would re-open the short-region
+    // layout Tom ruled out. The anchor keeps its fractional place in the box.
     const fx = (cx - viewBox.x) / viewBox.w, fy = (cy - viewBox.y) / viewBox.h;
-    viewBox.w = clamp(viewBox.w * f, 130, BASE_VB.w); flowBox();
+    const maxW = Math.max(130, fittedView().w);
+    viewBox.w = clamp(viewBox.w * f, 130, maxW); flowBox();
     viewBox.x = cx - fx * viewBox.w; viewBox.y = cy - fy * viewBox.h;
     clampView(); applyViewBox();
-    if (viewBox.w >= BASE_VB.w - 0.5) { VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = fittedView(); applyViewBox(); } // landed on the full-fit
+    if (viewBox.w >= maxW - 0.5) { VIEW_MODE = 'contain'; VIEW_FITTED = true; viewBox = fittedView(); applyViewBox(); } // landed on the full-fit
     return;
   }
   // zooming out stops at the active fitted view (cover or contain, per VIEW_MODE)
@@ -10391,6 +10767,13 @@ let PASS_OPEN = false, BOT_RUNNING = false;
 let LAST_HUMAN_VIEWER = null; // Item 24 root cause (reviewer browser gate PR #10): the seat the local human views as
 function viewerId() {
   if (!S) return null;
+  /* Online (Tom playtest, 2026-12-01): the viewer is ALWAYS this account's own
+     seat. The hot-seat logic below (viewer = the current human) made a WAITING
+     viewer's hand strip + Cards (n) read the MOVER's player entry — which in
+     the waiting viewer's dealt view carries cardCount, never the cards array —
+     so a viewer holding 4 cards saw "CARDS (0)" and no hand strip on the
+     opponent's turn. PROFILE_PID is this account's seat (applyView stamps it). */
+  if (window.WBW_ONLINE && WBW_ONLINE.sessionActive() && PROFILE_PID && S.players.some(p => p.id === PROFILE_PID)) return PROFILE_PID;
   const cur = curId(S);
   if (!isBotId(cur)) { LAST_HUMAN_VIEWER = cur; return cur; }
   const human = S.players.find(p => !isBotId(p.id) && p.alive);
@@ -10638,7 +11021,7 @@ function refresh() {
     : (set && !tradeWindowOpen()) ? 'Sets can be traded at turn start, or when a capture puts you over the hand limit.'
     : 'No set yet — a set is three of a kind, A + B + C, or a wild.');
   if (tradeReady) CARDS_BADGE = true;
-  if (tradeReady && !SET_READY_NOTIFIED) { SET_READY_NOTIFIED = true; toast(`Set complete — CARD SET is worth ${S.settings.cardValues[Math.min(S.tradesUsed, S.settings.cardValues.length - 1)]} units.`); }
+  if (tradeReady && !SET_READY_NOTIFIED) { SET_READY_NOTIFIED = true; toast(`Set complete — CARD SET is worth ${ENGINE.tradeValue(S)} units.`); } // the engine's tradeValue (ladder step included) — one source of truth
   if (!set) SET_READY_NOTIFIED = false;
   updateCardsBadge();
   $('trade-hint').textContent = set ? `Set ready — worth ${S.settings.cardValues[Math.min(S.tradesUsed, S.settings.cardValues.length - 1)]} units.` : 'A set is three of a kind, A + B + C, or a wild.';
@@ -10937,7 +11320,13 @@ function renderPlayerTable() {
        the plaque only; the table still drew coloured text on brown, so most
        players had no plate at all. The reviewer's acceptance check samples
        every player, not just the mover.) */
-    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b class="pt-name" style="background:${safeColor(p.color)};color:${plateTextColor(p.color)}">${esc(p.name)}</b><span>${known ? cardCountOf(p) : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
+    /* Player table letters (Tom, 2026-12-01): the viewer's OWN row — and teammates'
+       rows in team games (shared-info ruling) — show the hand's letters after the
+       count: 4 (ABBC), ★ for a wild. Opponents stay count-only: their entries in
+       a dealt view carry no cards array, and the gate is the array's presence. */
+    const handLetters = (p.id === viewer || team.has(p.id)) && Array.isArray(p.cards) && p.cards.length
+      ? ' (' + p.cards.map(c => c === 'W' ? '★' : c).join('') + ')' : '';
+    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b class="pt-name" style="background:${safeColor(p.color)};color:${plateTextColor(p.color)}">${esc(p.name)}</b><span>${known ? cardCountOf(p) + handLetters : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
   });
   if (rows === PT_LAST) return;
   PT_LAST = rows;
@@ -10982,6 +11371,7 @@ function hintText() {
   const roll = lastRollLine();
   if (MOVE_PANEL && MOVE_PANEL.kind === 'transfer') return 'Choose how many more move in — 0 keeps only the occupying force.';
   if (roll) return roll;
+  if (REPLAY_MODE) return ''; // #24: the live-turn instructions mean nothing in a replay
   if (isBotId(cid)) return 'Bot turn — watch the board.';
   /* Ship-gate Fix 1 (2026-12-01): online, a non-turn viewer gets the
      WAITING form — never the actionable phase hints below (they are the
@@ -10994,10 +11384,10 @@ function hintText() {
   if (S.phase === 'place' || (S.phase === 'attack' && S.toPlace > 0)) {
     const amt = PLACE_INC === 'ALL' ? 'all remaining' : PLACE_INC;
     const staged = draftTotal();
-    return `Click your territory to stage ${amt} at a time${staged ? ` — ${staged} staged` : ''}. Apply when ready. ${draftRemaining()} to place.`;
+    return `Tap your territory to stage ${amt} at a time${staged ? ` — ${staged} staged` : ''}. Apply when ready. ${draftRemaining()} to place.`;
   }
-  if (S.phase === 'attack') return FANOUT ? `Attacking from ${terrName(FANOUT.from)} to...` : 'Click one of your territories (2+ units) — arrows show every target. Then tap the target.';
-  if (S.phase === 'fortify') return FANOUT ? `Fortify from ${terrName(FANOUT.from)} to...` : 'Click one of your territories — arrows show where it can fortify to. Then tap the destination.';
+  if (S.phase === 'attack') return FANOUT ? `Attacking from ${terrName(FANOUT.from)} to...` : 'Tap one of your territories (2+ units) — arrows show every target. Then tap the target.';
+  if (S.phase === 'fortify') return FANOUT ? `Fortify from ${terrName(FANOUT.from)} to...` : 'Tap one of your territories — arrows show where it can fortify to. Then tap the destination.';
   return '';
 }
 /* ---------------- the price of a battle (audit2 #3 — GAME-DESIGN B2) ----------------
@@ -11295,9 +11685,7 @@ function renderMovePanel() {
         const a = f.units, d = vc.units;
         const p = Math.round(captureProb(a, d) * 100);
         oddsHtml = `<div style="margin-top:5px;border-top:1px dotted #5d4a1e;padding-top:5px">${a}v${d} = <b style="color:var(--gold-hi)">${p}%</b> odds</div>`;
-      } else {
-        oddsHtml = `<div style="margin-top:5px;border-top:1px dotted #5d4a1e;padding-top:5px">Their strength is hidden in the mist — no honest price exists. Probe, or pay blind.</div>`;
-      }
+      } // fogged strength: no odds row shows at all (REMOVED-LINES #114)
     }
     /* Continent hold-progress is NOT in this panel (Tom 2026-11-30 06:56:
        "way too much info"). It lives in the Continents section of the TABLE
@@ -11312,8 +11700,7 @@ function renderMovePanel() {
         <select id="mp-multi" aria-label="Multi attack rounds">${mopts}</select>
         <button class="gold-btn" id="mp-push" title="Blitz until it falls, then choose the move-in">A</button>
         <button class="gold-btn" id="mp-blitz" title="Push all forward">T</button>
-      </div>
-      <div class="mp-foot">Default: D6 vs D6</div>`;
+      </div>`;
     body.querySelectorAll('[data-dice]').forEach(b => b.addEventListener('click', () => resolveAttack(+b.dataset.dice)));
     const msel = body.querySelector('#mp-multi');
     if (msel) msel.addEventListener('change', () => { const v = msel.value; mp.multi = v === 'inf' ? Infinity : (parseInt(v, 10) || 2); resolveAttack('M'); });
@@ -11486,6 +11873,7 @@ function canCompleteSet(selVals, hand) {
   return found;
 }
 function openTradeScreen(forced) {
+  if (S && S.winner) return; // v2.0.16 war-end overlay guard (reviewer-integration port): the end screen owns the finish
   TRADE_UI = { forced: !!forced, sel: [] };
   $('trade-overlay').classList.remove('hidden');
   renderTradeScreen();
@@ -11506,6 +11894,10 @@ function renderTradeScreen() {
     return `<span class="trade-pick${dead ? ' dead' : ''}" data-ti="${i}">${cardChipHtml(c)}<span class="trade-cap">${esc(TRADE_CAP[c] || c)}</span></span>`;
   }).join('');
   $('trade-cards').querySelectorAll('[data-ti]').forEach(el => el.addEventListener('click', () => tradeToggle(+el.dataset.ti)));
+  /* CARD TRADE LOOKAHEAD (Tom, 2026-12-01): the next several trade-in values from this game's
+     current position — visibility only, no rules change. Every value comes from the engine's own
+     tradeValue() at an offset trade counter, so the schedule has exactly one source of truth. */
+  $('trade-lookahead').textContent = 'Next trades: ' + [0, 1, 2, 3, 4].map(k => ENGINE.tradeValue({ settings: S.settings, tradesUsed: (S.tradesUsed || 0) + k })).join(' · ');
   const ro = $('trade-readout'), cf = $('btn-trade-confirm');
   if (sel.length === 3 && ENGINE.isValidSet(selVals, hand)) {
     ro.innerHTML = `Set — worth <b>${ENGINE.tradeValue(S)}</b> units.`;
@@ -11611,6 +12003,7 @@ function maybeTradeScreen() {
    own numbers) + the victim's hand read from the PRE-action state. Nothing is logged,
    announced, or shown to anyone else — eliminations are never announced (canon). */
 function showElimSpoils(e, victimCards) {
+  if (S && S.winner) { PENDING_ELIM = null; return; } // v2.0.16 war-end overlay guard (reviewer-integration port)
   ELIM_VICTIM_FOR = null; // this render is the eliminator's variant
   $('btn-elim-close').textContent = 'Back to the war';
   const victim = (S.players || []).find(p => p.id === e.player);
@@ -11828,7 +12221,7 @@ function openPass(pid) {
   const p = playerById(S, pid); const cmd = cmdOf(pid);
   $('pass-portrait').innerHTML = cmd ? portraitHTML(cmd, 92) : '';
   $('pass-title').innerHTML = `Pass to <span class="pass-name">${esc(p ? p.name : pid)}</span>`; // item 12 sweep: a headline name never wraps mid-name
-  $('pass-sub').textContent = `The painted mist hides the board. ${cmd ? cmd.name : ''} — your lands await your orders.`;
+
   $('pass-overlay').classList.remove('hidden');
 }
 function maybePassScreen(initial) {
@@ -11888,7 +12281,7 @@ function endHash() {
 const VICTORY_TITLES = [
   w => victoryLine(w),
   () => 'YOU HAVE CONQUERED, GENERAL. NEXT STOP, DISNEY WORLD.',
-  w => 'GENERAL ' + hailName(w) + ' YOU MAY EMIT A SUSPICIOUS ODOR, BUT YOU ARE A WINNER, AND WE ARE ALL PROUD OF YOU.',
+  w => 'GENERAL ' + hailName(w) + ', YOU MAY EMIT A SUSPICIOUS ODOR, BUT YOU ARE A WINNER, AND WE ARE ALL PROUD OF YOU.',
   w => 'GENERAL ' + hailName(w) + ' - CONGRATS, THIS PROVES THAT EVEN A BROKEN CLOCK IS RIGHT TWICE A DAY.',
   w => 'THE MAP IS ONE COLOR. THAT COLOR IS ' + hailName(w) + '.',
 ];
@@ -11910,6 +12303,11 @@ function fitVictoryTitle(el) {
   while (fs > 16 && el.scrollHeight > fs * 1.35 * 3 + 2) { fs -= 2; el.style.fontSize = fs + 'px'; }
 }
 function showVictory() {
+  /* v2.0.16 war-end overlay guard (reviewer-integration port): no spoils,
+     trade or defeat overlay may sit on top of the victory screen. */
+  ELIM_UI = false; PENDING_ELIM = null;
+  ['elim-overlay', 'trade-overlay', 'defeat-overlay'].forEach(id => { try { $(id).classList.add('hidden'); } catch (e) {} });
+  try { clearMoveState(); } catch (e) {}
   clearActiveSave(); // the war is history now — the replay system owns its memory
   recordGameResult();
   saveFinishedGame();
@@ -11963,7 +12361,7 @@ function showWarEnd() {
    title + sub-line explicitly — a screen never inherits the previous
    screen's words. Solo forms are the overlay's locked defaults. */
 const DEFEAT_TITLE_SOLO = 'YOU HAVE LOST THE BATTLE, GENERAL.';
-const DEFEAT_SUB_SOLO = 'Your lands have fallen. The war continues without you — you may keep watching.';
+const DEFEAT_SUB_SOLO = ''; // REMOVED-LINES #111: no sub-line under the defeat title
 function setDefeatHead(title, sub) { $('defeat-title').textContent = title; $('defeat-sub').textContent = sub; }
 
 /* The hot-seat defeat (Tom's ruling, 2026-12-01): several generals share
@@ -12142,8 +12540,8 @@ const LS_ACTIVE = 'lob_active_v1';
    single-slot key ('lob_active_v1') and its append-only siblings
    ('lob_active_v1__parked', 'lob_active_v1__parked_<ts>') are migrated into
    the store exactly once by ensureGamesMigrated(). */
-const LS_GAMES = 'lob_games_v2';
-const LS_GAME_PREFIX = 'lob_game_v2__';
+let LS_GAMES = 'lob_games_v2'; // #28 F7: per-account (setAccountScope)
+let LS_GAME_PREFIX = 'lob_game_v2__'; // #28 F7
 const LS_PARKED = 'lob_active_v1__parked';
 let CUR_SAVE_ID = null;
 /* #28 F2: the record's write revision this tab last loaded or wrote. A stored
@@ -12176,12 +12574,13 @@ function loadGamesIndex() {
   ensureGamesMigrated();
   return loadGamesIndexRaw();
 }
-function saveGamesIndex(ids) { try { localStorage.setItem(LS_GAMES, JSON.stringify(ids)); } catch (e) { /* storage blocked */ } scheduleBundleSync(); }
-function indexGame(id) { const ids = loadGamesIndex(); if (!ids.includes(id)) { ids.push(id); saveGamesIndex(ids); } }
+function saveGamesIndex(ids) { return lsSet(LS_GAMES, ids); } // v2.0.16 F3 port: reports success like the branch
+function indexGame(id) { const ids = loadGamesIndex(); if (!ids.includes(id)) { ids.push(id); return saveGamesIndex(ids); } return true; }
 function removeGame(id) {
   try { localStorage.removeItem(gameKey(id)); } catch (e) { /* noop */ }
   const ids = loadGamesIndex().filter(x => x !== id);
   saveGamesIndex(ids);
+  gcStoredMaps(); // #28 F8: a board no record or replay references any more leaves the store
 }
 /* Legacy migration, run at every store entry point: the legacy active record
    and every legacy parked record become store entries (unfinished, parseable
@@ -12252,12 +12651,57 @@ function loadGamesIndexRaw() {
 /* Read one war's record, applying the standing per-record hygiene: finished
    wars leave the list (the replay system owns their memory) and a record
    from a retired board generation is retired, never resumed. */
-function loadGameSave(id) {
+/* v2.0.16 (reviewer-integration port, adapted): saved data this build
+   couldn't open — legacy active-slot keys and corrupt-backup keys — is
+   listed in app settings with a COPY SAVE DATA button per key, so a
+   stranded war is never silently unreachable. The branch's second half
+   (unresolvableMapRefKeys) is NOT ported: it belongs to the mapRef
+   storage system (PR #31) that this tree does not have — records here
+   embed their maps, so no record can carry an unresolvable reference. */
+function unopenableKeys() {
+  ensureGamesMigrated();
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.indexOf(LS_ACTIVE) === 0 || k.indexOf('__backup') > 0)) out.push(k);
+    }
+  } catch (e) { /* storage unavailable */ }
+  for (const k of unresolvableMapRefKeys()) if (out.indexOf(k) < 0) out.push(k); // #28 F8: wars/replays whose board this build cannot resolve
+  return out.sort();
+}
+function renderUnopenableData() {
+  const grid = document.querySelector('#screen-appsettings .form-grid'); if (!grid) return;
+  let box = $('unopenable-fld');
+  if (!box) {
+    box = document.createElement('div'); box.className = 'fld'; box.id = 'unopenable-fld'; grid.appendChild(box);
+    box.addEventListener('click', e => { const b = e.target.closest('[data-export-key]'); if (b) copyStoredText(b.dataset.exportKey); });
+  }
+  const keys = unopenableKeys();
+  box.classList.toggle('hidden', !keys.length);
+  box.innerHTML = keys.length ? '<label>SAVED DATA THAT COULDN\'T BE OPENED</label>' + keys.map(k =>
+    `<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-size:13px">${esc(k)}</span><button class="ghost-btn" data-export-key="${esc(k)}">COPY SAVE DATA</button></div>`).join('') : '';
+}
+function recordMapGen(map, gen) { return (map && map.mapGen != null) ? map.mapGen : gen; }
+function loadGameSave(id, withGone) {
   ensureGamesMigrated();
   const s = lsGet(gameKey(id), null);
   if (!s || s.v !== 1 || !s.state) return null;
+  if (!hydrateMapRef(s, s.state)) { // #28 F8: an unresolvable board reference stays stored, untouched — just not openable here
+    if (!withGone) return null;
+    s.boardGone = true; s.id = id; return s;
+  }
+  const gen = recordMapGen(s.state.map, s.mapGen);
+  if (s.state.map && gen != null) s.state.map.mapGen = gen; // the pin travels with the map
   if (s.state.winner) { removeGame(id); return null; }
-  if (artRecordStale(s.state.map, s.mapGen)) { retireStaleRecord(id, s); return null; }
+  if (artRecordStale(s.state.map, s.mapGen)) {
+    /* v2.0.16 (reviewer-integration port): HOME's listing passes withGone
+       and shows the war as unresumable (old-board line + COPY SAVE DATA)
+       instead of retiring it on sight; every other caller keeps the
+       retiring behaviour. */
+    if (!withGone) { retireStaleRecord(id, s); return null; }
+    s.boardGone = true;
+  }
   s.id = id;
   return s;
 }
@@ -12274,8 +12718,50 @@ function loadActiveSave() {
    form (unmarked: the two capture flags are refilled from the engine defaults). See
    normalizeResumedSettings() and CARDBUG-REPORT.md. */
 const SETTINGS_GEN = 1;
+/* #28 F8: the saved copy of S caps S.log (ACTION_LOG is the full record): every
+   start/elimination event and each player's first income survive, plus the tail. */
+const SAVE_LOG_TAIL = 200;
+function capLog(log) {
+  if (!Array.isArray(log) || log.length <= SAVE_LOG_TAIL) return log;
+  const cut = log.length - SAVE_LOG_TAIL, seen = {}, out = [];
+  for (let i = 0; i < log.length; i++) {
+    const e = log[i];
+    if (i >= cut) { out.push(e); continue; }
+    if (!e) continue;
+    if (e.type === 'start' || e.type === 'elimination') out.push(e);
+    else if (e.type === 'income' && !seen[e.player]) { seen[e.player] = 1; out.push(e); }
+  }
+  return out;
+}
+function saveState(st, dropMap) {
+  const o = Object.assign({}, st, { log: capLog(st.log) });
+  if (dropMap) delete o.map;
+  return o;
+}
+/* M6: the rendered Battle Log is saved with the war (it is this client's own
+   per-viewer rendering — fog was applied when each line was written) and
+   restored on resume, instead of being reset. Only well-formed {cls, html}
+   string pairs are kept; LOG is already capped at 220 lines. */
+function savedBattleLog(log) {
+  if (!Array.isArray(log)) return [];
+  return log.slice(-220).map(l => typeof l === 'string' ? { cls: '', html: esc(l) } : l)
+    .filter(l => l && typeof l.cls === 'string' && typeof l.html === 'string')
+    .map(l => ({ cls: l.cls, html: l.html }));
+}
+/* M6: a save written before the Battle Log was saved rebuilds what it can from
+   the saved engine log, through the same fog/history rules as a live line. */
+function resumedBattleLog(s) {
+  const saved = savedBattleLog(s && s.battleLog);
+  if (saved.length) return saved;
+  const out = [{ cls: 'big', html: 'The war resumes.' }];
+  if (S && S.settings && S.settings.history !== false && Array.isArray(S.log) && S.log.length) {
+    const keep = logFilterFor(S);
+    S.log.slice(-200).forEach(e => { if (keep && !keep(e, null)) return; const f = fmtEvent(e, S); if (f) out.push(f); });
+  }
+  return out;
+}
 let persistTimer = null;
-function writeActive() {
+function writeActive(onExit) {
   /* WBW-WIRE (golive rebase): the multi-game store made writeActive destructive
      in both directions — its LOCAL_GAME branch writes CUR_SAVE_ID's record and
      its other branch REMOVES it. An online session must never reach either:
@@ -12286,20 +12772,25 @@ function writeActive() {
        online) never touches the store — it must not delete the war it last had
        open. Only a finished local war (here) or ABANDON removes a record. */
     if (!S || !LOCAL_GAME || REPLAY_MODE) return;
-    if (S.winner) { clearActiveSave(); return; }
+    if (S.winner) { if (REPLAY_SAVED) clearActiveSave(); return; } // #28 F3: the live record goes only once the replay is safe
     if (SAVE_STALE) { toast(STALE_TAB_MSG); return; }
     ensureGamesMigrated();
     if (!CUR_SAVE_ID) { CUR_SAVE_ID = newSaveId(); CUR_SAVE_REV = 0; } // a live war always owns a store entry
     if (storedRev(CUR_SAVE_ID) > CUR_SAVE_REV) { markSaveStale(); return; } // #28 F2: another tab wrote this war
     CUR_SAVE_REV++;
-    lsSet(gameKey(CUR_SAVE_ID), {
-      v: 1, id: CUR_SAVE_ID, rev: CUR_SAVE_REV, settingsGen: SETTINGS_GEN, mapGen: MAP_GEN, state: S, actions: ACTION_LOG, local: LOCAL_GAME, meta: PLAYER_META, mode: MODE,
+    // #28 F8: on the way out (pagehide / hidden) never hash or compress a
+    // board; a board not yet in the map store rides embedded this once.
+    const mapRef = onExit && !mapRefCached(S.map, MAP_GEN) ? null : mapRefFor(S.map, MAP_GEN);
+    const wrote = lsSet(gameKey(CUR_SAVE_ID), {
+      v: 1, id: CUR_SAVE_ID, rev: CUR_SAVE_REV, settingsGen: SETTINGS_GEN, mapGen: MAP_GEN, mapRef: mapRef || undefined, state: saveState(S, !!mapRef), actions: ACTION_LOG, local: LOCAL_GAME, meta: PLAYER_META, mode: MODE,
       gameName: GAME_NAME, botDiff: BOT_DIFF, seed: GAME_SEED,
       playersSnap: GAME_PLAYERS_SNAP, settingsSnap: GAME_SETTINGS_SNAP,
       chat: { lobby: CHAT.lobby, team: CHAT.team, dms: CHAT.dms }, savedAt: Date.now(), turnElapsedMs: Math.max(0, Date.now() - TURN_STARTED_AT),
+      battleLog: savedBattleLog(LOG), // M6: the Battle Log rides with the war, so a resume shows it unchanged
     });
-    indexGame(CUR_SAVE_ID);
-  } catch (e) { /* storage full/blocked — the game simply won't resume */ }
+    if (!wrote) { CUR_SAVE_REV--; return; } // v2.0.16 F3 port: never index an id whose record did not write (lsSet raised the banner)
+    if (indexGame(CUR_SAVE_ID)) storageOk();
+  } catch (e) { storageFull(); } // v2.0.16 F3 port: a failed write raises the banner, never a silent shrug
 }
 function persistActive() {
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) return; /* WBW-WIRE */
@@ -12312,16 +12803,16 @@ function persistActive() {
 }
 let persistSince = 0;
 /* Write the pending save NOW (turn-ending actions, page hidden/closing). */
-function flushPersist() {
+function flushPersist(onExit) {
   clearTimeout(persistTimer); persistTimer = null;
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) return;
   if (REPLAY_MODE) return;
-  writeActive();
+  writeActive(onExit === true);
 }
 /* #28 F4: a phone may kill a hidden tab without warning — flush on the way out. */
 try {
-  window.addEventListener('pagehide', flushPersist);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPersist(); });
+  window.addEventListener('pagehide', () => flushPersist(true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPersist(true); });
 } catch (e) { /* harness without a DOM */ }
 /* #28 F2: another tab wrote the war this tab has open — stop before we clobber it. */
 try {
@@ -12427,14 +12918,23 @@ function resumeWar(id) {
   MAP = S.map; CUR_MAP_ID = mapIdOf(S.map); continentIdxInit();
   GAME_ID++; BOT_RUNNING = false; DEFEAT_SHOWN = new Set(); RECAP = {};
   SEL = null; TURN_CARD_FOR = null; clearMoveState();
-  PROFILE_PID = computeProfilePid();
+  // #28 F5: the seat comes from THIS war's own lineup, never FINAL_PLAYERS (the last war created);
+  // the Daily flag is the resumed war's own too — a daily war is recognised by its seed.
+  GAME_DAILY_DATE = dailyDateOfSeed(s.seed, s.savedAt); GAME_IS_DAILY = !!GAME_DAILY_DATE; DAILY_RECORDED = false;
+  RESULT_RECORDED = false; REPLAY_SAVED = false; // this war's result/replay are not yet recorded
+  PROFILE_PID = computeProfilePid(s.playersSnap || (S.players || []).map(p => ({ id: p.id, name: p.name, isBot: !!(PLAYER_META[p.id] || {}).isBot })));
   if (typeof s.turnElapsedMs === 'number') { TURN_STARTED_AT = Date.now() - s.turnElapsedMs; LAST_CLOCK_PLAYER = curId(S); } // the clock waited with the save
   if (s.chat) { CHAT.lobby = s.chat.lobby || []; CHAT.team = s.chat.team || []; CHAT.dms = s.chat.dms || {}; }
   CHAT_SEQ = 0; adoptChatIds(); markAllChatRead(); seedBotUsed(); resetChatterState(true); // a resumed war knows what already posted (and is past its opening) — and its chat history arrives read
-  LOG = [{ cls: 'big', html: 'The war resumes — exactly where it stopped.' }];
-  if (gate && gate.repairs && gate.repairs.length) LOG.push({ cls: 'dim', html: 'Save check on resume — ' + gate.repairs.map(r => esc(r.reason)).join(' ') });
+  LOG = resumedBattleLog(s); // M6: the prior Battle Log, never reset
+  // M6: integrity repairs are a developer readout, never Battle Log text
+  if (gate && gate.repairs && gate.repairs.length) { try { console.info('[resume] save check: ' + gate.repairs.map(r => r.reason).join(' ')); } catch (e) { /* noop */ } }
   buildBoardStatic();
   enterBoard();
+  /* #28 F2: opening a war is not a move. Drop the save enterBoard scheduled
+     (nothing changed since the load) so merely opening a war in a second tab
+     never bumps its rev and makes the playing tab stale. Repairs still save. */
+  if (!(gate && gate.repairs && gate.repairs.length)) { clearTimeout(persistTimer); persistTimer = null; }
   /* Item 8(b) fix: the trade pop-up's trigger (maybeTradeScreen) was only
      reachable from afterAction and closeElimSpoils — the ENTRY path never
      called it, so a set held when a war was opened/resumed glowed (the glow
@@ -12529,7 +13029,7 @@ function importPayload(payload) {
   PROFILE_PID = null;
   DEFEAT_SHOWN = new Set(S.players.filter(p => !p.alive).map(p => p.id));
   showLoading(); setTimeout(hideLoading, 700);
-  LOG = [{ cls: 'big', html: 'The war arrives by link — the board is exactly as it was left.' }];
+  LOG = [{ cls: 'big', html: 'The war arrives by link.' }];
   if (S.settings.history !== false && Array.isArray(S.log) && S.log.length) {
     const keepHist = logFilterFor(S); // the imported history obeys the same fog rules for the player picking the war up
     S.log.slice(-25).forEach(e => { if (keepHist && !keepHist(e, null)) return; const f = fmtEvent(e, S); if (f) LOG.push(f); });
@@ -12571,15 +13071,15 @@ const DRAWER_TITLES = { chat: 'War Room Chat', cards: 'Troop Cards', log: 'Battl
 let ARCADE_INSTANCE = null;
 const arcadeStorage = {
   getItem(k) {
-    const o = lsGetSafe('lob_arcade_v1', {});
+    const o = lsGetSafe(LS_ARCADE, {});
     const v = (o && typeof o === 'object') ? o[k] : null;
     return v == null ? null : (typeof v === 'string' ? v : JSON.stringify(v));
   },
   setItem(k, val) {
-    const o = lsGetSafe('lob_arcade_v1', {});
+    const o = lsGetSafe(LS_ARCADE, {});
     const obj = (o && typeof o === 'object') ? o : {};
     try { obj[k] = JSON.parse(val); } catch (e) { obj[k] = val; }
-    lsSet('lob_arcade_v1', obj);
+    lsSet(LS_ARCADE, obj);
   },
 };
 function mountArcade() {
@@ -12622,6 +13122,11 @@ function openDrawer(name) {
   if (dr) dr.classList.toggle('players-half', name === 'players');
   if (region) region.classList.toggle('arcade-open', name === 'arcade');
 }
+/* ux-minors (hand-ported, reviewer paused): Esc closes an open drawer — the
+   keyboard twin of tapping the active tab again. Registered once at boot. */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && typeof DRAWER_OPEN !== 'undefined' && DRAWER_OPEN) closeDrawer();
+});
 function closeDrawer() {
   pauseArcade();
   // Item 4 addendum: closing the Table is a remembered choice too.
@@ -12711,13 +13216,18 @@ function wire() {
   // cleanly); at the auth gate it does nothing; anywhere else it goes
   // to the home screen.
   const appTitleEl = $('app-title');
-  if (appTitleEl) appTitleEl.addEventListener('click', () => {
-    const gate = $('auth-gate');
-    if (gate && !gate.classList.contains('hidden')) return;
-    const gs = $('game-screen');
-    if (REPLAY_MODE || (gs && !gs.classList.contains('hidden'))) { goHomeFromGame(); return; }
-    showScreen('screen-home');
-  });
+  if (appTitleEl) {
+    appTitleEl.addEventListener('click', () => {
+      const gate = $('auth-gate');
+      if (gate && !gate.classList.contains('hidden')) return;
+      const gs = $('game-screen');
+      if (REPLAY_MODE || (gs && !gs.classList.contains('hidden'))) { goHomeFromGame(); return; }
+      showScreen('screen-home');
+    });
+    appTitleEl.addEventListener('keydown', (e) => { // U8: the title is a button — Enter/Space activate it
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); appTitleEl.click(); }
+    });
+  }
   document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
     closeWorldSheet(); // CLOSE FIRST (Tom's ruling, 2026-11-30): leaving the galaxy screen dismisses the world pop-up before the screen switch
     const to = b.dataset.nav;
@@ -12978,6 +13488,7 @@ async function boot() {
   buildBoardStatic();
   MAP_CACHE.crusade = MAP; CUR_MAP_ID = 'crusade';
   const a0 = bgm(); if (a0) MAIN_BGM_SRC = a0.getAttribute('src');
+  setTimeout(flushStorageNotices, 0); // #28 F6: tell the player if a corrupt store was restored or kept aside
   if (APPSET.boardDisplay === 'wbw') loadCcV4Polys().then(() => { if (APPSET.boardDisplay === 'wbw' && CUR_MAP_ID === 'crusade') buildBoardStatic(); });
   renderMapCards();
   // deep link: #g= opens straight into the war after the title click (audio unlock);
@@ -12990,7 +13501,8 @@ document.addEventListener('DOMContentLoaded', boot);
    Real accounts/brackets arrive with the backend; everything here persists
    in localStorage on this device only.
    ========================================================================== */
-const LS_PROFILE = 'lob_profile_v1', LS_TOURN = 'lob_tournaments_v1', LS_APP = 'lob_appsettings_v1', LS_DAILY = 'lob_daily_v1';
+let LS_PROFILE = 'lob_profile_v1', LS_TOURN = 'lob_tournaments_v1', LS_DAILY = 'lob_daily_v1'; // #28 F7
+const LS_APP = 'lob_appsettings_v1';
 
 /* ---------------- versioned storage — the device CACHE ----------------
    Every payload carries the schema version; loading MIGRATES forward, never wipes.
@@ -13002,14 +13514,63 @@ const LS_PROFILE = 'lob_profile_v1', LS_TOURN = 'lob_tournaments_v1', LS_APP = '
    state) is kept current on every change — the device copy the recovery design
    rebuilds from if server state is ever lost. */
 const LS_SCHEMA = 2;
-const LS_BUNDLE = 'wbw_cache_v1';
-function lsBackupCorrupt(k, raw) { try { if (raw != null && localStorage.getItem(k + '__backup') == null) localStorage.setItem(k + '__backup', raw); } catch (e) { /* backup is best-effort; the original stays put regardless */ } }
+let LS_BUNDLE = 'wbw_cache_v1'; // #28 F7: per account; the un-namespaced key keeps only auth.js's display copy
+/* #28 F6: every distinct corrupt payload is kept under its own '<key>__backup_<ts>' key (never first-only, so
+   a second corruption can't be lost), then the wbw_cache_v1 bundle copy is tried before defaults, and the
+   player is told which happened. Identical bytes already kept aside are not copied again. */
+function lsBackupCorrupt(k, raw) {
+  if (raw == null) return null;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const kk = localStorage.key(i);
+      if ((kk === k + '__backup' || (kk && kk.indexOf(k + '__backup_') === 0)) && localStorage.getItem(kk) === raw) return kk;
+    }
+    let key = k + '__backup_' + Date.now(), n = 1;
+    while (localStorage.getItem(key) != null) key = k + '__backup_' + Date.now() + '_' + (n++);
+    localStorage.setItem(key, raw);
+    return key;
+  } catch (e) { return null; /* backup is best-effort; the original stays put regardless */ }
+}
+const isPlainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+/* [bundle field, player-facing name, shape the key's readers require]. A bundle copy of the wrong shape is no copy:
+   restoring it would hand e.g. a non-array to the replay list (a bundle that only NAMES where a store lives, such as
+   { key: 'lob_finished_v1' } once records stop being copied into it, must never be restored as the store itself). */
+const LS_BUNDLE_FIELD = {
+  lob_profile_v1: ['profile', 'Your record', isPlainObj],
+  lob_finished_v1: ['finished', 'Your replays', Array.isArray],
+  lob_daily_v1: ['daily', 'Your daily results', v => isPlainObj(v) && isPlainObj(v.days)],
+  lob_tournaments_v1: ['tournaments', 'Your tournaments', Array.isArray],
+};
+let STORAGE_NOTICES = [], STORAGE_NOTICES_LIVE = false;
+const STORAGE_NOTICED = new Set();
+function storageNotice(k, msg) {
+  if (STORAGE_NOTICED.has(k)) return; STORAGE_NOTICED.add(k);
+  if (STORAGE_NOTICES_LIVE) { try { toast(msg, 8000); } catch (e) { /* noop */ } } else STORAGE_NOTICES.push(msg);
+}
+function flushStorageNotices() {
+  STORAGE_NOTICES_LIVE = true;
+  if (STORAGE_NOTICES.length) { const m = STORAGE_NOTICES.join(' '); STORAGE_NOTICES = []; try { toast(m, 8000); } catch (e) { /* noop */ } }
+}
+function lsRecoverCorrupt(k, raw, dflt) {
+  lsBackupCorrupt(k, raw);
+  const f = LS_BUNDLE_FIELD[String(k).split('~')[0]]; // per-account keys are '<base>~<account>'; LS_BUNDLE is already this account's
+  if (!f) return dflt;
+  let copy = null;
+  try { const b = JSON.parse(localStorage.getItem(LS_BUNDLE)); copy = b && b[f[0]] != null ? b[f[0]] : null; } catch (e) { copy = null; }
+  if (copy != null && f[2](copy) && !(Array.isArray(copy) && !copy.length)) { // wrong shape or an empty list is no copy
+    try { localStorage.setItem(k, JSON.stringify(copy)); } catch (e) { /* the restored copy still loads this session */ }
+    storageNotice(k, f[1] + ' couldn\u2019t be read; it was restored from backup.');
+    return copy;
+  }
+  storageNotice(k, f[1] + ' couldn\u2019t be read; the damaged copy was kept aside.');
+  return dflt;
+}
 function lsGetSafe(k, dflt) {
   let raw = null;
   try { raw = localStorage.getItem(k); } catch (e) { return dflt; }
   if (raw == null) return dflt;
   try { const v = JSON.parse(raw); return v == null ? dflt : v; }
-  catch (e) { lsBackupCorrupt(k, raw); return dflt; } // original left untouched; defaults load
+  catch (e) { return lsRecoverCorrupt(k, raw, dflt); } // original copied aside; bundle copy, else defaults, load
 }
 function migrateStore(k, v) {
   // object payloads only; the active-war save carries its own format version and is left alone
@@ -13025,19 +13586,101 @@ function migrateStore(k, v) {
   return v;
 }
 const lsGet = (k, dflt) => migrateStore(k, lsGetSafe(k, dflt));
-const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full/blocked — the game shrugs */ } scheduleBundleSync(); };
+/* v2.0.16 #28 F3 (reviewer-integration port): lsSet reports success. A failed
+   war/profile/replay write raises the persistent out-of-space banner — never
+   a silent shrug. */
+const lsSet = (k, v) => {
+  let ok = true, json = '';
+  try { json = JSON.stringify(v); localStorage.setItem(k, json); } catch (e) { ok = false; }
+  if (!ok) STORAGE_NEED = Math.max(STORAGE_NEED, json.length);
+  if (!ok && (k.indexOf(LS_GAME_PREFIX) === 0 || k === LS_PROFILE || k === LS_FINISHED || k === LS_GAMES)) storageFull();
+  scheduleBundleSync();
+  return ok;
+};
+const STORAGE_FULL_MSG = 'General, your device is out of memory. This war is not being saved.'; // Tom 2026-12-01
+let STORAGE_FULL = false;
+let STORAGE_NEED = 0; // chars of the largest write that failed since the banner last cleared
+function storageFull() {
+  STORAGE_FULL = true;
+  try {
+    let b = document.getElementById('storage-full-banner');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'storage-full-banner'; b.setAttribute('role', 'alert');
+      b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:#7a1c12;color:#fff;font:600 13px/1.3 sans-serif;text-align:center';
+      const t = document.createElement('span'); t.textContent = STORAGE_FULL_MSG;
+      const btn = document.createElement('button'); btn.id = 'storage-full-free'; btn.textContent = 'FREE UP SPACE';
+      btn.style.cssText = 'padding:4px 10px;border:1px solid #fff;background:transparent;color:#fff;font:inherit;cursor:pointer';
+      btn.addEventListener('click', freeStorageSpace);
+      b.appendChild(t); b.appendChild(btn); document.body.appendChild(b);
+    }
+    b.style.display = 'flex';
+  } catch (e) { /* no DOM (harness) */ }
+}
+function storageOk() {
+  STORAGE_FULL = false; STORAGE_NEED = 0;
+  try { const b = document.getElementById('storage-full-banner'); if (b) b.style.display = 'none'; const r = document.getElementById('storage-full-replays'); if (r) r.style.display = 'none'; } catch (e) { /* noop */ }
+}
+/* Retry whatever the banner is about: a finished war's replay, else the live war. */
+function retryFailedSaves() {
+  STORAGE_FULL = false;
+  if (S && S.winner && LOCAL_GAME && !REPLAY_SAVED && !REPLAY_MODE) { if (saveFinishedGame()) clearActiveSave(); }
+  else flushPersist();
+  try { saveProfile(); } catch (e) { /* noop */ }
+  if (!STORAGE_FULL) { STORAGE_NEED = 0; storageOk(); toast('Space freed — saving again.'); return true; }
+  return false;
+}
+/* Explicit tap + confirm only. Step 1 removes nothing the player owns: the
+   wbw_cache_v1 bundle is a duplicate of the working keys (rebuilt later). Only
+   if that is not enough does step 2 ask, naming the cost, to delete the N
+   oldest replays — the player's own data, so it is never chosen silently. */
+function freeStorageSpace() {
+  if (!confirm('Free up space on this device?\n\nThis deletes the device backup copy (a duplicate of your saved data; it is rebuilt automatically). Your wars and replays are kept.')) return;
+  try { localStorage.removeItem(LS_BUNDLE); } catch (e) { /* noop */ }
+  if (!retryFailedSaves()) offerFromNeed();
+}
+function offerFromNeed() {
+  const games = lsGetSafe(LS_FINISHED, []);
+  const finished = Array.isArray(games) ? games : [];
+  let n = 0, freed = 0;
+  for (let i = finished.length - 1; i >= 0 && freed < STORAGE_NEED; i--) { freed += JSON.stringify(finished[i]).length; n++; }
+  if (!n || freed < STORAGE_NEED) { toast('Still out of space. Delete wars you no longer need from HOME, or replays from YOUR RECORD.'); return; }
+  offerReplayDelete(n);
+}
+function offerReplayDelete(n) {
+  const b = document.getElementById('storage-full-banner'); if (!b) return;
+  let btn = document.getElementById('storage-full-replays');
+  if (!btn) {
+    btn = document.createElement('button'); btn.id = 'storage-full-replays';
+    btn.style.cssText = document.getElementById('storage-full-free').style.cssText;
+    btn.addEventListener('click', () => deleteOldestReplays(+btn.dataset.n));
+    b.appendChild(btn);
+  }
+  btn.dataset.n = String(n);
+  btn.textContent = `DELETE ${n} OLDEST REPLAY${n === 1 ? '' : 'S'}`;
+  btn.style.display = '';
+  toast(`Still out of space. You can delete your ${n} oldest replay${n === 1 ? '' : 's'} to make room.`);
+}
+function deleteOldestReplays(n) {
+  if (!(n > 0)) return;
+  if (!confirm(`Delete your ${n} oldest replay${n === 1 ? '' : 's'} to make room?\n\nThey cannot be recovered.`)) return;
+  const games = lsGetSafe(LS_FINISHED, []);
+  if (Array.isArray(games)) { try { localStorage.setItem(LS_FINISHED, JSON.stringify(games.slice(0, Math.max(0, games.length - n)))); } catch (e) { /* noop */ } gcStoredMaps(); } // #28 F8: boards no record references any more leave the store
+  if (!retryFailedSaves()) offerFromNeed();
+}
 let bundleTimer = null;
 function scheduleBundleSync() { clearTimeout(bundleTimer); bundleTimer = setTimeout(syncBundle, 400); }
 function syncBundle() {
   try {
     localStorage.setItem(LS_BUNDLE, JSON.stringify({
       schema: LS_SCHEMA, updatedAt: Date.now(), lastSyncedAt: null, // no server yet — the marker rides along until one exists
-      profile: lsGetSafe('lob_profile_v1', null), settings: lsGetSafe('lob_appsettings_v1', null),
-      active: CUR_SAVE_ID ? lsGetSafe(gameKey(CUR_SAVE_ID), null) : null, // the war in play (single-slot era's field)
-      games: (() => { const ids = loadGamesIndex(), records = {}; for (const id of ids) records[id] = lsGetSafe(gameKey(id), null); return { index: ids, records }; })(),
-      daily: lsGetSafe('lob_daily_v1', null),
-      finished: lsGetSafe('lob_finished_v1', []), tournaments: lsGetSafe('lob_tournaments_v1', []),
-      arcade: lsGetSafe('lob_arcade_v1', null),
+      profile: lsGetSafe(LS_PROFILE, null), settings: lsGetSafe(LS_APP, null),
+      /* #28 F8: live war records and replays are NOT copied here (that halved
+         the device's capacity); the bundle names where they live instead. */
+      active: null, activeId: CUR_SAVE_ID || null,
+      games: { index: loadGamesIndex(), recordKeyPrefix: LS_GAME_PREFIX },
+      daily: lsGetSafe(LS_DAILY, null),
+      finished: { key: LS_FINISHED }, tournaments: lsGetSafe(LS_TOURN, []),
+      arcade: lsGetSafe(LS_ARCADE, null),
       merchant: lsGetSafe(LS_MERCHANT, null), gate: lsGetSafe(LS_GATE, null),
       auth: (lsGetSafe(LS_BUNDLE, null) || {}).auth || null, // display copy owned by auth.js — never dropped by a sync
     }));
@@ -13047,8 +13690,8 @@ function syncBundle() {
 let PROFILE = Object.assign({ login: '', displayName: '', generalIdx: 0, wins: 0, losses: 0, abandoned: 0, trophies: [], streak: 0, bestStreak: 0, luck: { net: 0, var: 0, battles: 0 } }, lsGet(LS_PROFILE, {}));
 function saveProfile() { lsSet(LS_PROFILE, PROFILE); renderProfileChip(); }
 function renderProfileChip() { const el = $('profile-chip'); if (el) el.textContent = PROFILE.displayName || PROFILE.login || 'Profile'; }
-function computeProfilePid() {
-  const humans = FINAL_PLAYERS.filter(p => !p.isBot);
+function computeProfilePid(players) {
+  const humans = (players || FINAL_PLAYERS).filter(p => p && !p.isBot);
   if (!humans.length) return null;
   if (humans.length === 1) return humans[0].id;
   const keys = [PROFILE.displayName, PROFILE.login].map(x => (x || '').trim().toLowerCase()).filter(Boolean);
@@ -13074,8 +13717,23 @@ function recordGameResult() {
    rides the backend later — this records and shows YOUR history only. */
 let DAILY = (() => { const d = lsGet(LS_DAILY, null); return (d && d.days) ? d : { v: LS_SCHEMA, days: {} }; })();
 let GAME_IS_DAILY = false, DAILY_PENDING = false, DAILY_RECORDED = false;
+let GAME_DAILY_DATE = null; // #28 F5: the resumed Daily war's own date (from its seed), so its result files under its own day
+function dailyDateOfSeed(seed, savedAt) {
+  if (typeof seed !== 'number') return null;
+  const end = new Date((savedAt ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(savedAt)) : dailyDateStr()) + 'T12:00:00Z').getTime();
+  for (let k = -1; k <= 400; k++) { const d = new Date(end - k * 86400000).toISOString().slice(0, 10); if (dailySeedFor(d) === seed) return d; }
+  return null;
+}
 function dailyDateStr() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 function dailySeedFor(dateStr) { let h = 2166136261; const s = 'WBW-DAILY-' + dateStr; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+/* THE DAILY WAR, identical for every general (Tom 2026-11-30 re-ruling + 2026-12-01 board confirmation):
+   everything that shapes the war is fixed by the date — the board (Warfare), the bot's general, the seating, the seed. */
+const DAILY_MAP_ID = 'warfare';
+const DAILY_SEATS = 2;            // 1v1: the player vs one KNIGHT bot
+function dailyRng() { let a = (dailySeedFor(dailyDateStr()) ^ 0x5EEDDA11) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function seededShuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dailyCard() { return MAP_CARDS.find(c => c.id === DAILY_MAP_ID); }
+function dailyTermsText() { const c = dailyCard(); const p = PRESETS[(c && c.preset) || 'classic'] || PRESETS.classic; const board = c ? c.name : 'Daily board', rules = String(p.short || (c && c.preset) || 'classic').replace(/ preset$/i, ''); return `THE DAILY WAR — fixed terms: ${board} · 1v1 · KNIGHT bot · ${rules.toLowerCase() === board.toLowerCase() ? '' : rules.toUpperCase() + ' · '}first attempt counts.`; }
 function saveDaily() { DAILY.v = LS_SCHEMA; lsSet(LS_DAILY, DAILY); }
 function dailyStreak() {
   let streak = 0;
@@ -13102,11 +13760,10 @@ function renderDailyRecord() {
     ['DAILY WINS', days.length ? `${wins} OF ${days.length}` : '—'],
     ['WIN STREAK', dailyStreak() || '—'],
     ['LAST WAR', days.length ? new Date(days[days.length - 1] + 'T12:00:00Z').toLocaleDateString() : '—'],
-  ].map(([k, v]) => `<div class="daily-line"><span>${k}</span><b>${v}</b></div>`).join('') +
-  '<div style="font-size:12.5px;color:var(--cream-dim);margin-top:6px">One war a day, the same for every general. The first attempt is the one that counts.</div>';
+  ].map(([k, v]) => `<div class="daily-line"><span>${k}</span><b>${v}</b></div>`).join('');
 }
 function startDailyWar() {
-  MODE = 'quick'; HUMANS = 1; TOTAL = 6; BOT_DIFF = 'KNIGHT';
+  MODE = 'quick'; HUMANS = 1; TOTAL = DAILY_SEATS; BOT_DIFF = 'KNIGHT';
   document.querySelectorAll('#diff-row .diff-btn').forEach(x => x.classList.toggle('on', x.dataset.diff === 'KNIGHT'));
   DAILY_PENDING = true;
   GAME_NAME = 'The Daily War — ' + new Date(dailyDateStr() + 'T12:00:00Z').toLocaleDateString();
@@ -13117,7 +13774,7 @@ function startDailyWar() {
 function recordDailyResult(won) {
   if (!GAME_IS_DAILY || DAILY_RECORDED || !PROFILE_PID) return;
   DAILY_RECORDED = true;
-  const key = dailyDateStr();
+  const key = GAME_DAILY_DATE || dailyDateStr(); // the day this daily war was fought for, even if finished later
   const rounds = ACTION_LOG.filter(a => a.type === 'endTurn').length + 1;
   const elims = GAME_ELIMS[PROFILE_PID] || 0;
   const rec = DAILY.days[key];
@@ -13634,7 +14291,7 @@ function appendChat(arr, msg) { // id-keyed: an id already present is never appe
 }
 function resetChat(greet) {
   CHAT = freshChat(); CHAT_SEQ = 0; BOT_USED = []; CHAT_TAB = 'lobby'; CHAT_DM = null; CHAT_READ = { lobby: 0, team: 0, dm: {} };
-  addChatSys('lobby', 'The war begins. Talk is how information moves — no announcements, only whispers and boasts.');
+  addChatSys('lobby', 'Lobby chat: every general in this war can read it.');
   if (greet) { const gid = GAME_ID; setTimeout(() => { if (gid === GAME_ID) maybeBotChat(true); }, 1100); }
   renderChat();
 }
@@ -13710,13 +14367,13 @@ function renderChat() {
   const log = $('chat-log');
   let html = '';
   if (CHAT_TAB === 'team' && !teamEnabled()) {
-    html = '<div class="chat-empty">No teams in this war — team chat wakes up in team games, when the league adds them. Until then: lobby boasts and DM whispers.</div>';
+    html = '<div class="chat-empty">No teams in this war. Team chat is for team games.</div>';
   } else {
     const arr = CHAT_TAB === 'dm' ? chatArr('dm', CHAT_DM) : chatArr(CHAT_TAB, null);
     html = arr.length ? arr.map(m => m.sys
       ? `<div class="chat-sys">— ${esc(m.text)}</div>`
       : `<div class="chat-msg"><span class="chat-who" style="color:${m.color === '#3A3A3A' ? '#bbb' : safeColor(m.color)}">${esc(m.name)}</span> <span class="chat-time">${new Date(m.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span><br>${m.kind === 'gif' ? `<span class="chat-gif-art">${esc(m.gif)}</span><span class="chat-gif-cap">${esc(m.text)}</span>` : esc(m.text)}</div>`
-    ).join('') : '<div class="chat-empty">Nothing yet. The silence is also information.</div>';
+    ).join('') : '<div class="chat-empty">No messages yet.</div>';
   }
   log.innerHTML = html;
   log.scrollTop = log.scrollHeight;
@@ -13770,20 +14427,25 @@ document.addEventListener('DOMContentLoaded', () => {
    saved to the replay shelf at the moment it ends, and only if it was
    started locally (link-imported wars arrive mid-story — no full log).
    ========================================================================== */
-const LS_FINISHED = 'lob_finished_v1';
+let LS_FINISHED = 'lob_finished_v1'; // #28 F7
 /* #27: replays opened from links live in their OWN list and only ever evict each
    other — a friend's link can never cost a player one of their own finished wars. */
-const LS_LINKED = 'lob_linked_replays_v1';
+let LS_LINKED = 'lob_linked_replays_v1'; // #28 F7
 const LINKED_CAP = 5;
 function lsTrySet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); scheduleBundleSync(); return true; } catch (e) { return false; } }
-function findReplay(id) { return lsGet(LS_FINISHED, []).find(g => g.id === id) || lsGet(LS_LINKED, []).find(g => g.id === id) || null; }
+function replayMapFields(map) { const ref = mapRefFor(map, MAP_GEN); return ref ? { mapRef: ref } : { map }; } // #28 F8
+function findReplay(id) {
+  const rec = lsGet(LS_FINISHED, []).find(g => g.id === id) || lsGet(LS_LINKED, []).find(g => g.id === id) || null;
+  if (rec) hydrateMapRef(rec, rec); // #28 F8: a referenced board is filled in; shared links then carry it whole
+  return rec;
+}
 /* #27: a link replay is accepted only if its own log, re-run through the engine the
    way the replay viewer runs it (a rejected action is a no-op, exactly as when it was
    recorded), ends the war — and with the winner the record claims. */
 function verifyReplayRecord(rec) {
   try {
     if (!rec || !rec.map || !Array.isArray(rec.players) || !Array.isArray(rec.actions) || !rec.settings) return { ok: false };
-    let st = ENGINE.createGame(rec.map, rec.players.map(p => ({ id: p.id, name: p.name, color: p.color })), rec.settings, rec.seed);
+    let st = ENGINE.createGame(rec.map, rec.players.map(p => ({ id: p.id, name: p.name, color: p.color })), ENGINE.replaySettings(rec.settings), rec.seed);
     for (const a of rec.actions) st = ENGINE.applyAction(st, a).state;
     if (st.winnerTeam !== undefined) return { ok: true };
     if (!st.winner) return { ok: false };
@@ -13803,27 +14465,28 @@ let LIVE_CTX = null;
 function recordAction(a) {
   if (!LOCAL_GAME || REPLAY_MODE) return;
   ACTION_LOG.push(JSON.parse(JSON.stringify(a)));
-  if (ACTION_LOG.length > 30000) ACTION_LOG.splice(0, ACTION_LOG.length - 30000);
+  if (ACTION_LOG.length === 30000) toast('This war is very long — its save is getting large. Finish it or free space if the device fills up.'); // #28 F8: the head is never cut — the replay must stay whole
 }
 let LAST_FINISHED = null; // { id, gid } — the end screens offer their own replay (audit2 P-A)
 function saveFinishedGame() {
-  if (!LOCAL_GAME || REPLAY_SAVED || !S || !S.winner) return;
-  REPLAY_SAVED = true;
+  if (!LOCAL_GAME || REPLAY_SAVED || !S || !S.winner) return REPLAY_SAVED;
   const games = lsGet(LS_FINISHED, []);
   const w = playerById(S, S.winner);
   const recId = 'g' + Date.now().toString(36);
   LAST_FINISHED = { id: recId, gid: GAME_ID };
-  games.unshift({
+  games.unshift(Object.assign({
     id: recId, date: Date.now(), mapGen: MAP_GEN,
-    mapName: MAP ? mapDisplayName() : 'World', map: S.map,
+    mapName: MAP ? mapDisplayName() : 'World' }, replayMapFields(S.map), {
     players: GAME_PLAYERS_SNAP.map(p => ({ id: p.id, name: p.name, color: p.color, commanderIdx: p.commanderIdx, isBot: p.isBot })),
     settings: JSON.parse(JSON.stringify(S.settings)), seed: GAME_SEED,
     actions: ACTION_LOG.slice(),
     winnerName: w ? w.name : '',
     turns: ACTION_LOG.filter(a => a.type === 'endTurn').length + 1,
-  });
+  }));
   // #27: never silently drop a player's own finished war. If storage refuses, say so.
-  if (!lsTrySet(LS_FINISHED, games)) toast('This replay could not be saved — device storage is full. Delete an old replay from YOUR RECORD to make room.');
+  if (!lsTrySet(LS_FINISHED, games)) { LAST_FINISHED = null; STORAGE_NEED = Math.max(STORAGE_NEED, JSON.stringify(games[0]).length); storageFull(); return false; } // v2.0.16 F3 port: REPLAY_SAVED only on success, banner not toast
+  REPLAY_SAVED = true;
+  return true;
 }
 function renderFinishedGames() {
   const box = $('finished-list'); if (!box) return;
@@ -13862,12 +14525,12 @@ function enterReplay(id, origin) {
   LIVE_CTX = { S, PLAYER_META, LOG, MAP, MODE, CUR_MAP_ID };
   GAME_ID++; BOT_RUNNING = false;
   REPLAY = { rec, states: [], turns: [1], idx: 0, playing: false, timer: null, speed: 1, origin: origin || 'profile' };
-  REPLAY.states = [ENGINE.createGame(rec.map, rec.players.map(p => ({ id: p.id, name: p.name, color: p.color })), rec.settings, rec.seed)];
+  REPLAY.states = [ENGINE.createGame(rec.map, rec.players.map(p => ({ id: p.id, name: p.name, color: p.color })), ENGINE.replaySettings(rec.settings), rec.seed)];
   REPLAY_MODE = true;
   MAP = rec.map; CUR_MAP_ID = mapIdOf(rec.map); contTintInit = false; for (const k in continentIdx) delete continentIdx[k];
   PLAYER_META = {}; rec.players.forEach(p => { PLAYER_META[p.id] = { commanderIdx: p.commanderIdx, isBot: p.isBot }; });
   S = REPLAY.states[0];
-  LOG = [{ cls: 'big', html: `REPLAY — ${esc(recordMapName(rec))}. Full information, fog lifted: the war as it truly was. Won by ${esc(rec.winnerName)}.` }];
+  LOG = [{ cls: 'big', html: `REPLAY — ${esc(recordMapName(rec))}. Full information, fog lifted. Won by ${esc(rec.winnerName)}.` }];
   SEL = null; clearMoveState();
   buildBoardStatic();
   showGame();
@@ -14550,7 +15213,7 @@ function onAbandonClick() {
   if (!S) { showScreen('screen-home'); return; }
   if (!ABANDON_ARMED) {
     ABANDON_ARMED = true;
-    document.querySelectorAll('.btn-abandon').forEach(b => { b.classList.add('armed'); b.textContent = 'Click again to confirm — the war is abandoned'; });
+    document.querySelectorAll('.btn-abandon').forEach(b => { b.classList.add('armed'); b.textContent = 'Tap again to confirm — the war is abandoned'; });
     clearTimeout(ABANDON_TIMER);
     ABANDON_TIMER = setTimeout(disarmAbandon, 3500);
     return;
@@ -14570,7 +15233,7 @@ function doAbandon() {
   // the date, so the war can be re-fought identically — the first COMPLETED
   // attempt is the one the Daily ledger keeps.
   clearActiveSave(); clearMoveState(); retireDice(); hideBotFeed();
-  GAME_ID++; S = null; VIEW = null; BOT_RUNNING = false; PASS_OPEN = false; GAME_IS_DAILY = false;
+  GAME_ID++; S = null; VIEW = null; BOT_RUNNING = false; PASS_OPEN = false; GAME_IS_DAILY = false; GAME_DAILY_DATE = null;
   $('victory-overlay').classList.add('hidden'); $('pass-overlay').classList.add('hidden'); $('defeat-overlay').classList.add('hidden');
   closeDrawer();
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* noop */ }
@@ -14584,7 +15247,7 @@ function onSurrenderClick() {
   if (!SURRENDER_ARMED) {
     SURRENDER_ARMED = true;
     const b = $('btn-surrender');
-    b.classList.add('armed'); b.textContent = 'Click again to confirm surrender';
+    b.classList.add('armed'); b.textContent = 'Tap again to confirm surrender';
     surrenderArmTimer = setTimeout(disarmSurrender, 3500);
     return;
   }
@@ -14603,6 +15266,11 @@ function executeSurrender(pid) {
   LOCAL_GAME = false; // the state is edited outside the action log — this war gets no replay
   if (curId(S) === pid && !S.winner) {
     const prevState = S;
+    // The surrendering general's pending units and hand go with them BEFORE
+    // the turn passes: endTurn is refused while units are unplaced (every
+    // place-phase surrender) or the hand is over the limit — the refusal
+    // left the turn on a dead player and froze the war.
+    S = Object.assign({}, S, { toPlace: 0, players: S.players.map(x => x.id === pid ? Object.assign({}, x, { cards: [] }) : x) });
     const r = ENGINE.applyAction(S, { type: 'endTurn' });
     S = r.state; pushEvents(r.events, S, prevState);
   }
@@ -14657,6 +15325,15 @@ function autoAdvanceTurn() {
   try {
     clearMoveState(); // a staged draft is the player's, not the clock's — the auto-play discards it, never double-counts it
     let guard = 0;
+    // Tom 12-01 TURN TIMEOUT: above the hand limit the clock trades first,
+    // letting the engine pick the set, exactly as it picks for bots.
+    while (S && !S.winner && guard++ < 6) {
+      const me = curPlayer(S);
+      if (!me || !Array.isArray(me.cards) || me.cards.length <= S.settings.handLimit || !ENGINE.isLegal(S, { type: 'trade' })) break;
+      closeTradeScreen();
+      doAction({ type: 'trade' });
+    }
+    guard = 0;
     while (S && S.toPlace > 0 && guard++ < 60) {
       const t = terrMap(S), cid = curId(S);
       const mine = Object.keys(t).filter(id => t[id].owner === cid);
@@ -14810,7 +15487,7 @@ function quickStartFirstRun() {
   GAME_NAME = '';
   GAME_ID++;
   startGame(PRESETS.classic.s);
-  toast('First war — straight in against the bots. The full menu is on the Game Modes screen.');
+
   return true;
 }
 
@@ -14820,7 +15497,8 @@ function quickStartFirstRun() {
    Nothing here touches engine.js. Nothing on HOME is ever fabricated: rows come
    from the saved war (lob_active_v1), clocks from its saved clock state.
    ============================================================================ */
-const LS_GATE = 'lob_gate_v1', LS_MERCHANT = 'lob_merchant_v1';
+let LS_GATE = 'lob_gate_v1', LS_MERCHANT = 'lob_merchant_v1'; // #28 F7
+let LS_ARCADE = 'lob_arcade_v1'; // #28 F7
 let BACK_TO = 'modes';
 function setBackTarget(id) {
   const b = $(id) && $(id).querySelector('.back-link'); if (!b) return;
@@ -14857,10 +15535,76 @@ function showAuthGate() {
     onEvent: (name, detail) => { if (name === 'continue' && detail.user) enterApp(detail.user); }
   });
 }
+/* ---- #28 F7: per-account local data ----
+   Keys are namespaced '<base>~<account>' (records: 'lob_game_v2~<account>__<id>').
+   The FIRST account to sign in after this build claims the device's un-namespaced
+   data once (moved whole, never merged; a failed copy leaves the original and the
+   claim retries next sign-in). Signed out, the names point back at the un-namespaced
+   keys. The map store ('lob_map_v1__*') stays shared: it is content-addressed. */
+const LS_LEGACY_OWNER = 'lob_legacy_owner_v1';
+let ACCOUNT_ID = null;
+function accountIdOf(email) { return String(email || '').trim().toLowerCase() || null; }
+function legacyOwner() { try { return localStorage.getItem(LS_LEGACY_OWNER); } catch (e) { return null; } }
+function ownsLegacyData() { return !ACCOUNT_ID ? false : legacyOwner() === ACCOUNT_ID; }
+function scopedKeys(acct) {
+  const ns = b => acct ? b + '~' + acct : b;
+  return { games: ns('lob_games_v2'), gamePrefix: (acct ? 'lob_game_v2~' + acct : 'lob_game_v2') + '__', profile: ns('lob_profile_v1'),
+    tourn: ns('lob_tournaments_v1'), daily: ns('lob_daily_v1'), finished: ns('lob_finished_v1'), bundle: ns('wbw_cache_v1'),
+    merchant: ns('lob_merchant_v1'), arcade: ns('lob_arcade_v1'), gate: ns('lob_gate_v1'), linked: ns('lob_linked_replays_v1') };
+}
+function claimLegacyData(acct) {
+  let prefsOwner = null;
+  try { prefsOwner = (JSON.parse(localStorage.getItem((window.WBW_PREFS && WBW_PREFS.KEY) || 'wbw_prefs_v1') || '{}') || {}).legacyClaimedBy || null; } catch (e) { /* noop */ }
+  const owner = legacyOwner();
+  if (owner ? owner !== acct : (prefsOwner && prefsOwner !== acct)) return false;
+  const from = scopedKeys(null), to = scopedKeys(acct);
+  const move = (a, b) => { const v = localStorage.getItem(a); if (v == null) return true; if (localStorage.getItem(b) != null) return true; /* never overwrite: the original stays */
+    try { localStorage.setItem(b, v); } catch (e) { return false; } localStorage.removeItem(a); return true; };
+  try {
+    if (!owner) localStorage.setItem(LS_LEGACY_OWNER, acct);
+    let ok = true;
+    /* Each store is MOVED whole, never merged: a key the account already has is left
+       alone (the original stays put), so a re-claim after a failed copy can never
+       count gold, purchases or results twice. Small stores go first. */
+    for (const k of ['merchant', 'profile', 'gate', 'arcade', 'daily', 'tourn', 'finished', 'linked']) ok = move(from[k], to[k]) && ok;
+    const baseIds = (() => { try { const v = JSON.parse(localStorage.getItem(from.games) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+    for (const id of baseIds) ok = move(from.gamePrefix + id, to.gamePrefix + id) && ok;
+    if (ok && baseIds.length) {
+      let mine = []; try { mine = JSON.parse(localStorage.getItem(to.games) || '[]'); } catch (e) { mine = []; }
+      const merged = mine.concat(baseIds.filter(x => !mine.includes(x) && localStorage.getItem(to.gamePrefix + x) != null));
+      try { localStorage.setItem(to.games, JSON.stringify(merged)); localStorage.removeItem(from.games); } catch (e) { ok = false; }
+    }
+    // the un-namespaced bundle keeps only auth.js's display copy
+    try { const b = JSON.parse(localStorage.getItem(from.bundle) || 'null'); if (b && typeof b === 'object') localStorage.setItem(from.bundle, JSON.stringify({ schema: b.schema, auth: b.auth || null })); } catch (e) { /* noop */ }
+    if (!ok) storageFull();
+    return true;
+  } catch (e) { return false; }
+}
+function setAccountScope(email) {
+  const acct = accountIdOf(email);
+  // the war in memory belongs to the previous scope: save it there, then let go of it
+  try { flushPersist(); } catch (e) { /* noop */ }
+  GAME_ID++; BOT_RUNNING = false; CUR_SAVE_ID = null; CUR_SAVE_REV = 0; SAVE_STALE = false; LOCAL_GAME = false;
+  ACCOUNT_ID = acct;
+  const k = scopedKeys(acct);
+  LS_GAMES = k.games; LS_GAME_PREFIX = k.gamePrefix; LS_PROFILE = k.profile; LS_TOURN = k.tourn; LS_DAILY = k.daily; LS_FINISHED = k.finished; LS_BUNDLE = k.bundle;
+  LS_MERCHANT = k.merchant; LS_ARCADE = k.arcade; LS_GATE = k.gate; LS_LINKED = k.linked;
+  // mounted modules hold the previous account's state in memory — drop them; they remount on the new keys
+  try { if (MERCHANT_INSTANCE) MERCHANT_INSTANCE.destroy(); } catch (e) { /* noop */ } MERCHANT_INSTANCE = null;
+  try { if (ARCADE_INSTANCE) ARCADE_INSTANCE.destroy(); } catch (e) { /* noop */ } ARCADE_INSTANCE = null;
+  const claimed = acct ? claimLegacyData(acct) : false;
+  PROFILE = Object.assign({ login: '', displayName: '', generalIdx: 0, wins: 0, losses: 0, abandoned: 0, trophies: [], streak: 0, bestStreak: 0, luck: { net: 0, var: 0, battles: 0 } }, lsGet(LS_PROFILE, {}));
+  DAILY = (() => { const d = lsGet(LS_DAILY, null); return (d && d.days) ? d : { v: LS_SCHEMA, days: {} }; })();
+  TOURNEYS = lsGet(LS_TOURN, []);
+  return claimed;
+}
+
 function enterApp(user) {
   AUTH_USER = user;
+  const ownsDevice = setAccountScope(user.email); // #28 F7: this account's own local data (claims the device's un-namespaced data once)
   // this account's preferences load before any audio code runs (BACKEND: syncs server-side later — see prefs.js)
-  if (window.WBW_PREFS) { APPSET = Object.assign({}, window.WBW_PREFS.load(user.email, lsGetSafe(LS_APP, null))); applyAppSettings(); }
+  // #28 F7: only the account that owns the device's legacy data may be seeded from the device settings mirror
+  if (window.WBW_PREFS) { APPSET = Object.assign({}, window.WBW_PREFS.load(user.email, ownsDevice ? lsGetSafe(LS_APP, null) : null)); applyAppSettings(); }
   $('auth-gate').classList.add('hidden');
   if (AUTH_GATE) { try { AUTH_GATE.destroy(); } catch (e) { /* noop */ } AUTH_GATE = null; }
   $('auth-gate').innerHTML = '';
@@ -14963,6 +15707,9 @@ function signOutNow() {
      revokes server-side and clears the stored copy. Fire-and-forget: the
      local clear must never wait on the network. */
   try { if (window.WBW_SB && WBW_SB.signOut) WBW_SB.signOut(); } catch (e) {}
+  setAccountScope(null); // #28 F7: the signed-out device shows no account's data (the open war was saved to its account first)
+  // #9 (lagbuild-client-fixes): the doorbell socket closes with the sign-out — no orphan realtime channel
+  try { if (window.WBW_ONLINE && WBW_ONLINE._closeDoorbell) WBW_ONLINE._closeDoorbell(); } catch (e) { /* noop */ }
   /* src#8: nothing of the online account outlives Sign out on this device — the stored session
      (sb.js clears it too, after its network call) and every online cache (game registry etc.). */
   try { Object.keys(localStorage).filter(k => /^wbw_sb_session|^wbw_online/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
@@ -14975,10 +15722,11 @@ function signOutNow() {
 const DAY_MS = 24 * 3600 * 1000;
 function homeGames() {
   ensureGamesMigrated();
-  const out = { turns: [], wait: [], entry: null };
+  const out = { turns: [], wait: [], gone: [], entry: null };
   for (const id of loadGamesIndex()) {
-    const s = loadGameSave(id);
+    const s = loadGameSave(id, true);
     if (!s) continue;
+    if (s.boardGone) { out.gone.push({ id, name: s.gameName || 'Untitled War', round: Math.floor((s.actions || []).filter(a => a.type === 'endTurn').length / ((s.state.players || []).length || 1)) + 1 }); continue; } // v2.0.16 old-board row (reviewer-integration port)
     if (s.mode === 'online') continue; // FRONT-SCREEN SPLIT: online wars list under ONLINE GAMES from the server, never as offline rows
     const st = s.state, cur = st.players[st.turnIdx]; if (!cur) continue;
     const botTurn = !!((s.meta || {})[cur.id] && s.meta[cur.id].isBot);
@@ -15011,10 +15759,45 @@ function homeRowHTML(e, mine) {
   const meta = mine ? `${esc(mapLabel)} · Round ${e.round}` : `${esc(e.who)}'s move · ${esc(mapLabel)} · Round ${e.round}`;
   return `<button class="home-row ${mine ? 'mine' : ''}" data-open="1" data-game="${esc(e.id || '')}"><div class="hr-main"><div class="hr-name">${esc(e.name)}</div><div class="hr-meta">${meta}</div></div>${clock}</button>`;
 }
+/* v2.0.16 (reviewer-integration port, verbatim): a war whose board no longer
+   exists is listed, never opened (no data-open) and never deleted; its
+   record can be copied out as JSON. */
+function homeGoneRowHTML(e) {
+  return `<div class="home-row" data-legacy-game="${esc(e.id)}" style="cursor:default"><div class="hr-main"><div class="hr-name">${esc(e.name)}</div><div class="hr-meta" style="white-space:normal">This war was fought on an old board that no longer exists. It can't be resumed.</div></div><button class="ghost-btn" data-export-game="${esc(e.id)}">COPY SAVE DATA</button></div>`;
+}
+function exportGameJson(id) { copyStoredText(gameKey(id), 'That war could not be read.', 'War record copied as JSON.'); }
+function copyStoredText(key, failMsg, okMsg) {
+  failMsg = failMsg || 'That data could not be read.'; okMsg = okMsg || 'Saved data copied.';
+  let raw = null; try { raw = localStorage.getItem(key); } catch (e) { /* storage blocked */ }
+  if (raw == null && key.indexOf('#') > 0) { // '<replay store key>#<replay id>': one replay inside a list (#28 F8 unresolvable board)
+    const at = key.lastIndexOf('#'), list = lsGetSafe(key.slice(0, at), []), id = key.slice(at + 1);
+    const one = Array.isArray(list) ? list.find(g => g && String(g.id) === id) : null;
+    raw = one ? JSON.stringify(one) : null;
+  }
+  if (!raw) { toast(failMsg); return; }
+  const fallback = () => { try { const ta = document.createElement('textarea'); ta.value = raw; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast(okMsg); } catch (e) { toast('Copy failed.'); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).then(() => toast(okMsg), fallback);
+  else fallback();
+}
+/* v2.0.16 REMATCH: SAME RULES (reviewer-integration port, verbatim):
+   replays the profile's last local setup — same players, settings, map,
+   mode and bot difficulty — as a fresh war. */
+async function rematchFromHome() {
+  const L = PROFILE.lastSetup;
+  if (!L || !L.players || !L.settings) { toast('No war to rematch yet.'); return; }
+  const card = MAP_CARDS.find(c => c.id === L.mapId);
+  if (card && !card.playable) { toast('That board is not playable right now.'); return; } // a pulled board (Sector Primus) offers no rematch
+  if (card && !(await ensureMapForCard(card))) return;
+  MODE = L.mode || MODE; if (L.botDiff) BOT_DIFF = L.botDiff; DAILY_PENDING = false;
+  FINAL_PLAYERS = JSON.parse(JSON.stringify(L.players));
+  GAME_NAME = ''; GAME_ID++;
+  startGame(L.settings);
+}
 function renderHome() {
+  { const rb = $('btn-rematch-home'); if (rb) { const L = PROFILE.lastSetup; const card = L ? MAP_CARDS.find(c => c.id === L.mapId) : null; rb.classList.toggle('hidden', !(L && L.players) || !!(card && !card.playable)); } }
   const g = homeGames();
   const turns = g.turns.slice().sort((a, b) => { const x = homeClockMs(a), y = homeClockMs(b); return (x == null ? Infinity : x) - (y == null ? Infinity : y); });
-  $('home-turns').innerHTML = turns.length ? turns.map(e => homeRowHTML(e, true)).join('') : '<div class="home-empty">No games waiting on your move.</div>';
+  $('home-turns').innerHTML = (turns.length ? turns.map(e => homeRowHTML(e, true)).join('') : '<div class="home-empty">No games waiting on your move.</div>') + g.gone.map(homeGoneRowHTML).join('');
   $('home-wait-sec').classList.toggle('hidden', !g.wait.length); // hides when empty — never a fake entry
   $('home-wait').innerHTML = g.wait.map(e => homeRowHTML(e, false)).join('');
   const who = PROFILE.displayName || (AUTH_USER && (AUTH_USER.displayName || AUTH_USER.email)) || '';
@@ -15079,6 +15862,7 @@ function openMerchant(view) {
 
 document.addEventListener('DOMContentLoaded', () => {
   $('btn-create-game').addEventListener('click', () => showScreen('screen-modes'));
+  { const rb = $('btn-rematch-home'); if (rb) rb.addEventListener('click', rematchFromHome); }
   $('home-record').addEventListener('click', () => { renderProfile(); showScreen('screen-profile'); });
   $('home-daily').addEventListener('click', startDailyWar);
   $('home-merchant').addEventListener('click', () => openMerchant('shop'));
@@ -15087,7 +15871,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('home-debrief').addEventListener('click', () => showScreen('screen-debrief'));
   $('home-signout').addEventListener('click', signOutNow);
   $('btn-debrief-go').addEventListener('click', () => showScreen('screen-home'));
-  $('screen-home').addEventListener('click', e => { const row = e.target.closest('[data-open]'); if (row) resumeWar(row.dataset.game || undefined); });
+  $('screen-home').addEventListener('click', e => { const x = e.target.closest('[data-export-game]'); if (x) { exportGameJson(x.dataset.exportGame); return; } const row = e.target.closest('[data-open]'); if (row) resumeWar(row.dataset.game || undefined); });
   startFrontDoor();
 });
 
