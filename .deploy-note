@@ -1,0 +1,4 @@
+v2.0.29 deploy retrigger
+stamp: wbw-20261202T182647Z-423237da
+reason: run 127 attempt 1 failed on a ghcr.io pull; attempt 2 sat queued 40 min
+2026-12-02
