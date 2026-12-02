@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261201T233412Z-b699530b -->
-<script>window.__WBW_BUILD="wbw-20261201T233412Z-b699530b";</script>
+<!-- WBW_BUILD wbw-20261202T000338Z-802f25c2 -->
+<script>window.__WBW_BUILD="wbw-20261202T000338Z-802f25c2";</script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -6836,7 +6836,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function routeStashIfSession() {
     if (!SB() || !SB().session()) return false;
     var inv = resumeStashedInvite();
-    if (inv) { showOnline(); openRoom(inv.gameId); return true; }
+    if (inv) { showOnline(); openRoom(inv.gameId, true); return true; }
      
     return restoreCurrentGame();
   }
@@ -6982,7 +6982,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     
     
     var inv = resumeStashedInvite();
-    if (inv) { showOnline(); openRoom(inv.gameId); return; }
+    if (inv) { showOnline(); openRoom(inv.gameId, true); return; }
      
     if (restoreCurrentGame()) return;
     showOnline();
@@ -7001,7 +7001,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           gate.classList.add('hidden'); gate.innerHTML = '';
           if (authGateInst) { try { authGateInst.destroy(); } catch (e) {} authGateInst = null; }
           resumeStashedInvite();
-          if (pendingInvite) { showOnline(); openRoom(pendingInvite.gameId); }
+          if (pendingInvite) { showOnline(); openRoom(pendingInvite.gameId, true); }
           else if (!restoreCurrentGame()) showOnline();
         }
       }
@@ -7233,7 +7233,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var ROOM_NAMES = {}; 
   var OPEN_SEAT_LABEL = 'OPEN'; 
   var START_IN_FLIGHT = false; 
-  function openRoom(gid) {
+   
+  function openRoom(gid, viaInvite) {
     stopLobbyPoll();
      
     ROOM_INVITE = null;
@@ -7245,6 +7246,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         resumeStashedInvite();
         if (pendingInvite && pendingInvite.gameId === gid && pendingInvite.token) { renderInvitePreview(gid); return; }
         toastS('That game could not be found.'); refreshLobby(); return;
+      }
+      if (viaInvite && (data.seats || []).some(function (s) { return s.profile_id === myUid(); })) {
+        if (!pendingInvite || pendingInvite.gameId === gid) pendingInvite = null;
+        var st = readInviteStash(); if (!st || st.gameId === gid) clearInviteStash();
+        if (data.game.status === 'active' || data.game.status === 'finished') { openGame(gid); return; }
       }
       currentRoom = data;
       humanNameMap(data.seats).then(function (nm) { if (gen !== bodyGen) return; ROOM_NAMES = nm; renderRoom(); });
@@ -7485,7 +7491,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (!SB() || !SB().session()) { mountAuthGate(); return; }
     showOnline();
     
-    openRoom(inv.gameId);
+    openRoom(inv.gameId, true);
   }
   function routeFromHash() {
     var inv = parseHash();
@@ -7495,7 +7501,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       toastS('That does not look like an online invite link.');
       return false;
     }
-    if (inv && inv.gameId) { routeInvite(inv); return true; }
+    if (inv && inv.gameId) {
+       
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      routeInvite(inv); return true;
+    }
     return false;
   }
 
@@ -7622,22 +7632,59 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     }, 650);
   }
    
-  function applyViewLive(viewRow, seats) {
+   
+  function liveFor(gid) { return !!(ONLINE_SESSION && ONLINE_SESSION.gameId === gid); }
+  function viewAcceptable(viewRow, force) {
+    if (!ONLINE_SESSION || !viewRow) return false;
+    if (viewRow.game_id && viewRow.game_id !== ONLINE_SESSION.gameId) return false;
+    if (!force && ONLINE_SESSION.version != null && viewRow.version != null && Number(viewRow.version) < Number(ONLINE_SESSION.version)) return false;
+    return true;
+  }
+   
+  function adoptGameRow(row, force) {
+    if (!row) return;
+    if (!force && ONLINE_GAME_ROW && ONLINE_GAME_ROW.id === row.id && Number(row.version) < Number(ONLINE_GAME_ROW.version)) return;
+    ONLINE_GAME_ROW = row;
+  }
+   
+  function noteGameVersion(v) {
+    if (!ONLINE_SESSION || v == null) return;
+    if (ONLINE_SESSION.lastGameVersion == null || Number(v) > Number(ONLINE_SESSION.lastGameVersion)) ONLINE_SESSION.lastGameVersion = Number(v);
+  }
+  function applyViewLive(viewRow, seats, opts) {
+    opts = opts || {};
+    if (!viewAcceptable(viewRow, opts.force)) return Promise.resolve(false);
+    var sess0 = ONLINE_SESSION;
     if (ONLINE_SESSION && seats && seats.length) ONLINE_SESSION.seats = seats; 
 
      
-    var mid = (ONLINE_GAME_ROW && ONLINE_GAME_ROW.map_id) || 'crusade';
-    var mver = ONLINE_GAME_ROW && ONLINE_GAME_ROW.map_version;
+    var row = opts.game || ONLINE_GAME_ROW;
+    var mid = (row && row.map_id) || 'crusade';
+    var mver = row && row.map_version;
     return ensureOnlineMap(mid, mver).then(function () {
+      
+      if (ONLINE_SESSION !== sess0 || !viewAcceptable(viewRow, opts.force)) return false;
+      if (opts.game) adoptGameRow(opts.game, opts.force);
       applyView(viewRow, seats, (ONLINE_SESSION && ONLINE_SESSION.names) || null);
       if (OPT.length) optReapply(viewRow.version); 
       humanNameMap(seats).then(function (nm) {
-        if (!ONLINE_SESSION) return;
+        if (!ONLINE_SESSION || ONLINE_SESSION !== sess0) return;
         var changed = JSON.stringify(nm) !== JSON.stringify(ONLINE_SESSION.names || {});
         ONLINE_SESSION.names = nm;
         if (changed) { patchNames(nm, seats); try { refresh(); } catch (e) {} }
       }).catch(function () {});
+      return true;
     });
+  }
+   
+  function resyncView(gid) {
+    return Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
+      if (!r[0] || !liveFor(gid)) return false;
+      return applyViewLive(r[0], r[1].seats, { force: true, game: r[1].game }).then(function (ok) {
+        if (ok && liveFor(gid)) ONLINE_SESSION.lastGameVersion = Number(r[0].version);
+        return ok;
+      });
+    }).catch(function () { return false; });
   }
    
   var OPEN_VIEW_TRIES = 6, OPEN_VIEW_WAIT_MS = 1200;
@@ -7712,13 +7759,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (gs && gs.classList.contains('hidden')) { done(); return; } 
     if (!SB() || !SB().session()) { onSessionDeath(); done(); return; }
     fetchGameAndSeats(gid).then(function (data) {
-      if (!data.game || !ONLINE_SESSION) { done(); return; }
-      ONLINE_GAME_ROW = data.game;
+      if (!data.game || !liveFor(gid)) { done(); return; }
+      adoptGameRow(data.game);
       var wasMine = S && curId(S) === ONLINE_SESSION.myPid;
       if (data.game.winner_player_id && S && !S.winner) {
         fetchView(gid).then(function (vr) {
-          if (vr) { applyViewLive(vr, data.seats).then(function () {
-            done(); refresh();
+          if (vr && liveFor(gid)) { applyViewLive(vr, data.seats, { game: data.game }).then(function () {
+            done(); if (!liveFor(gid)) return; refresh();
              
             var winnerPid = (S && S.winner) || data.game.winner_player_id;
             if (winnerPid && ONLINE_SESSION && winnerPid === ONLINE_SESSION.myPid) showVictory();
@@ -7729,15 +7776,26 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         }).catch(function () { done(); });
         stopPoll(); doorbellStop(); return;
       }
+       
+      if (ONLINE_SESSION.lastGameVersion != null && data.game.version < ONLINE_SESSION.lastGameVersion) {
+        if ((ONLINE_SESSION.stepBackSeen = (ONLINE_SESSION.stepBackSeen || 0) + 1) >= 2) {
+          ONLINE_SESSION.stepBackSeen = 0;
+          resyncView(gid).then(function (ok) { done(); if (ok && liveFor(gid)) refresh(); });
+        } else done();
+        return;
+      }
+      ONLINE_SESSION.stepBackSeen = 0;
       if (data.game.version !== ONLINE_SESSION.lastGameVersion) {
         var targetVersion = data.game.version;
         fetchView(gid).then(function (vr) {
-          if (!ONLINE_SESSION) { done(); return; }
+          if (!liveFor(gid)) { done(); return; }
           if (vr && vr.version >= targetVersion) {
-            applyViewLive(vr, data.seats).then(function () {
+            applyViewLive(vr, data.seats, { game: data.game }).then(function (applied) {
                
-              ONLINE_SESSION.lastGameVersion = targetVersion;
               done();
+              if (!liveFor(gid)) return;
+              noteGameVersion(targetVersion);
+              if (!applied) return;
               refresh();
               if (!wasMine && S && curId(S) === ONLINE_SESSION.myPid && !S.winner) showTurnCard(ONLINE_SESSION.myPid);
             }).catch(function () { done(); });
@@ -7750,7 +7808,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       } else {
          
         humanNameMap(data.seats).then(function (nm) {
-          if (!ONLINE_SESSION) return;
+          if (!liveFor(gid)) return;
           if (JSON.stringify(nm) !== JSON.stringify(ONLINE_SESSION.names || {})) {
             ONLINE_SESSION.names = nm; patchNames(nm, data.seats); refresh();
           }
@@ -7867,7 +7925,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         getToken: function () { var s = SB().session(); return (s && s.access_token) || SB().anonKey; },
         onSettled: function (payload) { doorbellOnSettled(payload); },
         WebSocket: WebSocket,
-        setTimeout: setTimeout, clearTimeout: clearTimeout, setInterval: setInterval, clearInterval: clearInterval
+         
+        setTimeout: function (f, ms) { return setTimeout(f, ms); }, clearTimeout: function (id) { return clearTimeout(id); },
+        setInterval: function (f, ms) { return setInterval(f, ms); }, clearInterval: function (id) { return clearInterval(id); }
       });
     }
     if (!doorbellAuthHooked && typeof SB().onAuthChange === 'function') {
@@ -7932,7 +7992,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     OPT = [];
     return Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
       if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) return; 
-      if (r[0]) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; return applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); }
+      if (r[0]) { if (r[1].game) adoptGameRow(r[1].game); return applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); }
     }).catch(function () {});
   }
   var moveQueue = Promise.resolve();
@@ -7980,9 +8040,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           var vr = r[0];
           if (vr && vr.version >= target) {
             if (!ONLINE_SESSION || ONLINE_SESSION.gameId !== gid) { resolve(); return; } 
-            ONLINE_SESSION.lastGameVersion = r[1].game ? r[1].game.version : ONLINE_SESSION.lastGameVersion;
+            if (r[1].game) noteGameVersion(r[1].game.version);
              
-            if (r[1].game) ONLINE_GAME_ROW = r[1].game;
+            if (r[1].game) adoptGameRow(r[1].game);
             applyViewLive(vr, r[1].seats).then(function () { afterAction(prev); resolve(); }); 
           } else if (tries < 15) setTimeout(pollView, 700);
           else { if (entry) optDrop(entry); toastS('Move sent — waiting for the runner to settle the board.'); resolve(); }
@@ -7996,12 +8056,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         optResync(gid).then(function () { resolve(); });
       } else if (e.code === 'WBW01' || /stale/i.test(e.message || '')) {
         toastS('The board moved under you — resyncing.');
-        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0] && ONLINE_SESSION && ONLINE_SESSION.gameId === gid) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {}).then(function () { resolve(); });
+        Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0] && ONLINE_SESSION && ONLINE_SESSION.gameId === gid) { if (r[1].game) adoptGameRow(r[1].game); applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {}).then(function () { resolve(); });
       } else if (e.code === 'WBW02' || /pending_finalize/i.test(e.message || '')) {
          
         toastS('The board was still settling — one moment.');
         setTimeout(function () {
-          Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0] && ONLINE_SESSION && ONLINE_SESSION.gameId === gid) { if (r[1].game) ONLINE_GAME_ROW = r[1].game; applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {}).then(function () { resolve(); });
+          Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) { if (r[0] && ONLINE_SESSION && ONLINE_SESSION.gameId === gid) { if (r[1].game) adoptGameRow(r[1].game); applyViewLive(r[0], r[1].seats).then(function () { refresh(); }); } }).catch(function () {}).then(function () { resolve(); });
         }, 1200);
       } else { toastS('Move refused: ' + e.message); resolve(); }
     });
@@ -8011,8 +8071,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (endsTurn && seatsHaveBots()) { fallback(); return; }
     runnerMove(gid, action, idemKey).then(function (res) {
       if (res && res.ok && res.view && res.game && ONLINE_SESSION && ONLINE_SESSION.gameId === gid && ONLINE_SESSION.seats && ONLINE_SESSION.seats.length) {
-        ONLINE_SESSION.lastGameVersion = res.game.version;
-        ONLINE_GAME_ROW = res.game; 
+        noteGameVersion(res.game.version);
+        adoptGameRow(res.game); 
         if (entry) entry.target = res.version; 
         doorbellOnSettled({ game_id: gid, version: res.version }); 
         applyViewLive({ view: res.view, version: res.version }, ONLINE_SESSION.seats).then(function () { afterAction(prev); resolve(); });
@@ -8058,7 +8118,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           Promise.all([fetchView(gid), fetchGameAndSeats(gid)]).then(function (r) {
             var vr = r[0];
             if (vr && vr.version >= target) {
-              ONLINE_SESSION.lastGameVersion = r[1].game ? r[1].game.version : ONLINE_SESSION.lastGameVersion;
+              if (r[1].game) noteGameVersion(r[1].game.version);
               applyViewLive(vr, r[1].seats).then(function () { resolve({ ok: true, version: target }); });
             } else if (tries < 20) setTimeout(poll, 600);
             else resolve({ ok: false, error: 'settle timeout' });
@@ -8085,7 +8145,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       }
       runnerMove(gid, action, moveParams.p_idem_key).then(function (res) {
         if (res && res.ok && res.view && ONLINE_SESSION && ONLINE_SESSION.gameId === gid && ONLINE_SESSION.seats && ONLINE_SESSION.seats.length) {
-          if (res.game) ONLINE_SESSION.lastGameVersion = res.game.version;
+          if (res.game) noteGameVersion(res.game.version);
           doorbellOnSettled({ game_id: gid, version: res.version }); 
           applyViewLive({ view: res.view, version: res.version }, ONLINE_SESSION.seats).then(function () { resolve({ ok: true, version: res.version }); });
         } else originalChain();
