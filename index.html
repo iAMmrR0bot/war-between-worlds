@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261203T014723Z-8324012a -->
-<script>window.__WBW_BUILD="wbw-20261203T014723Z-8324012a";</script>
-
+<!-- WBW_BUILD wbw-20261203T024259Z-e86f3d3c -->
+<script>window.__WBW_BUILD="wbw-20261203T024259Z-e86f3d3c";</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://qhcsnngvsdhaesrixaro.supabase.co wss://qhcsnngvsdhaesrixaro.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta charset="UTF-8">
@@ -230,7 +229,6 @@
   .mode-row .mr-sub{font-family:var(--font-head); font-size:13px; letter-spacing:.08em; color:var(--cream-dim); white-space:nowrap;}
   .mode-row .acc-chev{margin-left:auto; flex:0 0 auto; transition:transform .15s ease;}
   .mode-row[aria-expanded="true"] .acc-chev{transform:rotate(180deg);}
-  #daily-status{color:var(--gold-hi); font-weight:700;}
   .mode-accordion{padding:10px 2px 2px;}
   .mode-accordion .acc-hint{color:var(--cream-dim); font-size:13px; margin-bottom:6px;}
   .mode-accordion .rowline{margin:8px 0 2px;}
@@ -281,6 +279,19 @@
   #stage-as{margin-top:auto; padding-top:5px; font-size:13px; color:var(--cream-dim);}
   #stage-as b{color:var(--cream);}
   #btn-confirm{flex:0 0 auto; width:100%; margin-top:8px; font-size:15px; padding:7px 14px; letter-spacing:.07em; border-width:2px; animation:glowpulse 2s infinite;}
+  /* SELECT COMPACT HERO (v2.0.33, Tom 2026-12-02): with a general focused, the
+     stage compacts to a slim banner — portrait thumb + name + one-line quote —
+     and stops absorbing the shell's spare height, so CLAIM, the steppers /
+     difficulty and the FULL 5x2 portrait grid are all on screen at 390x844.
+     The full hero card used to push grid row 2 off the bottom, unreachable. */
+  #screen-select #stage.picked{flex:0 0 auto;}
+  #stage.picked #stage-main{flex:0 0 auto; align-items:center; padding:6px 10px; gap:10px;}
+  #stage.picked .portrait.hero{width:44px; height:44px; border-radius:50%; border-width:2px; box-shadow:0 0 0 2px #120b04;}
+  #stage.picked .stage-info{justify-content:center;}
+  #stage.picked #stage-pnum{font-size:10px;}
+  #stage.picked #stage-name{font-size:17px; margin:0;}
+  #stage.picked #stage-flavor{font-size:12px; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #stage.picked #stage-as{display:none;}
   /* the portrait grid: 5 x 2, portraits only — colour lives in the frame, the claim in the caption */
   .slot-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:6px 6px; margin-top:9px; flex:0 0 auto;}
   .slot{position:relative; background:none; border:0; padding:0; display:flex; flex-direction:column; align-items:stretch; min-width:0;}
@@ -573,6 +584,16 @@
     .pt-r .pt-clk{display:none;}
     .pt-r.cur{grid-template-columns:14px 12px minmax(0,1fr) 30px 46px 62px 66px;}
     .pt-r.cur .pt-clk{display:block;}
+    /* TABLE-ALIGN fix: each row was its own grid, so the mover's extra clock
+       track came out of ITS 1fr name column only and pushed its Cards /
+       Reserves / Status one column left of the headers. One shared track set
+       (subgrid) for every row: the clock track sizes to the clock itself
+       (zero when no clock shows) and all columns line up under the headers. */
+    @supports (grid-template-columns:subgrid){
+      #pt-full{display:grid; grid-template-columns:14px 12px minmax(0,1fr) 30px 46px 62px auto; column-gap:4px;}
+      .pt-r, .pt-r.cur{grid-column:1/-1; grid-template-columns:subgrid;}
+      .pt-r.cur .pt-clk{padding-right:5px;} /* keeps the clock off the highlight's right edge (its old 66px track left slack there) */
+    }
   }
   /* Item 7 addendum (Tom, 2026-11-30, desktop review): always-open must also
      mean properly sized — on wide viewports the table scales UP (real row
@@ -739,7 +760,7 @@
   #tbar-cards.set-ready{border-color:var(--gold-hi); color:#ffe9a3; box-shadow:0 0 10px 2px rgba(240,199,94,.65), 0 0 24px 6px rgba(240,199,94,.30);}
   #tbar-placed{font-size:12.5px; color:var(--gold-hi); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
   #tbar-inc-wrap{font-size:12.5px; color:var(--cream-dim); font-weight:700; display:flex; align-items:center; gap:5px; white-space:nowrap;}
-  #tbar-inc{background:#171106; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:3px 6px; font-size:14px; font-weight:700;}
+  #tbar-inc{background:#171106; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:3px 6px; font-size:14px; font-weight:700; appearance:none; -webkit-appearance:none;} /* ONE ARROW (Tom, 2026-12-02): the native select arrow is suppressed on every amount picker — the wrap's ::after caret below is the Drop picker's only arrow; #mp-units/#mp-multi carry the same caret as a background */
   /* Item 16 (resultline lane, Tom 2026-11-30): a VERY TINY dropdown caret
      beside the placement amount, so players can see the number is tappable.
      Affordance only — the amount selection and its instant commit are
@@ -760,7 +781,10 @@
      position never move. visibility:hidden keeps it unclickable and out
      of the tab/a11y order, exactly as display:none did; the action
      buttons' own position and z-order are untouched. Layout only — the
-     toggle in renderTurnBar and the cancelMove behaviour are unchanged. */
+     toggle in renderTurnBar and the cancelMove behaviour are unchanged.
+     v2.0.33: the reservation now holds only INSIDE an expanded row 2 —
+     when nothing contextual exists renderTurnBar collapses row 2 as a
+     whole (Tom's collapse ruling), reservation and all. */
   #tbar-cancel.hidden{display:block !important; visibility:hidden;}
   #tbar-undo-prev{padding:4px 12px; font-size:12.5px; white-space:nowrap;}
   #tbar-undos{display:flex; align-items:center; gap:5px;}
@@ -834,15 +858,15 @@
      slightly to make that true at panel width. */
   .mp-row.mp-multirow{flex-wrap:nowrap; gap:6px;}
   .mp-multirow .gold-btn{padding:6px 9px; font-size:13.5px;}
-  .mp-multirow #mp-multi{padding:4px 4px; font-size:13.5px;}
+  .mp-multirow #mp-multi{padding:4px 20px 4px 4px; font-size:13.5px;}
   .mp-dice{flex:1; padding:9px 0; font-size:16px;}
   .mp-dice:disabled{opacity:.38;}
   .mp-a{flex:1.2; padding:9px 0; font-size:16px; background:linear-gradient(180deg,#7a4a1d,#54300e); border-color:#c98a3d; color:#ffe9c9;}
   .mp-unit-lbl{font-weight:700; font-size:14px; letter-spacing:.05em;}
-  #mp-units{background:#171106; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:6px; font-size:15px; font-weight:700; flex:1; min-width:64px;}
+  #mp-units{background:#171106 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23c9a44a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 8px center; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:6px 24px 6px 6px; font-size:15px; font-weight:700; flex:1; min-width:64px; appearance:none; -webkit-appearance:none;}
   .mp-quick{padding:7px 14px; font-size:15px; font-weight:800; background:linear-gradient(180deg,#8c4a42,#63322c); border:2px solid #b98a80; color:#ffe9e2; border-radius:7px; box-shadow:0 2px 0 #000;}
   .mp-quick:disabled{opacity:.35; box-shadow:none;}
-  #mp-multi{background:#171106; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:6px 6px; font-size:14px; font-weight:700;}
+  #mp-multi{background:#171106 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23c9a44a' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 8px center; color:var(--cream); border:2px solid var(--bronze-dk); border-radius:6px; padding:6px 22px 6px 6px; font-size:14px; font-weight:700; appearance:none; -webkit-appearance:none;}
   .mp-foot{font-size:11.5px; color:var(--cream-dim); text-align:center; margin-top:6px;}
   .mp-quick:active{transform:translateY(1px);}
   .mp-step{padding:6px 12px; font-size:16px;}
@@ -1246,7 +1270,32 @@
      tap invited (the button is disabled in that state). */
   #home-daily.daily-done{background:linear-gradient(180deg,#4c3e2a,#3a2f1e); border-color:#5d4c30; color:#a08c62;
     box-shadow:none; filter:saturate(.4); cursor:default;}
-  #home-daily.daily-done small{display:none;}
+  /* SAVE REBUILD row action (Tom, 2026-12-02): one line, same height as the
+     clock it stands in for — the row stays the standard thin home-row. */
+  .home-row .hr-update{flex:0 0 auto; font-size:12.5px; padding:5px 12px; letter-spacing:.06em;}
+  /* SAVE REBUILD loading veil: the player watches the war load back. */
+  #rebuild-overlay{position:fixed; inset:0; z-index:99998; display:flex; align-items:center; justify-content:center;
+    background:rgba(5,8,18,.82); padding:20px;}
+  #rebuild-overlay.hidden{display:none;}
+  .rebuild-card{width:min(420px,92vw); text-align:center; background:linear-gradient(180deg,var(--wood2),var(--wood));
+    border:2px solid var(--bronze); border-radius:12px 15px 13px 14px; padding:22px 18px; box-shadow:0 14px 50px #000;}
+  .rebuild-title{font-family:var(--font-head); font-size:19px; letter-spacing:.1em; color:var(--gold-hi);}
+  .rebuild-name{font-family:var(--font-head); font-size:14.5px; color:var(--cream); margin-top:5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rebuild-step{font-size:14px; color:var(--cream-dim); margin-top:12px; min-height:20px;}
+  .rebuild-bar{height:8px; margin-top:12px; border:1px solid var(--bronze-dk); border-radius:6px; overflow:hidden; background:#171106;}
+  .rebuild-fill{height:100%; width:40%; background:linear-gradient(90deg,var(--bronze),var(--gold-hi)); animation:rebuildslide 1.1s ease-in-out infinite alternate;}
+  @keyframes rebuildslide{from{transform:translateX(-30%);} to{transform:translateX(190%);}}
+  /* STORAGE HYGIENE (2026-12-02): the HOME headroom warning — fires BEFORE a
+     save write can fail, names what the saves/replays hold, one tap to the
+     free-up flow. */
+  #home-storage{border:2px solid #b3372c; background:linear-gradient(180deg,#4a1710,#33100b); color:#f3d9c8;
+    border-radius:10px 13px 11px 12px; padding:10px 12px; margin-bottom:10px;}
+  #home-storage .hs-title{font-family:var(--font-head); font-size:14.5px; letter-spacing:.06em; color:#ffb59d;}
+  #home-storage .hs-body{font-size:13px; margin-top:3px; line-height:1.35;}
+  #home-storage .hs-actions{margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;}
+  #home-storage .hs-actions button{flex:0 0 auto;}
+  .home-row.hr1 .hr-update{padding:2px 10px; font-size:12px;}
   /* SWIPE-TO-ABANDON (v2.0.32): a local game row slides left over its red
      abandon action. The row keeps pan-y so the list's vertical scroll is
      never fought; the action rests revealed at -84px until tapped. */
@@ -1259,6 +1308,64 @@
   .swipe-del svg{width:21px; height:21px;}
   .home-signout{display:block; margin:4px auto 0;}
   @media (max-height:700px){ .home-row{min-height:54px; padding:7px 12px;} .home-create{min-height:50px;} .home-sub .ghost-btn{min-height:38px;} .home-sub{gap:6px; margin-top:6px;} }
+  /* HOME-TIGHT (Tom, 2026-12-02 15:32 + follow-up): built for ~20 live games. Every game is ONE thin row —
+     game name · who is up · board · time left on the mover's clock (no round number). Compact footer (6 buttons
+     3-across), no "Signed in as" line, no duplicate gold line (the strip under the title shows it), and the ONLINE
+     list takes the free space first — OFFLINE shrinks to its floor before it does. */
+  #home-econ,#home-who{display:none;}
+  /* GENERAL-PICK (Tom 2026-12-02): first sign-in picks the profile general (avatar); changeable any time in YOUR RECORD */
+  #genpick-overlay{position:fixed; inset:0; z-index:190; display:flex; align-items:center; justify-content:center; padding:16px;
+    background:radial-gradient(900px 600px at 50% 0%, #1d2c50 0%, rgba(13,19,39,.96) 60%), #080b18ee;}
+  #genpick-overlay.hidden{display:none;}
+  .genpick-box{width:100%; max-width:440px; display:flex; flex-direction:column; align-items:center; gap:12px;}
+  .genpick-box .screen-h{margin:0; text-align:center; line-height:1.25;}
+  #genpick-hero{display:flex; flex-direction:column; align-items:center; gap:6px; min-height:150px;}
+  #genpick-name{font-size:20px; color:var(--gold-hi); letter-spacing:.05em;}
+  #genpick-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; width:100%;}
+  #genpick-grid button{padding:0; border:2px solid var(--bronze-dk); border-radius:8px; background:none; cursor:pointer; aspect-ratio:1; overflow:hidden;}
+  #genpick-grid button.on{border-color:var(--gold-hi); box-shadow:0 0 10px 2px rgba(240,199,94,.65);}
+  #genpick-grid .portrait{width:100% !important; height:100% !important; border-radius:6px;}
+  #genpick-claim{width:100%; min-height:48px; font-size:18px; letter-spacing:.08em;}
+  #genpick-claim:disabled{opacity:.45; cursor:default; animation:none;}
+  #home-daily.daily-due{border-color:var(--gold-hi); color:#ffe9a3; box-shadow:0 0 10px 2px rgba(240,199,94,.65), 0 0 24px 6px rgba(240,199,94,.30);}
+  .home-body{gap:4px;}
+  .home-div{margin:4px 2px 4px;}
+  .home-lab{margin:0 2px 3px;}
+  .home-list{gap:3px; padding-bottom:2px;}
+  #home-online{padding:3px;}
+  #home-online-sec{flex-shrink:1;}
+  #home-offline-sec{flex-shrink:20;}
+  #home-turns{min-height:38px;}
+  /* HOME-TIGHT floor (portrait): a section that holds games always keeps its heading + one row, so a long ONLINE list never buries OFFLINE wars */
+  #screen-home #home-online-sec:has(.home-row){min-height:76px;}
+  #screen-home #home-offline-sec:has(.home-row){min-height:96px;}
+  #screen-home #home-offline-sec:has(.home-row):has(> #home-wait-sec:not(.hidden)){min-height:160px;}
+  #screen-home #home-offline-sec:has(.home-row) > .home-sec:not(.hidden){min-height:64px;}
+  .home-row.hr1{display:grid; grid-template-columns:minmax(0,1fr) max-content max-content 50px; column-gap:5px; align-items:baseline;
+    min-height:34px; padding:5px 6px 5px 7px; border-width:1.5px; border-radius:7px 9px 8px 8px;}
+  .home-row.hr1 > span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .home-row.hr1 .hr-name{font-family:var(--font-body); font-size:14px; letter-spacing:0;}
+  .home-row.hr1 .hr-who{font-size:12px; color:var(--cream); width:76px;}
+  .home-row.hr1 .hr-who.mine{font-family:var(--font-head); font-size:10.5px; letter-spacing:.02em;}
+  .home-row.hr1 .hr-who.dim{color:var(--cream-dim);}
+  .home-row.hr1 .hr-map{font-size:11px; color:var(--cream-dim); width:48px;} /* Tom 2026-12-02: Colossal Crusade reads "C.C." on HOME rows */
+  .home-row.hr1 .hr-clock{font-size:12.5px; text-align:right; letter-spacing:0;}
+  .home-row.hr1 .hr-clock.none{font-size:11px;}
+  .home-empty{font-size:13.5px; padding:2px 2px;}
+  .home-foot{padding-top:8px;}
+  .home-create{min-height:44px; font-size:17px;}
+  .home-sub{grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px;}
+  .home-sub .ghost-btn{min-height:38px; font-size:11.5px; padding:4px 4px; letter-spacing:.04em;}
+  .home-sub .ghost-btn small{font-size:10px;}
+  .home-signout{margin:2px auto 0; padding-top:4px; padding-bottom:4px;}
+  @media (max-height:700px){ .home-row.hr1{min-height:32px; padding:4px 9px;} .home-create{min-height:40px;} .home-sub .ghost-btn{min-height:34px;} }
+  @media (min-width:1024px){ .home-list{grid-template-columns:repeat(auto-fill,minmax(460px,1fr));} }
+  body.large-text .home-row.hr1 .hr-name{font-size:16px;}
+  body.large-text .home-row.hr1 .hr-who{font-size:14.5px;}
+  body.large-text .home-row.hr1 .hr-map{font-size:13px;}
+  body.large-text .home-row.hr1 .hr-clock{font-size:15px;}
+  body.large-text .home-create.gold-btn{font-size:19px; min-height:48px;}
+  body.large-text .home-sub .ghost-btn{font-size:13px;}
   .debrief-parch{background:linear-gradient(180deg,var(--parchment),var(--parchment-dk)); color:var(--ink-on-parch); border:3px solid var(--bronze-dk);
     border-radius:6px 9px 7px 10px; padding:14px 16px; font-family:var(--font-body);}
   .debrief-parch h3{font-family:var(--font-head); font-size:13.5px; letter-spacing:.14em; margin:12px 0 4px; color:#5a4310;}
@@ -1283,6 +1390,14 @@
     #screen-home .home-sec{min-height:0;}
     #home-turns{min-height:0;} /* in the short-landscape split the portrait 82px floor (Johnny-gate item 4) makes the turns list spill 11px over the WAITING heading and buries its last row; the list stays a clipping scroll region, so the floor is lifted here only */
     #screen-home .home-foot{grid-column:2; min-height:0; padding-top:0; overflow-y:auto;}
+    /* FUZZ-1202 F4: HOME-TIGHT's "OFFLINE shrinks to its floor" had no floor here (.home-sec min-height:0,
+       #home-turns floor lifted above), so with a long ONLINE list the OFFLINE section shrank to 0 px and its
+       wars were unreachable. Floors = heading + one row, only for a section that holds rows:
+       online 72 = heading 30 + framed row 42; each offline list 60 = label 25 + row 34; offline = 30 + its lists. */
+    #screen-home #home-online-sec:has(.home-row){min-height:72px;}
+    #screen-home #home-offline-sec:has(.home-row){min-height:90px;}
+    #screen-home #home-offline-sec:has(.home-row):has(> #home-wait-sec:not(.hidden)){min-height:150px;}
+    #screen-home #home-offline-sec:has(.home-row) > .home-sec:not(.hidden){min-height:60px;}
   }
   /* ADAPTATION (coordinator, v2.0.30 audit): PR #56's block was written for the
      src shell, whose .shell holds exactly head/body/foot. THIS shell also
@@ -1482,6 +1597,11 @@
     .pt-r .pt-clk{display:none;}
     .pt-r.cur{grid-template-columns:14px 12px minmax(0,1fr) 30px 44px 56px 60px;}
     .pt-r.cur .pt-clk{display:block;}
+    @supports (grid-template-columns:subgrid){ /* TABLE-ALIGN fix: see the phone block */
+      #pt-full{display:grid; grid-template-columns:14px 12px minmax(0,1fr) 30px 44px 56px auto; column-gap:4px;}
+      .pt-r, .pt-r.cur{grid-column:1/-1; grid-template-columns:subgrid;}
+      .pt-r.cur .pt-clk{padding-right:5px;} /* keeps the clock off the highlight's right edge (its old 66px track left slack there) */
+    }
     .board-tools{flex-wrap:nowrap; padding-top:2px;}
     .board-tools .hint{display:none;}
     .board-tools .ghost-btn{min-height:30px; padding:3px 8px;}
@@ -1517,7 +1637,7 @@
 <section id="screen-title" class="screen">
 <div class="montage" id="title-montage"></div>
 <div class="montage-shade"></div>
-<div class="version-tag">Ver. 2.0.36</div>
+<div class="version-tag">Ver. 2.0.37</div>
 <div class="title-inner">
 <img class="hero-logo" src="data:image/jpeg;base64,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" alt="WAR BETWEEN WORLDS"
 onerror="this.style.display='none';document.getElementById('title-fallback').classList.remove('hidden')">
@@ -1526,16 +1646,29 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 </div>
 <div class="press-start chiseled">CLICK TO CONTINUE</div>
 </div>
-<div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.36</div>
+<div class="credits-line">WAR BETWEEN WORLDS · Ver. 2.0.37</div>
 </section>
 
 
+<div id="genpick-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="genpick-h">
+<div class="genpick-box">
+<h2 class="screen-h chiseled" id="genpick-h">WELCOME TO BATTLE,<br>CHOOSE YOUR GENERAL.</h2>
+<div id="genpick-hero"><div id="genpick-portrait"></div><div id="genpick-name" class="serif chiseled">—</div></div>
+<div id="genpick-grid"></div>
+<button class="gold-btn" id="genpick-claim" disabled>CLAIM</button>
+</div>
+</div>
 <section id="screen-home" class="screen fit-screen hidden">
 <div class="shell">
 <div class="screen-head"><h2 class="screen-h chiseled">HOME</h2><span class="head-note" id="home-who"></span></div>
 
 <div class="head-note" id="home-econ" style="text-align:center;margin-top:2px"></div>
 <div class="home-body">
+<div id="home-storage" class="hidden">
+<div class="hs-title">STORAGE ALMOST FULL</div>
+<div class="hs-body" id="home-storage-body"></div>
+<div class="hs-actions"><button class="ghost-btn" id="home-storage-free">FREE UP SPACE</button></div>
+</div>
 <div class="home-sec hidden" id="home-online-sec">
 <div class="home-div">ONLINE GAMES</div>
 <div class="home-list" id="home-online"></div>
@@ -1557,7 +1690,7 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 
 <div class="home-sub">
 <button class="ghost-btn" id="home-record">YOUR RECORD</button>
-<button class="ghost-btn" id="home-daily"><span>THE DAILY WAR</span><small id="home-daily-st"></small></button>
+<button class="ghost-btn" id="home-daily"><span>THE DAILY WAR</span></button>
 <button class="ghost-btn" id="home-merchant">MERCHANT</button>
 <button class="ghost-btn" id="home-market">INVEST IN YOUR FUTURE</button>
 <button class="ghost-btn" id="home-settings">SETTINGS</button>
@@ -1765,12 +1898,7 @@ onerror="this.style.display='none';document.getElementById('title-fallback').cla
 <div id="council-terms" class="hidden"></div>
 <div class="panel gn-panel">
 <label class="gn-label">GAME NAME</label>
-<input type="text" id="set-gamename" placeholder="Name this war… (optional)">
-</div>
-<div class="preset-row" id="preset-row">
-<button class="stamp-btn" data-preset="classic">Classic</button>
-<button class="stamp-btn" data-preset="cc">Colossal Crusade</button>
-<span id="preset-label"></span>
+<input type="text" id="set-gamename" placeholder="Enter the name of your battle here..." autocomplete="off">
 </div>
 <div class="parchment ledger fit-scroll">
 <div class="form-grid" id="settings-form">
@@ -2013,10 +2141,9 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <button class="tseg tseg-end" data-seg="end">End Turn</button>
 </div>
 <span style="flex:1"></span>
-
+<button id="tbar-cards" title="Your troop cards">Cards (0)</button>
 </div>
 <div class="tbar-row" id="tbar-row2">
-<button id="tbar-cards" title="Your troop cards">Cards (0)</button>
 <div id="tbar-draft" class="hidden">
 <span id="tbar-placed"></span>
 <label id="tbar-inc-wrap" class="hidden">Drop
@@ -4053,7 +4180,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           'You scored ' + score + '.' + (isBest ? ' A new personal best.' : ' Best: ' + bests.pong + '.'),
           'PLAY AGAIN');
       } else {
-        showOverlay(session.sim.won ? 'THE WHOLE STOREHOUSE' : 'THE SERPENT RESTS',
+        showOverlay(session.sim.won ? 'YOU WIN' : 'YOU LOSE',
           'You ate ' + score + '.' + (isBest ? ' A new personal best.' : ' Best: ' + bests.snake + '.'),
           'PLAY AGAIN');
       }
@@ -5541,6 +5668,20 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           return { ok: true, vacation: !!(rows && rows[0] && rows[0].vacation) };
         }).catch(function (e) { return errResult('adapter', { message: String(e && e.message || e) }); });
       },
+      /* GENERAL-PICK (Tom 2026-12-02): the profile general (avatar) lives on the account: profiles.default_general
+         (own-row update is already allowed by profiles_update_own). */
+      getDefaultGeneral: function () {
+        var s = sb().session(); if (!s || !s.user) return fail('no-session');
+        return sb().select('profiles?select=default_general&id=eq.' + encodeURIComponent(s.user.id)).then(function (rows) {
+          return { ok: true, general: (rows && rows[0] && rows[0].default_general) || null };
+        }).catch(function (e) { return errResult('adapter', { message: String(e && e.message || e) }); });
+      },
+      setDefaultGeneral: function (name) {
+        var s = sb().session(); if (!s || !s.user) return fail('no-session');
+        return sb().update('profiles?id=eq.' + encodeURIComponent(s.user.id), { default_general: String(name || '') }).then(function () {
+          return { ok: true, general: String(name || '') };
+        }).catch(function (e) { return errResult('adapter', { message: String(e && e.message || e) }); });
+      },
       setVacation: function (on) {
         var s = sb().session(); if (!s || !s.user) return fail('no-session');
         return sb().update('profiles?id=eq.' + encodeURIComponent(s.user.id), { vacation: !!on }).then(function () {
@@ -5924,7 +6065,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     haggleDenial: 'Haggle? General, I sleep in a bucket. The price is the price. The price is also in a bucket.',
     haggleCave: '…Fine. FINE. Take it before your luck changes. Tell no one. The bucket saw nothing.',
     haggleInsult: 'Bold. The price just went up. Confidence is a taxable good, General, and you are rich in it.',
-    marketGreet: 'Welcome to the market, General. Numbers go up, numbers go down. The bucket abides.',
+    marketGreet: 'You know what they say: Buy High, Sell Low. Or was it the other way around ?\nMeh... I don\'t give a shit what you do.\nJust let me know if you need anything.', /* Tom's copy, verbatim (2026-12-02) */
     marketBuy: 'Shares! Paper ownership of imaginary enterprises. My favorite denomination of real.',
     marketSell: 'Sold. The gold is real; the shares were a story we agreed to believe. Beautiful system.',
     marketBond: 'Bonds, General. Your gold sits in the vault and drips. Slowly. Into a smaller bucket.',
@@ -6041,7 +6182,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var CSS_TEXT = [
     '.wbwm-root{box-sizing:border-box;width:100%;max-width:430px;margin:0 auto;position:relative;',
     'background:radial-gradient(120% 90% at 50% 0%,#1a2438 0%,var(--ink-navy,#0D1524) 55%,#12202B 100%);',
-    'color:var(--cream,#E4D5B0);border:2px solid #6FA287;border-radius:10px;overflow:hidden;',
+    'color:var(--cream,#E4D5B0);border:2px solid #6FA287;border-radius:10px;overflow:hidden;overflow:clip;', /* clip (not hidden) so the sticky tabs work */
     'font-family:var(--font-body,\'Alegreya\',Georgia,serif);-webkit-tap-highlight-color:transparent}',
     '.wbwm-root *{box-sizing:border-box}',
     '.wbwm-root:focus{outline:2px solid #E8A33D;outline-offset:-2px}',
@@ -6050,12 +6191,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     'border-bottom:1px solid #6E5636;background:linear-gradient(180deg,rgba(232,163,61,0.08),rgba(0,0,0,0) 70%)}',
     '.wbwm-bust{flex:0 0 76px;width:76px;height:76px;border-radius:8px;overflow:hidden;',
     'border:2px solid #6FA287;background:#5C6B3C;box-shadow:inset 0 0 0 2px #12202B}',
-    '.wbwm-bust img{display:block;width:100%;height:100%;object-fit:cover}',
+    '.wbwm-bust img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 6%}', /* Tom 2026-12-02: his whole head in the frame (portrait 216x384) */
     '.wbwm-bust-plaque{display:flex;align-items:center;justify-content:center;width:100%;height:100%;',
     'text-align:center;padding:6px;font-family:var(--font-head,\'Cinzel\',serif);font-size:10px;',
     'letter-spacing:1px;color:#E4D5B0;line-height:1.5}',
     '.wbwm-headmain{flex:1 1 auto;min-width:0}',
-    '.wbwm-bubble{position:relative;background:#C9B184;color:#2B2620;border:1px solid #6E5636;',
+    '.wbwm-bubble{white-space:pre-line;position:relative;background:#C9B184;color:#2B2620;border:1px solid #6E5636;',
     'border-radius:8px;padding:8px 10px;font-style:italic;font-size:13.5px;line-height:1.4;',
     'box-shadow:inset 0 0 18px rgba(110,86,54,0.35)}',
     '.wbwm-bubble:before{content:"";position:absolute;left:-7px;top:20px;width:12px;height:12px;',
@@ -6068,15 +6209,16 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     '.wbwm-demo{display:block;margin-top:6px;font-size:11px;letter-spacing:1px;color:#4FBFA8;',
     'font-family:var(--font-head,\'Cinzel\',serif)}',
     /* nav tabs */
-    '.wbwm-nav{display:flex;border-bottom:2px solid #6E5636}',
+    '.wbwm-nav{display:flex;border-bottom:2px solid #6E5636;position:sticky;top:0;z-index:3;background:#12202B}', /* tabs never scroll half out of view */
     '.wbwm-tab{flex:1 1 0;padding:10px 4px;background:#12202B;color:#9DB38A;border:0;cursor:pointer;',
-    'font-family:var(--font-head,\'Cinzel\',serif);font-size:11.5px;font-weight:700;letter-spacing:1px}',
+    'font-family:var(--font-head,\'Cinzel\',serif);font-size:11.5px;font-weight:700;letter-spacing:.5px;line-height:1.2;min-height:44px}',
     '.wbwm-tab[aria-selected="true"]{background:#241d12;color:#E8A33D;box-shadow:inset 0 -3px 0 #E8A33D}',
     '.wbwm-tab:active{color:#E8A33D}',
     '.wbwm-view{padding:12px}',
     '.wbwm-view[hidden]{display:none}',
     '.wbwm-h{font-family:var(--font-display,\'Cinzel Decorative\',\'Cinzel\',serif);font-size:19px;',
     'letter-spacing:2px;color:#E8A33D;margin:0 0 4px;text-align:center}',
+    '.wbwm-explain{margin-top:12px}', /* Tom 2026-12-02: a smidge more room under HOW GOLD WORKS */
     '.wbwm-sub{font-style:italic;color:#b3a888;font-size:12.5px;text-align:center;margin:0 0 10px;line-height:1.4}',
     /* FRESH GOODS shelf */
     '.wbwm-shelf{border:1px solid #6FA287;border-radius:8px;padding:9px;margin-bottom:12px;',
@@ -6127,6 +6269,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     '.wbwm-luck{font-size:12px;font-style:italic;color:#b3a888;text-align:center;margin:0 0 8px;line-height:1.4}',
     '.wbwm-luck b{color:#4FBFA8;font-style:normal}',
     /* market */
+    '.wbwm-tape-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;margin:0 0 6px;padding:6px 10px;',
+    'background:#1c1710;color:#e8dcc0;border:1px solid #6E5636;border-radius:6px;cursor:pointer;',
+    'font-family:var(--font-head,\'Cinzel\',serif);font-size:11.5px;font-weight:700;letter-spacing:1.5px}',
+    '.wbwm-tape-toggle::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}',
+    '.wbwm-tape-toggle[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}',
     '.wbwm-tape{border:1px solid #6E5636;border-radius:6px;background:#C9B184;color:#2B2620;',
     'padding:7px 9px;font-size:12px;line-height:1.45;margin-bottom:10px}',
     '.wbwm-tape b{font-family:var(--font-head,\'Cinzel\',serif);font-size:10.5px;letter-spacing:1.5px;',
@@ -6162,9 +6309,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     '.wbwm-msg{font-size:12.5px;font-style:italic;color:#4FBFA8;text-align:center;min-height:16px;margin:8px 0 0;line-height:1.4}',
     '.wbwm-msg.bad{color:#e08a7a}',
     /* explainer */
-    '.wbwm-explain{font-size:14.5px;line-height:1.55;color:#E4D5B0}',
-    '.wbwm-explain p{margin:0 0 10px}',
-    '.wbwm-explain b{color:#E8A33D;font-family:var(--font-head,\'Cinzel\',serif);font-size:13px;letter-spacing:1px}',
+    '.wbwm-explain{font-size:14.5px;line-height:1.5;color:#E4D5B0}',
+    '.wbwm-explain p{margin:0 0 10px;padding:10px 12px 11px;background:#161a2a;border:1px solid #3a3222;border-left:3px solid #8a6a2c;border-radius:6px}', /* each section its own card */
+    '.wbwm-explain b{color:#E8A33D;font-family:var(--font-head,\'Cinzel\',serif);font-size:12.5px;letter-spacing:1.2px;display:block;margin-bottom:4px}', /* Tom 2026-12-02 15:47: each title on its own line */
     '.wbwm-big-btn{display:block;width:100%;margin-top:10px;font-family:var(--font-head,\'Cinzel\',serif);',
     'font-size:14px;font-weight:700;letter-spacing:2px;background:#5C6B3C;color:#E4D5B0;',
     'border:2px solid #E8A33D;border-radius:8px;padding:13px;cursor:pointer;text-align:center}',
@@ -6706,7 +6853,18 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var marketView = el(doc, 'div', 'wbwm-view');
     marketView.appendChild(el(doc, 'h2', 'wbwm-h', 'INVEST IN YOUR FUTURE'));
     marketView.appendChild(el(doc, 'p', 'wbwm-sub', 'THE MUSTY MARKET · one quote a day · invested gold is locked in until you sell'));
+    /* Tom (2026-12-02 15:5x): the daily tape paragraph folds under a MARKET SUMMARY drop-down, CLOSED on every open. */
+    var tapeToggle = el(doc, 'button', 'wbwm-tape-toggle', 'MARKET SUMMARY');
+    tapeToggle.type = 'button';
+    tapeToggle.setAttribute('aria-expanded', 'false');
+    marketView.appendChild(tapeToggle);
     var tape = el(doc, 'div', 'wbwm-tape');
+    tape.style.display = 'none';
+    tapeToggle.addEventListener('click', function () {
+      var open = tape.style.display === 'none';
+      tape.style.display = open ? '' : 'none';
+      tapeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
     marketView.appendChild(tape);
     var mSummary = el(doc, 'div', 'wbwm-ledger');
     marketView.appendChild(mSummary);
@@ -6886,7 +7044,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       Object.keys(tabs).forEach(function (k) {
         tabs[k].setAttribute('aria-selected', k === name ? 'true' : 'false');
       });
-      if (name === 'market') say(LINES.marketGreet);
+      if (name === 'market') { say(LINES.marketGreet); tape.style.display = 'none'; tapeToggle.setAttribute('aria-expanded', 'false'); } /* MARKET SUMMARY starts closed */
       renderAll();
       emit('open-view', { view: name });
     }
@@ -9461,19 +9619,20 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   }
    
    
-  function restoreCurrentGame() {
+  function restoreCurrentGame(fallback) {
     var st = readCurrentGameStash();
     if (!st) return false;
+    var land = typeof fallback === 'function' ? fallback : showOnline; /* GENERAL-PICK v2031: a stash that resumes no board lands where the caller would have */
     var both = Promise.all([fetchGameAndSeats(st.gameId), fetchView(st.gameId).catch(function () { return null; })]);
     both.then(function (r) {
       var data = r[0], g = data.game;
       var seated = !!g && (data.seats || []).some(function (s) { return s.profile_id === myUid(); });
-      if (!g || !seated || g.status === 'finished' || g.status === 'abandoned') { clearCurrentGameStash(); showOnline(); return; }
+      if (!g || !seated || g.status === 'finished' || g.status === 'abandoned') { clearCurrentGameStash(); land(); return; }
       if (g.status === 'active') OPENING = st.gameId;  
       showOnline();
        
       if (g.status === 'active') openGame(st.gameId, both); else openRoom(st.gameId);
-    }).catch(function () { showOnline(); });
+    }).catch(function () { land(); });
     return true;
   }
    
@@ -9722,7 +9881,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   }
 
    
-  function enter() {
+  /* GENERAL-PICK v2031 (Tom 2026-12-02: "Start of each day, should go back to title screen.. but only need to click
+     to continue once a day"): opts.door = the cold boot with a stored online session. A pending invite and an open
+     board still go straight in; otherwise the online-only player meets the day's title (global onlineDayGate). */
+  function landOnline(door) { if (door && typeof global.onlineDayGate === 'function' && global.onlineDayGate()) return; showOnline(); if (typeof maybeOfferTutorial === 'function') maybeOfferTutorial(SB().getUser()); }
+  function enter(opts) {
+    var door = !!(opts && opts.door);
+    if (door && typeof global.onlineScope === 'function') global.onlineScope();
     if (!SB() || !SB().session()) { mountAuthGate(); return; }
     
     
@@ -9734,8 +9899,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var inv = resumeStashedInvite();
     if (inv) { showOnline(); openRoom(inv.gameId, true); return; }
      
-    if (restoreCurrentGame()) return;
-    showOnline();
+    if (restoreCurrentGame(function () { landOnline(door); })) return;
+    landOnline(door);
   }
   function mountAuthGate() {
     hideAllScreens();
@@ -9751,8 +9916,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           gate.classList.add('hidden'); gate.innerHTML = '';
           if (authGateInst) { try { authGateInst.destroy(); } catch (e) {} authGateInst = null; }
           resumeStashedInvite();
+          if (typeof global.onlineScope === 'function') global.onlineScope(); /* GENERAL-PICK v2031: the first online sign-in is a door too */
           if (pendingInvite) { showOnline(); openRoom(pendingInvite.gameId, true); }
-          else if (!restoreCurrentGame()) showOnline();
+          else if (!restoreCurrentGame(function () { landOnline(true); })) landOnline(true);
         }
       }
     });
@@ -9830,6 +9996,11 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   }
    
   var HOME_MAP_NAMES = { crusade: 'Colossal Crusade', warfare: 'Warfare', vikingr: 'VIKINGS', 'map-1v1-a': 'Pocket World A', 'map-1v1-b': 'Pocket World B' };
+  /* HOME-TIGHT: the mover's clock on each online row, HH:MM:SS left (WarGear-style), ticked once a second while HOME shows. */
+  function homeDeadlineHMS(dl) { var ms = Math.max(0, dl - Date.now()), t = Math.floor(ms / 1000);
+    var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec; }
+  setInterval(function () { var hs = document.getElementById('screen-home'); if (!hs || hs.classList.contains('hidden')) return;
+    var els = document.querySelectorAll('#home-online [data-deadline]'); for (var i = 0; i < els.length; i++) els[i].textContent = homeDeadlineHMS(+els[i].getAttribute('data-deadline')); }, 1000);
   function homeMapName(mapId) { return HOME_MAP_NAMES[mapId] || (mapId ? mapId.charAt(0).toUpperCase() + mapId.slice(1) : 'World'); }
    
   var ONLINE_MAPS = [
@@ -9878,21 +10049,21 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var g = x.game;
     if (g.status === 'waiting') {
        
-      return { text: 'WAITING to begin', rank: 1, mine: false };
+      return { text: 'WAITING to begin', up: 'WAITING', rank: 1, mine: false };
     }
     if (g.status === 'lobby') {
       var filled = (seats || []).filter(function (s) { return s.profile_id || s.is_bot; }).length;
       var total = (seats || []).length;
-      return { text: (total && filled >= total) ? 'WAITING to begin' : 'WAITING for players to fill', rank: 1, mine: false };
+      return { text: (total && filled >= total) ? 'WAITING to begin' : 'WAITING for players to fill', up: 'WAITING', rank: 1, mine: false };
     }
     if (g.status === 'active') {
       if (g.current_seat != null && g.current_seat === x.seat.seat_index)
-        return { text: 'YOUR TURN', rank: 0, mine: true, color: x.seat.color || '' };
+        return { text: 'YOUR TURN', up: 'YOUR TURN', rank: 0, mine: true, color: x.seat.color || '' };
       var cur = (seats || []).filter(function (s) { return s.seat_index === g.current_seat; })[0];
       var who = cur ? (cur.is_bot ? (cur.general_id || 'A bot') : (nameMap[cur.profile_id] || cur.general_id || 'A player')) : 'Another player';
-      return { text: 'Waiting on ' + who, rank: 1, mine: false };
+      return { text: 'Waiting on ' + who, up: who, rank: 1, mine: false };
     }
-    return { text: 'Finished', rank: 2, mine: false };
+    return { text: 'Finished', up: 'Finished', rank: 2, mine: false };
   }
   var homeClickBound = false;
   function bindHomeClicks(list) {
@@ -9919,7 +10090,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     SB().select('seats?select=' + encodeURIComponent(cols) + '&profile_id=eq.' + encodeURIComponent(uid) + '&order=game_id.desc').then(function (rows) {
        
       var games = (rows || []).map(function (r) { return { seat: r, game: r.games }; }).filter(function (x) { return x.game && x.game.status !== 'finished' && x.game.status !== 'abandoned'; });
-      if (!games.length) { list.innerHTML = '<div class="home-empty">No live online games.</div>'; sec.classList.remove('hidden'); return; }
+      if (!games.length) { list.innerHTML = ''; sec.classList.add('hidden'); return; } /* Tom 2026-12-02: an empty ONLINE GAMES section renders NOTHING — no empty bordered pill crowding the OFFLINE GAMES heading */
       var ids = games.map(function (x) { return x.game.id; });
       var scols = 'seat_index,profile_id,is_bot,general_id,color,game_id';
       var embedded = games.every(function (x) { return Array.isArray(x.game.seats); });
@@ -9935,9 +10106,12 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
           var html = games.map(function (x) {
             var g = x.game, st = x.state;
             var style = st.mine && st.color ? ' style="color:' + escS(st.color) + '"' : '';
-            return '<button class="home-row' + (st.mine ? ' mine' : '') + '" data-online-game="' + escS(g.id) + '" data-status="' + escS(g.status) + '"><div class="hr-main"><div class="hr-name">' + escS(g.name) + '</div>' +
-              '<div class="hr-meta">' + escS(homeMapName(g.map_id)) + ' · Round ' + (g.turn_number || 1) + '</div>' +
-              '<div class="hr-state' + (st.mine ? ' mine' : '') + '"' + style + '>' + escS(st.text) + '</div></div></button>';
+            var dl = g.status === 'active' && g.turn_deadline ? Date.parse(g.turn_deadline) : NaN;
+            return '<button class="home-row hr1' + (st.mine ? ' mine' : '') + '" data-online-game="' + escS(g.id) + '" data-status="' + escS(g.status) + '" title="' + escS(g.name + ' · ' + st.text) + '">' +
+              '<span class="hr-name">' + escS(g.name) + '</span>' +
+              '<span class="hr-who' + (st.mine ? ' mine' : (g.status === 'active' ? '' : ' dim')) + '"' + style + '>' + escS(st.up || st.text) + '</span>' +
+              '<span class="hr-map">' + escS(homeMapName(g.map_id) === 'Colossal Crusade' ? 'C.C.' : homeMapName(g.map_id)) + '</span>' +
+              (isNaN(dl) ? '<span class="hr-clock none"></span>' : '<span class="hr-clock" data-deadline="' + dl + '">' + homeDeadlineHMS(dl) + '</span>') + '</button>';
           }).join('');
           if (html !== painted) { list.innerHTML = html; painted = html; }  
           sec.classList.remove('hidden');
@@ -9973,7 +10147,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       '<h3 class="online-h">MY GAMES</h3>' + (rows || '<p class="online-sub">No online games yet. Create one below, or open an invite link.</p>') +
       '<label class="online-l"><input type="checkbox" id="on-vacation"> VACATION MODE — while this is on, a missed turn passes quietly and never drops your helmet.</label>' +
       '<h3 class="online-h">CREATE A WAR</h3>' +
-      '<label class="online-l">NAME <input id="on-name" type="text" placeholder="Untitled War"></label>' +
+      '<label class="online-l">NAME <input id="on-name" type="text" placeholder="Enter the name of your battle here..." autocomplete="off"></label>' +
       '<label class="online-l">YOUR GENERAL <select id="on-general">' + gs.map(function (g) { return '<option value="' + escS(g.name) + '">' + escS(g.name) + '</option>'; }).join('') + '</select></label>' +
       '<label class="online-l">SEATS <select id="on-seats">' + [2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '"' + (n === 4 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
       '<label class="online-l">FOG <select id="on-fog">' + FOGS.map(function (f) { return '<option value="' + f + '"' + (f === 'medium' ? ' selected' : '') + '>' + f.toUpperCase() + '</option>'; }).join('') + '</select></label>' +
@@ -10029,7 +10203,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     try { if (typeof PROFILE !== 'undefined' && PROFILE.displayName) return PROFILE.displayName; } catch (e) {}
     return fallback || '';
   }
-   
   function syncExchangeToggle() {
     var wrap = el('on-exchange-wrap'); if (!wrap) return;
     var fog = el('on-fog') ? el('on-fog').value : '';
@@ -10109,7 +10282,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       p_settings: onlineSettingsFor(om.id, fog), p_seat_count: seats, p_general_id: gen, p_color: g.color || '#888888',
       p_display_name: myDisplayName(''), p_turn_hours: hours,
       p_visibility: el('on-visibility') ? el('on-visibility').value : 'private' };
-     
+    /* WAR COUNCIL wagering toggles (0058): THE POT defaults ON for online
+       wars (GOLD §2.3); THE EXCHANGE exists only fog-off and defaults OFF —
+       the server enforces both regardless of what arrives here. */
     var potEl = el('on-pot'); if (potEl) args.p_settings.pot = !!potEl.checked;
     var exEl = el('on-exchange'); args.p_settings.exchange = !!(exEl && exEl.checked && fog === 'none');
     if (el('on-teamplay') && el('on-teamplay').checked) {
@@ -10270,7 +10445,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var args = { p_game_id: gid, p_general_id: generalName, p_color: gg.color || '#888888', p_display_name: myDisplayName('') };
     if (teamName) args.p_team = teamName;
     SB().rpc('join_public', args)
-      .then(function () { toastS('Seat claimed. Welcome to the war.'); nudgeActivation(gid); openRoom(gid); })
+      .then(function () { toastS('Seat claimed.'); nudgeActivation(gid); openRoom(gid); })
       .catch(function (e) { toastS('Could not claim a seat: ' + e.message); });
   }
    
@@ -10344,7 +10519,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       : g.status === 'waiting' ? '<button class="ghost-btn" id="on-enter">VIEW GAME</button>'
       : g.status === 'finished' ? '<button class="ghost-btn" id="on-enter">VIEW GAME</button>' : '';
     var leaveBtn = (seated && !isHost && g.status === 'lobby') ? '<button class="ghost-btn" id="on-leave">LEAVE LOBBY</button>' : '';
-     
+    /* THE POT (0058, GOLD §2): the seated player's one self-bet, placed in
+       the lobby and secret until lock. After the lobby it reads back as a
+       settled fact. The server (pot_set_stake) enforces every rule. */
     var potControls = '';
     if (g.settings && g.settings.pot && seated) {
       if (g.status === 'lobby') {
@@ -10496,7 +10673,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var args = { p_token: inv.token, p_general_id: generalName, p_color: gg.color || '#888888', p_display_name: myDisplayName('') };
     if (teamName) args.p_team = teamName;
     SB().rpc('claim_invite', args)
-      .then(function () { toastS('Seat claimed. Welcome to the war.'); pendingInvite = null; clearInviteStash(); nudgeActivation(inv.gameId); openRoom(inv.gameId); })
+      .then(function () { toastS('Seat claimed.'); pendingInvite = null; clearInviteStash(); nudgeActivation(inv.gameId); openRoom(inv.gameId); })
       .catch(function (e) {
          
         if (/general_taken/.test(e.message || '')) {
@@ -10597,7 +10774,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
   function fetchView(gid) {
     var uid = myUid();
-    return SB().select('game_views?select=*&game_id=eq.' + encodeURIComponent(gid) + '&profile_id=eq.' + encodeURIComponent(uid)).then(function (rows) { return (rows || [])[0] || null; });
+    var ep = viewLogEpoch(); // tail push (0056): only a GET issued while the view topic is joined can be a chain base
+    return SB().select('game_views?select=*&game_id=eq.' + encodeURIComponent(gid) + '&profile_id=eq.' + encodeURIComponent(uid)).then(function (rows) { var row = (rows || [])[0] || null; if (ep != null && ep === viewLogEpoch()) viewLogNote(gid, row); return row; });
   }
    
   function normalizeView(view) {
@@ -10664,6 +10842,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     noteOnlineElimination(prevView, prevPid);
     chatFlush(); 
     noteOnlineLogFresh(prevView);
+    myTurnLanded(!!(prevView && prevPid && curId(prevView) === prevPid)); /* TURNCARD: every applied view, not only the poll cycle's */
   }
    
   function noteOnlineElimination(prevView, pid) {
@@ -10672,15 +10851,40 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var was = (prevView.players || []).find(function (p) { return p.id === pid; });
     var now = (S.players || []).find(function (p) { return p.id === pid; });
     if (!was || !now || !was.alive || now.alive) return;
-    var by = null;
     var log = S.log || [];
+    /* SURRENDER / ABANDON are exits, not eliminations (engine applyExit:
+       "never 'elimination' — no killer"; DECISIONS 2026-12-02 SURRENDER
+       CASCADE (5): a surrender is a plain LOSS). The runner stamps the
+       exit flag on the viewer's own player (buildViews publicFields) and
+       deals the viewer's own exit event verbatim; either one means this
+       alive->dead flip is the viewer's own accepted surrender or abandon,
+       which the surrender bar / abandon flow already reports. No victim
+       notice ("You were eliminated by ...") for it. */
+    var exited = !!(now.surrendered || now.abandoned);
+    for (var j = log.length - 1; !exited && j >= 0; j--) {
+      var le = log[j];
+      if (le && le.player === pid && (le.type === 'surrender' || le.type === 'abandon')) exited = true;
+      else if (le && le.type === 'elimination' && le.player === pid) break;
+    }
+    if (exited) { ONLINE_SESSION.elimVictimFor = pid; return; }
+    var by = null;
     for (var i = log.length - 1; i >= 0; i--) {
       if (log[i] && log[i].type === 'elimination' && log[i].player === pid) { by = log[i].by || null; break; }
     }
     if (by === pid) by = null;
+    /* BOOTED (Tom 2026-12-02): two missed turns drop the helmet for good. The
+       runner stamps booted:true on the player (publicFields) and deals the
+       {type:'boot'} event; either one means this flip is a boot, not a kill —
+       the victim notice carries Tom's booted copy, never "eliminated by". */
+    var booted = !!now.booted;
+    for (var k = log.length - 1; !booted && k >= 0; k--) {
+      var lb = log[k];
+      if (lb && lb.player === pid && lb.type === 'boot') booted = true;
+      else if (lb && lb.type === 'elimination' && lb.player === pid) break;
+    }
     ONLINE_SESSION.elimVictimFor = pid;
     ONLINE_SESSION.elimVictimAtVersion = ONLINE_SESSION.version;
-    var ev = { type: 'elimination', player: pid, by: by };
+    var ev = booted ? { type: 'boot', player: pid } : { type: 'elimination', player: pid, by: by };
     setTimeout(function () {
       if (!S) return;
       try {
@@ -10832,8 +11036,95 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (!ONLINE_SESSION || v == null) return;
     if (ONLINE_SESSION.lastGameVersion == null || Number(v) > Number(ONLINE_SESSION.lastGameVersion)) ONLINE_SESSION.lastGameVersion = Number(v);
   }
+  /* Bot turns at watchable speed with SKIP (Tom, 2026-12-02). The server settles a bot
+     turn faster than anyone can follow, one view per bot action. While a BOT is the
+     mover, each incoming view waits behind a pacing gate timed exactly like a local bot
+     step (speedCfg botBattle / botCapture / botQuiet; compressed after BOT_FEED_FULL
+     battles; SKIP -> no waits), then lands through the normal path, so the existing
+     bot readout, battle visuals and SKIP control (#bot-feed, #btn-bot-skip) play it
+     out. Views keep their order; the view handing the turn back lands last, so the
+     YOUR TURN card follows the replay. A human mover's views are never delayed. */
+  var BOT_PACE_AT = 0, BOT_PACE_CHAIN = Promise.resolve();
+  function botPaceGate() {
+    if (!S || !ONLINE_SESSION || S.winner) return null;
+    var cid = curId(S);
+    if (!isBotId(cid) || cid === ONLINE_SESSION.myPid) return null;
+    if (cid !== BOT_TURN_FOR) { BOT_TURN_FOR = cid; BOT_TURN_BATTLES = 0; BOT_AGG = null; BOT_SKIP = false; }
+    var p = BOT_PACE_CHAIN.then(function () {
+      // wait out the current beat, but a SKIP tap ends the wait at once (not only the next one)
+      return new Promise(function (r) {
+        (function tick() { if (BOT_SKIP || Date.now() >= BOT_PACE_AT) r(); else setTimeout(tick, 40); })();
+      });
+    });
+    BOT_PACE_CHAIN = p.catch(function () {});
+    return p;
+  }
+  function botPaceAfter(prevLen) {
+    if (!S || !Array.isArray(S.log)) return;
+    var ev = S.log.slice(Math.max(0, prevLen || 0));
+    var hadBattle = ev.some(function (e) { return e && e.type === 'battle'; });
+    var hadCapture = ev.some(function (e) { return e && e.type === 'capture'; });
+    var cfg = speedCfg();
+    var d = hadBattle ? (hadCapture ? cfg.botCapture : cfg.botBattle) : cfg.botQuiet;
+    if (BOT_SKIP) d = 0;
+    else if (BOT_TURN_BATTLES > BOT_FEED_FULL && hadBattle) d = Math.min(d, 450);
+    BOT_PACE_AT = Date.now() + d;
+  }
+  /* TURNCARD (reviewer, BOTLAT 1927): the YOUR TURN card is owed once per turn of mine, whichever
+     path lands the view that hands me the turn. A bot game's END TURN lands through apply_move ->
+     pump -> pollView -> afterAction(prev) with prev = me, so when the bots hand the turn straight
+     back onTurnChanged saw prev === now and showed nothing, and every later poll cycle read
+     wasMine = true. The turn is identified by the count of public 'turn' log events (the redactor
+     keeps every one, for every viewer); cardSeq is the turn the card last rendered for. */
+  function turnSeqOf(st) {
+    var lg = st && st.log; if (!Array.isArray(lg)) return null;
+    var n = 0; for (var i = 0; i < lg.length; i++) if (lg[i] && lg[i].type === 'turn') n++;
+    return n;
+  }
+  function turnCardClaim(pid) {
+    var sess = ONLINE_SESSION;
+    if (!sess || !sess.myPid || pid !== sess.myPid) return true;
+    var k = turnSeqOf(S); if (k == null) return true;
+    if (sess.cardSeq === k) return false;
+    sess.cardSeq = k; return true;
+  }
+  /* TURNCHANGE (reviewer, TURNCARD follow-up): the same turn identity keys the turn-change
+     handling (draft cleared, END TURN pop-up closed, TURN_SEQ advanced). onTurnChanged asks here
+     online, so a bot hand-back that lands through afterAction(prev = me) still counts as a new
+     turn, and a path that already handled this turn never handles it again. null = unknown
+     (no log, or not yet seeded at open): the caller keeps its own prev !== now test. */
+  function turnChangeClaim() {
+    var sess = ONLINE_SESSION;
+    if (!sess || !sess.myPid || sess.turnSeqSeen == null) return null;
+    var k = turnSeqOf(S); if (k == null) return null;
+    if (sess.turnSeqSeen === k) return false;
+    sess.turnSeqSeen = k; return true;
+  }
+  function myTurnLanded(mine0) {
+    var sess = ONLINE_SESSION;
+    if (!sess || !sess.cardsArmed || !S || S.winner || !sess.myPid || curId(S) !== sess.myPid) return;
+    var k = turnSeqOf(S);
+    if (k != null && sess.turnSeqSeen != null && sess.turnSeqSeen !== k && typeof onTurnChanged === 'function') {
+      /* TURNCHANGE: a new turn of mine landed on a path that runs no turn-change handling of its own
+         (poll cycle, view push, resyncs) or that would read it as the same turn (afterAction(me) on a
+         bot hand-back). onTurnChanged claims the turn, so the caller's afterAction cannot repeat it. */
+      var gid0 = sess.gameId;
+      onTurnChanged(null, sess.myPid);
+      setTimeout(function () { /* the turn-start trade offer, after the caller's refresh; keyed per turn, so afterAction's own call never doubles it */
+        if (ONLINE_SESSION === sess && sess.gameId === gid0 && S && curId(S) === sess.myPid && sess.turnSeqSeen === k && typeof maybeTradeScreen === 'function') { try { maybeTradeScreen(); } catch (e) {} }
+      }, 0);
+    }
+    if (k == null ? mine0 : sess.cardSeq === k) return;
+    showTurnCard(sess.myPid);
+  }
   function applyViewLive(viewRow, seats, opts) {
     opts = opts || {};
+    if (!viewAcceptable(viewRow, opts.force)) return Promise.resolve(false);
+    var gate = botPaceGate();
+    if (gate) return gate.then(function () { return applyViewLiveNow(viewRow, seats, opts, true); });
+    return applyViewLiveNow(viewRow, seats, opts, false);
+  }
+  function applyViewLiveNow(viewRow, seats, opts, paced) {
     if (!viewAcceptable(viewRow, opts.force)) return Promise.resolve(false);
     var sess0 = ONLINE_SESSION;
     if (ONLINE_SESSION && seats && seats.length) ONLINE_SESSION.seats = seats; 
@@ -10846,7 +11137,9 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       
       if (ONLINE_SESSION !== sess0 || !viewAcceptable(viewRow, opts.force)) return false;
       if (opts.game) adoptGameRow(opts.game, opts.force);
+      var prevLen = S && Array.isArray(S.log) ? S.log.length : 0;
       applyView(viewRow, seats, (ONLINE_SESSION && ONLINE_SESSION.names) || null);
+      if (paced) botPaceAfter(prevLen);
       if (OPT.length) optReapply(viewRow.version); 
       viewWaitersFlush();
       humanNameMap(seats).then(function (nm) {
@@ -10958,6 +11251,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         buildBoardStatic();
         enterBoard();
         try { if (S && ONLINE_SESSION.myPid && curId(S) !== ONLINE_SESSION.myPid) hideTurnCard(); } catch (e) {}
+        ONLINE_SESSION.turnSeqSeen = turnSeqOf(S); /* TURNCHANGE: the open is not a turn change; seed the turn identity */
+        ONLINE_SESSION.cardsArmed = true; /* TURNCARD: enterBoard above owns the open's card; every later applied view is checked in applyView */
         startPoll(gid);
         doorbellStart(gid);
         if (recheck) requestPollCycle(gid);  
@@ -11113,7 +11408,6 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (!sess) { if (done) done(); return; }
     SB().rpc('abandon_game', { p_game_id: sess.gameId }).then(function (res) {
       leaveSession();
-       
       if (done) done(!res || res.booked !== false);
     }).catch(function (e) { toastS(e && e.message ? e.message : 'The war could not be abandoned.'); });
   }
@@ -11286,7 +11580,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       var fromSeat = ctx.byProfile[r.from_profile]; if (!fromSeat) return;
       var ts = Date.parse(r.created_at) || Date.now();
        
-      var readNow = !!ctx.histIds[r.id];
+      var seenWm = (typeof global.chatSeenTs === 'function') ? global.chatSeenTs(ctx.gid) : null;
+      var readNow = !!ctx.histIds[r.id] && (r.from_profile === uid || seenWm == null || ts <= seenWm);
       if (ch.kind === 'lobby') addChatMsgRemote('lobby', null, fromSeat.engine_player_id, r.body, ts, readNow);
       else if (ch.kind === 'team') addChatMsgRemote('team', null, fromSeat.engine_player_id, r.body, ts, readNow);
       else if (ch.kind === 'dm') {
@@ -11421,7 +11716,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         var msg = null;
         try { msg = JSON.parse(ev.data); } catch (e) { return; }
         if (msg && vuid && msg.topic === viewTopic()) {
-          if (msg.event === 'phx_reply' && msg.ref === viewJoinRef) viewJoined = !!(msg.payload && msg.payload.status === 'ok');
+          if (msg.event === 'phx_reply' && msg.ref === viewJoinRef) { viewJoined = !!(msg.payload && msg.payload.status === 'ok'); if (viewJoined && deps.onViewReset) deps.onViewReset(gid); } // tail push: frames before this join were not seen
           else if (msg.event === 'phx_error' || msg.event === 'phx_close') viewJoined = false;
           else if (msg.event === 'broadcast' && msg.payload && msg.payload.event === 'view_row') { viewJoined = true; deps.onViewRow(msg.payload.payload || {}, gid); }
           return;
@@ -11434,12 +11729,14 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       sock.onclose = function () {
         if (ws === sock) ws = null;
         joinRef = null; viewJoinRef = null; viewJoined = false;
+        if (deps.onViewReset) deps.onViewReset(gid); // tail push: frames may be missed while down
         clearHeartbeat();
         scheduleReconnect();
       };
       sock.onerror = function () { try { sock.close(); } catch (e) {} };
     }
     function stop() {
+      if (deps.onViewReset && gid) deps.onViewReset(gid);
       stopped = true; gid = null; joinRef = null; vuid = null; viewJoinRef = null; viewJoined = false;
       if (reconnectTimer) { deps.clearTimeout(reconnectTimer); reconnectTimer = null; }
       clearHeartbeat();
@@ -11471,6 +11768,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
         onChatRing: function (payload) { chatOnRing(payload); },
         getUid: function () { return myUid(); },
         onViewRow: function (payload, topicGid) { viewPushOnRow(payload, topicGid); },
+        onViewReset: function (topicGid) { viewLogReset(topicGid); },
         WebSocket: WebSocket,
          
         setTimeout: function (f, ms) { return setTimeout(f, ms); }, clearTimeout: function (id) { return clearTimeout(id); },
@@ -11500,7 +11798,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     var go = function (graced) {
       if (!liveFor(gid) || Number(ONLINE_SESSION.version) >= want) return;
       if (VIEW_PUSH.gid === gid && VIEW_PUSH.v >= want) { viewPushLand(gid, payload); return; } 
-      if (!graced && doorbellClient && doorbellClient.viewPushLive()) { 
+      var missed = VIEW_PUSH.miss && VIEW_PUSH.miss.gid === gid && VIEW_PUSH.miss.v >= want; // its tail push already failed to merge
+      if (!graced && !missed && doorbellClient && doorbellClient.viewPushLive()) { 
         if (VIEW_PUSH.wait) { clearTimeout(VIEW_PUSH.wait.t); VIEW_PUSH.wait = null; } 
         var w = { gid: gid, want: want, ring: payload, go: go };
         w.t = setTimeout(function () { if (VIEW_PUSH.wait === w) VIEW_PUSH.wait = null; VIEW_PUSH.stat.fallback++; go(true); }, VIEW_PUSH_GRACE_MS);
@@ -11511,6 +11810,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
       fetchView(gid).catch(function () { return null; }).then(function (vr) {
         if (!liveFor(gid) || Number(ONLINE_SESSION.version) >= want) return;
         return (vr && Number(vr.version) >= want ? landView(vr, payload) : Promise.resolve(false)).then(function () {
+          if (liveFor(gid) && Number(ONLINE_SESSION.version) < want && VIEW_PUSH.gid === gid && VIEW_PUSH.v >= want) return viewPushLand(gid, payload); // parked tails rolled the GET row forward
+        }).then(function () {
           if (liveFor(gid) && Number(ONLINE_SESSION.version) < want) { pollCycleState.hot = true; requestPollCycle(gid, true); }
         });
       });
@@ -11520,11 +11821,80 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var RING = { gid: null, want: 0 };
    
   var VIEW_PUSH_GRACE_MS = 150;
-  var VIEW_PUSH = { gid: null, v: 0, row: null, wait: null, stat: { rows: 0, applied: 0, gets: 0, fallback: 0, dropped: 0 } };
+  var VIEW_PUSH = { gid: null, v: 0, row: null, wait: null, srv: null, ep: 0, miss: null, pend: [], stat: { rows: 0, applied: 0, gets: 0, fallback: 0, dropped: 0, tail: 0, tailMiss: 0 } };
+  /* tail push (proposed 0056): a frame may carry the view WITHOUT its log (view_body) plus the log entries
+     appended since log_base_version (log_tail, from log_from, 2 entries of overlap). The server sends it only
+     after checking at write time that the previous row's log is an exact prefix of the new one. The client
+     merges only onto the server log it holds for EXACTLY log_base_version (VIEW_PUSH.srv: a GET issued while
+     the view topic was joined, a full frame, or an earlier merge; never an optimistic S or a runner answer),
+     with matching length and overlap. Anything else (gap, mismatch, log_reset, join, close) drops the chain
+     and GETs. */
+  function viewLogKey(e) { // key-order-free JSON (GET and frame text may order keys differently)
+    if (Array.isArray(e)) return '[' + e.map(viewLogKey).join(',') + ']';
+    if (e && typeof e === 'object') return '{' + Object.keys(e).sort().map(function (k) { return JSON.stringify(k) + ':' + viewLogKey(e[k]); }).join(',') + '}';
+    return JSON.stringify(e);
+  }
+  function viewLogEpoch() { return doorbellClient && doorbellClient.viewPushLive() ? VIEW_PUSH.ep : null; }
+  function viewLogReset(gid) { VIEW_PUSH.ep++; if (!gid || !VIEW_PUSH.srv || VIEW_PUSH.srv.gid === gid) VIEW_PUSH.srv = null; VIEW_PUSH.pend = []; }
+  // a server row (GET or full frame) for its version: the chain base; then roll forward through parked tails
+  function viewLogNote(gid, row, frame) {
+    var vw = row && row.view, v = row ? Number(row.version) : NaN;
+    if (typeof vw === 'string') { try { vw = JSON.parse(vw); } catch (e) { vw = null; } }
+    if (!vw || !Array.isArray(vw.log) || !isFinite(v) || (row.game_id && row.game_id !== gid) || (row.profile_id && row.profile_id !== myUid())) return;
+    var sv = VIEW_PUSH.srv;
+    if (sv && sv.gid === gid && (frame ? v < sv.v : v <= sv.v)) return; // keep the newer chain; only a frame replaces an equal version (same-version rewrite)
+    if (frame) VIEW_PUSH.ep++; // a GET in flight may predate this write: it cannot become the base
+    VIEW_PUSH.srv = { gid: gid, v: v, log: vw.log.slice() };
+    var p, rolled = null;
+    while ((p = viewLogNext(gid))) { var m = viewTailMerge(p, gid); if (!m) break; rolled = m; }
+    if (rolled && (VIEW_PUSH.gid !== gid || Number(rolled.version) > VIEW_PUSH.v)) { VIEW_PUSH.gid = gid; VIEW_PUSH.v = Number(rolled.version); VIEW_PUSH.row = { game_id: gid, profile_id: myUid(), version: VIEW_PUSH.v, view: rolled.view }; }
+  }
+  function viewLogNext(gid) {
+    var sv = VIEW_PUSH.srv; if (!sv) return null;
+    VIEW_PUSH.pend = VIEW_PUSH.pend.filter(function (q) { return q.game_id === gid && Number(q.version) > sv.v; });
+    for (var i = 0; i < VIEW_PUSH.pend.length; i++) if (Number(VIEW_PUSH.pend[i].log_base_version) === sv.v) return VIEW_PUSH.pend.splice(i, 1)[0];
+    return null;
+  }
+  // merge one tail frame onto VIEW_PUSH.srv; returns a full frame ({..., view}) or null
+  function viewTailMerge(p, gid) {
+    var sv = VIEW_PUSH.srv, tail = p.log_tail, body = p.view_body;
+    var from = Number(p.log_from), blen = Number(p.log_base_len), len = Number(p.log_len);
+    if (!sv || sv.gid !== gid || sv.v !== Number(p.log_base_version) || !(Number(p.version) > sv.v) || !Array.isArray(tail) || !body || typeof body !== 'object' || Array.isArray(body) || ('log' in body)) return null;
+    if (!(from >= 0 && from <= blen && blen <= len && from + tail.length === len && sv.log.length === blen)) return null;
+    for (var i = from; i < blen; i++) if (viewLogKey(sv.log[i]) !== viewLogKey(tail[i - from])) return null;
+    var log = sv.log.slice(0, from).concat(tail), view = {};
+    for (var k in body) view[k] = body[k];
+    view.log = log.slice();
+    VIEW_PUSH.srv = { gid: gid, v: Number(p.version), log: log };
+    var out = {}; for (var k2 in p) if (k2 !== 'view_body' && k2 !== 'log_tail') out[k2] = p[k2];
+    out.view = view;
+    return out;
+  }
+  // a tail that cannot be merged: park it (a GET landing may roll forward through it) and let the ring GET now
+  function viewPushMiss(gid, p) {
+    var v = Number(p.version);
+    VIEW_PUSH.stat.tailMiss++;
+    if (!VIEW_PUSH.miss || VIEW_PUSH.miss.gid !== gid || v > VIEW_PUSH.miss.v) VIEW_PUSH.miss = { gid: gid, v: v };
+    if (p.view_body && VIEW_PUSH.pend.length < 32) VIEW_PUSH.pend.push(p);
+    if (MOVE_INFLIGHT > 0) return; // the move's answer / parked ring settles it
+    var w = VIEW_PUSH.wait;
+    if (w && w.gid === gid && w.want <= v) { clearTimeout(w.t); VIEW_PUSH.wait = null; VIEW_PUSH.stat.fallback++; w.go(true); }
+  }
   function viewPushOnRow(p, topicGid) {
     var sess = ONLINE_SESSION;
     if (!sess || !p || p.game_id !== sess.gameId || topicGid !== sess.gameId) { VIEW_PUSH.stat.dropped++; return; }
     var v = Number(p.version), gid = sess.gameId;
+    if (!isFinite(v)) { VIEW_PUSH.stat.dropped++; return; }
+    if (p.view && typeof p.view === 'object' && Array.isArray(p.view.log)) viewLogNote(gid, { game_id: gid, version: v, view: p.view }, true); // full frame (0054 shape)
+    else if (!p.view && (p.view_body || p.log_reset)) { // 0056 shapes
+      var sv = VIEW_PUSH.srv;
+      if (p.log_reset) { if (!sv || sv.gid !== gid || v >= sv.v) { VIEW_PUSH.ep++; VIEW_PUSH.srv = null; } viewPushMiss(gid, p); return; }
+      if (sv && sv.gid === gid && v <= sv.v) { VIEW_PUSH.stat.dropped++; return; } // already hold this version's log (or newer)
+      var m = viewTailMerge(p, gid);
+      if (!m) { if (v > Number(sess.version)) viewPushMiss(gid, p); else VIEW_PUSH.stat.dropped++; return; }
+      VIEW_PUSH.stat.tail++;
+      p = m;
+    }
     if (!isFinite(v) || !p.view || typeof p.view !== 'object' || v <= Number(sess.version)) { VIEW_PUSH.stat.dropped++; return; }
     VIEW_PUSH.stat.rows++;
     if (VIEW_PUSH.gid !== gid || v > VIEW_PUSH.v) { VIEW_PUSH.gid = gid; VIEW_PUSH.v = v; VIEW_PUSH.row = { game_id: gid, profile_id: myUid(), version: v, view: p.view }; }
@@ -11841,7 +12211,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     uploadLocalReplay: uploadLocalReplay, fetchLocalReplay: fetchLocalReplay, fetchLocalReplays: fetchLocalReplays,
     shelveReplay: shelveReplay, fetchMissingReplays: fetchMissingReplays,
     chatReady: chatReady, chatPost: chatPost, chatAttach: chatAttach, myChatPid: myChatPid,
-    leaveSession: leaveSession, abandonWar: abandonWar, proposeSurrender: proposeSurrender, voteSurrender: voteSurrender, refreshSurrender: refreshSurrender, noteSignOut: noteSignOut, luckLedger: onlineLuckLedger, _closeDoorbell: function () { try { doorbellStop(); } catch (e) {   } }, _session: function () { return ONLINE_SESSION; } };
+    leaveSession: leaveSession, abandonWar: abandonWar, proposeSurrender: proposeSurrender, voteSurrender: voteSurrender, refreshSurrender: refreshSurrender, noteSignOut: noteSignOut, luckLedger: onlineLuckLedger, _closeDoorbell: function () { try { doorbellStop(); } catch (e) {   } }, _session: function () { return ONLINE_SESSION; }, turnCardClaim: turnCardClaim, turnChangeClaim: turnChangeClaim };
   global.WBW_ONLINE_ACTIVE = sessionActive;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -12015,8 +12385,17 @@ const portraitHTML = (c, size) =>
 
 /* ---------------- map select data ---------------- */
 const MAP_CARDS = [
-  { id: 'crusade', world: 'earth', name: 'Crusade World', tint: '#8fa35c', playable: true,
+  /* ONE WORLD, TWO GAMES (Tom, 2026-12-02): "Make a Classic Risk, and a Colossal
+     Crusade map even if it's the same map. Label it differently... each map has
+     their assumed features." The two entries share the world chart and its
+     'crusade' data identity (art, plate markers, every saved war's mapRef are
+     untouched); each bakes its own ruleset as its preset, and there is no
+     Classic/CC pick anywhere in the create flow or settings any more. */
+  { id: 'classic-risk', world: 'earth', name: 'Classic Risk', tint: '#8fa35c', playable: true,
     mapFile: 'map-cc-geo-candidate-v3.json', preset: 'classic', terr: 131, conts: 30,
+    flavor: 'The classic game on the world chart: escalating card sets, one fortify, back-to-attack ON.' },
+  { id: 'crusade', world: 'earth', name: 'Colossal Crusade', tint: '#8fa35c', playable: true,
+    mapFile: 'map-cc-geo-candidate-v3.json', preset: 'cc', terr: 131, conts: 30,
     flavor: 'Planet Earth: Explore the vast works of human innovation, claiming stolen land as "yours", and people in power who shouldn\'t be.' },
   { id: 'warfare', world: 'earth', name: 'Warfare', tint: '#5d7a9c', playable: true,
     mapFile: 'map-warfare-geo.json', preset: 'warfare', terr: 42, conts: 6,
@@ -12089,6 +12468,7 @@ function cleanGameName(name, m) {
 let CUR_MAP_ID = 'crusade';
 const MAP_CACHE = {};
 function embeddedMap(id) {
+  if (id === 'classic-risk') id = 'crusade'; // ONE WORLD, TWO GAMES: Classic Risk rides the world chart's embedded data
   if (window.__LOB_MAPS && window.__LOB_MAPS[id]) return window.__LOB_MAPS[id];
   if (id === 'crusade' && window.__LOB_MAP) return window.__LOB_MAP;
   return null;
@@ -12212,8 +12592,9 @@ function normalizeAnchorMap(map) {
 }
 async function ensureMapForCard(card) {
   if (!card || !card.playable) return false;
-  if (CUR_MAP_ID === card.id && MAP && MAP_CACHE[card.id] === MAP) return true;
-  let map = MAP_CACHE[card.id] || embeddedMap(card.id);
+  const dataId = card.id === 'classic-risk' ? 'crusade' : card.id; // ONE WORLD, TWO GAMES: the map layer (art, plate markers, mapRef) knows the world chart only as 'crusade'; the catalogue card still drives the name + baked preset
+  if (CUR_MAP_ID === dataId && MAP && MAP_CACHE[dataId] === MAP) return true;
+  let map = MAP_CACHE[dataId] || embeddedMap(card.id);
   if (!map) {
     try {
       const res = await fetch(card.mapFile);
@@ -12226,8 +12607,8 @@ async function ensureMapForCard(card) {
   }
   if (!map || !map.territories || !map.continents) { toast('That chart could not be loaded — the current board stays in place.'); return false; }
   normalizeAnchorMap(map);
-  MAP_CACHE[card.id] = map;
-  MAP = map; CUR_MAP_ID = card.id; MAP_IS_FALLBACK = false;
+  MAP_CACHE[dataId] = map;
+  MAP = map; CUR_MAP_ID = dataId; MAP_IS_FALLBACK = false;
   continentIdxInit();
   buildBoardStatic();
   applyBoardMusic();
@@ -12531,7 +12912,7 @@ function luckLine(pid) {
   if (L.battles < 8) return `The dice have barely spoken — ${L.battles} battle${L.battles === 1 ? '' : 's'} is too few to judge a general's luck.`;
   if (L.net > 0.5) return `The dice ran hot for you — ${L.net.toFixed(1)} armies better than fair across ${L.battles} battles (σ ${sig.toFixed(1)}).`;
   if (L.net < -0.5) return `The dice froze you out — ${Math.abs(L.net).toFixed(1)} armies worse than fair across ${L.battles} battles (σ ${sig.toFixed(1)}).`;
-  return `The dice were honest across ${L.battles} battles (σ ${sig.toFixed(1)}). No excuses either way.`;
+  return `The dice were honest across ${L.battles} battles (σ ${sig.toFixed(1)}).`;
 }
 function foldLuckCareer() {
   if (LUCK_FOLDED) return;
@@ -12699,12 +13080,12 @@ function showScreen(id) {
   document.body.classList.remove('noscroll');
   window.scrollTo(0, 0);
   if (id === 'screen-home' || id === 'screen-modes') DAILY_PENDING = false; // HOME / the modes menu leave the Daily War flow (A2)
-  if (id === 'screen-modes') { BACK_TO = 'modes'; renderDailyTile(); }
+  if (id === 'screen-modes') { BACK_TO = 'modes'; }
   if (id === 'screen-home') { BACK_TO = 'home'; renderHome(); }
   if (id === 'screen-debrief') renderDebrief();
   if (id === 'screen-appsettings' || id === 'screen-tournament' || id === 'screen-profile') setBackTarget(id);
-  if (id === 'screen-appsettings') renderUnopenableData(); // v2.0.16 (reviewer-integration port)
-  if (id === 'screen-settings') syncCouncil(); // THE DAILY WAR's council hides its fake-live controls
+  if (id === 'screen-appsettings') { renderUnopenableData(); renderStorageData(); } // v2.0.16 (reviewer-integration port) + STORAGE HYGIENE surface
+  if (id === 'screen-settings') { const gn = $('set-gamename'); if (gn) gn.value = ''; syncCouncil(); } // CREATE FORM (Tom, 2026-12-02): the battle-name field starts BLANK on every arrival at the council — a previous war's name never carries over; the placeholder invites, it is never a value
   if (id !== 'screen-home') stopHomeClock();
   if (id === 'screen-home' || id === 'screen-title') applyBoardMusic(false); // menus always carry the main theme
   econPaintStrip(); // POLISH: the gold/level strip rides every screen change
@@ -12761,7 +13142,12 @@ const WBW_MUSIC = {
   },
   async _load(src) {
     const ctx = this._ensureCtx(); if (!ctx) return null;
-    const ab = await (await fetch(src)).arrayBuffer();
+    // The embedded track is a data: URI and the page CSP's connect-src does not
+    // (and need not) allow data:, so fetch() is refused there — decode it here.
+    const m = /^data:[^,]*;base64,/.exec(src);
+    let ab;
+    if (m) { const bin = atob(src.slice(m[0].length)); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); ab = u8.buffer; }
+    else ab = await (await fetch(src)).arrayBuffer();
     return ctx.decodeAudioData(ab);
   },
   _setSrc(v) {
@@ -12898,6 +13284,7 @@ function renderSelect() {
   // the stage starts NEUTRAL — the empty war room — until a portrait is tapped
   $('stage-empty').classList.toggle('hidden', !!focused);
   $('stage-main').classList.toggle('hidden', !focused);
+  $('stage').classList.toggle('picked', !!focused); // compact hero banner once a general is focused (v2.0.33)
   if (focused) {
     $('stage-portrait').innerHTML = heroPortraitHTML(focused);
     $('stage-name').textContent = focused.name;
@@ -13168,9 +13555,9 @@ function syncCouncil() {
   $('council-terms').textContent = daily ? dailyTermsText() : '';
 }
 function markPreset(name) {
+  /* The Classic/CC selector is GONE (Tom, 2026-12-02): a board's ruleset is
+     baked by its catalogue card — this only tracks the active preset name. */
   curPreset = name;
-  document.querySelectorAll('.stamp-btn').forEach(b => b.classList.toggle('on', b.dataset.preset === name));
-  $('preset-label').textContent = name ? PRESETS[name].label : 'Custom settings.';
 }
 function readSettingsForm() {
   const num = (id, dflt) => { const v = parseInt($(id).value, 10); return isNaN(v) ? dflt : v; };
@@ -13204,8 +13591,10 @@ function readSettingsForm() {
    protection wholesale; the legacy keys are migrated by ensureGamesMigrated(). */
 function startGame(settingsOverride) {
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) WBW_ONLINE.leaveSession(); /* WBW-WIRE (golive): a local war always starts with the online session closed */
+  clearMissionResidueOnEntry(); // v2.0.37: a new war starts with zero mission residue, whatever the last screen left behind
   if (!MAP) { $('settings-msg').textContent = 'The map has not loaded yet — one moment…'; return; }
   CUR_SAVE_ID = newSaveId(); CUR_SAVE_REV = 0; SAVE_STALE = false; // a new war is a new entry in the games store — existing wars are never touched
+  GAME_BOARD_CARD = SEL_MAP_CARD || null;
   let settings = settingsOverride ? JSON.parse(JSON.stringify(settingsOverride)) : readSettingsForm();
   // THE DAILY WAR: the setup and the seed are fixed by the date — the War Council's
   // form never gets a say, so every general who fights today fights the identical war.
@@ -13217,8 +13606,13 @@ function startGame(settingsOverride) {
     document.querySelectorAll('#diff-row .diff-btn').forEach(x => x.classList.toggle('on', x.dataset.diff === 'KNIGHT'));
     DAILY_PENDING = false;
   }
-  if (!settingsOverride && !GAME_IS_DAILY) GAME_NAME = $('set-gamename').value.trim() || GAME_NAME || `${mapDisplayName()} — ${new Date().toLocaleDateString()}`;
-  else if (!GAME_NAME) GAME_NAME = `${mapDisplayName()} — ${new Date().toLocaleDateString()}`;
+  /* ONE WORLD, TWO GAMES: the auto-name follows the CARD the war was made
+     from, not the shared chart data — a Classic Risk war is not auto-named
+     "Colossal Crusade". Only the alias card differs; every other board's
+     card name is its chart name already. */
+  const defNameBoard = GAME_BOARD_CARD === 'classic-risk' ? 'Classic Risk' : mapDisplayName();
+  if (!settingsOverride && !GAME_IS_DAILY) GAME_NAME = $('set-gamename').value.trim() || `${defNameBoard} — ${new Date().toLocaleDateString()}`; // blank field => the auto-name; a previous war's GAME_NAME is never the fallback (Tom, 2026-12-02)
+  else if (!GAME_NAME) GAME_NAME = `${defNameBoard} — ${new Date().toLocaleDateString()}`;
   TURN_STARTED_AT = Date.now(); VACATION = {};
   const players = FINAL_PLAYERS.map(p => { const q = { id: p.id, name: p.name, color: p.color }; if (p.team != null) q.team = p.team; return q; });
   PLAYER_META = {}; FINAL_PLAYERS.forEach(p => { PLAYER_META[p.id] = { commanderIdx: p.commanderIdx, isBot: p.isBot, team: p.team != null ? p.team : null }; });
@@ -13623,6 +14017,7 @@ function artRectFor(id) {
    continent tints) — so its card renders that same data by the same maths. */
 function mapCardArt(c) {
   if (!c || !c.playable) return null;
+  if (c.id === 'classic-risk') return boardArtUri();
   if (c.id === 'crusade') return boardArtUri();
   if (c.id === 'warfare') return boardArtUriFor('warfare');
   if (c.id === 'vikingr') return window.__LOB_VIKINGS_LOGO || null; // Tom 2026-12-02: the VIKINGS tile shows its logo, not the board
@@ -14869,6 +15264,7 @@ let TURN_CARD_FOR = null; // whose turn the card last fired for — the botStep 
 function showTurnCard(pid) {
   if (REPLAY_MODE || !S || S.winner || isBotId(pid)) return;
   const p = playerById(S, pid); if (!p) return;
+  if (MODE === 'online' && window.WBW_ONLINE && WBW_ONLINE.turnCardClaim && !WBW_ONLINE.turnCardClaim(pid)) return; // TURNCARD: online, my card renders once per turn, whichever path asks
   TURN_CARD_FOR = pid;
   /* Item 14(b) (Tom, 2026-11-30): the YOUR TURN NOTE app setting — when OFF,
      the note never renders at turn start (the turn plaque + phase bar still
@@ -15049,8 +15445,14 @@ function renderTurnBar(myTurnHuman) {
   // open, the bar offers the disarm — WarGear puts it in the bar
   $('tbar-cancel').classList.toggle('hidden', !(myTurnHuman && (FANOUT || MOVE_PANEL)));
   // row 2 is the contextual strip: it collapses entirely when nothing
-  // contextual exists (the war is over — Cards no longer matters)
-  $('tbar-row2').classList.toggle('hidden', !!S.winner);
+  // contextual exists — no draft cluster and no armed Cancel — so the
+  // cards line rides up directly under the phase segments and the board
+  // gains the height (Tom's collapse ruling, 2026-12-02). The Cards (n)
+  // button lives in row 1 now, so collapsing row 2 never hides it. The
+  // board is NOT re-fitted by this: the portrait flow camera keeps its
+  // scale and only the window's height follows the flex box (flowBox).
+  const ctxShown = placing || (myTurnHuman && staged > 0) || (myTurnHuman && (FANOUT || MOVE_PANEL));
+  $('tbar-row2').classList.toggle('hidden', !!S.winner || !ctxShown);
   /* CARDS LINE (Tom, 2026-12-01): WarGear's compact status line, always on
      the war screen — "R<round>" + a card symbol (never WarGear's letter C:
      the symbol matches our aesthetic) + the upcoming trade values,
@@ -15208,14 +15610,16 @@ function renderPlayerTable() {
   const viewer = viewerId();
   const dispAlive = p => {
     if (p.alive) return true;
+    if (p.surrendered) return false;                    // Tom 2026-12-02 "Surrendered across the board": a surrender is public — fog does not hide it
     /* a fallen general under NO fog is public knowledge — the row tells
        the truth. (The old first line returned true for fogOff regardless
        of p.alive, so in a fog-off game even the final board listed the
        eliminated as "Alive" — the re-proof's loser's board, 2026-12-01.) */
     if (fogOff) return false;
-    if (!viewer || p.id === viewer) return true;        // the eliminated player knows
-    if (team.has(p.id)) return true;                    // team vision: their team knows
-    return killBy[p.id] === viewer;                     // only the killer knows
+    if (!viewer) return true;                           // no seat to see from: masked
+    if (p.id === viewer) return false;                  // the eliminated player knows
+    if (team.has(p.id)) return false;                   // team vision: their team knows
+    return killBy[p.id] !== viewer;                     // only the killer knows (RECHECK-1202 F1: the three returns were inverted)
   };
   /* Items 7 + 3-amendment (resultline lane): no strip — the name bar is
      deleted (whose turn it is lives in the plaque + turn-card title) and the
@@ -15239,7 +15643,7 @@ function renderPlayerTable() {
        a dealt view carry no cards array, and the gate is the array's presence. */
     const handLetters = (p.id === viewer || team.has(p.id)) && Array.isArray(p.cards) && p.cards.length
       ? ' (' + p.cards.map(c => c === 'W' ? '★' : c).join('') + ')' : '';
-    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b class="pt-name" style="background:${safeColor(p.color)};color:${plateTextColor(p.color)}">${esc(p.name)}</b><span>${known ? cardCountOf(p) + handLetters : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
+    rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b class="pt-name" style="background:${safeColor(p.color)};color:${plateTextColor(p.color)}">${esc(p.name)}</b><span>${known ? cardCountOf(p) + handLetters : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${(!p.alive && p.surrendered) ? 'Surrendered' : shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
   });
   if (rows === PT_LAST) return;
   PT_LAST = rows;
@@ -15375,10 +15779,15 @@ function doAction(action) {
    and the pass screen fire in QUICKPLAY exactly as they do in pass-and-play. Returns true
    when the pass screen took over (the caller stops; the ready button resumes the flow). */
 function onTurnChanged(prev, now) {
-  SEL = null; clearMoveState(prev === now && !S.winner); // a staged draft never survives a TURN CHANGE (Item 12: it does survive a same-turn card detour); an open panel never survives any action
-  if (prev !== now) closeEndTurnConfirm(); // Item 6: a new turn never inherits an open END TURN pop-up
+  /* TURNCHANGE (reviewer): online, a turn change is a new turn identity (count of 'turn' log
+     events), claimed once — prev === now on a bot hand-back is still a new turn, and the view
+     path that already handled it is not repeated. Local / pass-and-play keep prev !== now. */
+  let changed = prev !== now;
+  if (MODE === 'online' && window.WBW_ONLINE && WBW_ONLINE.turnChangeClaim) { const c = WBW_ONLINE.turnChangeClaim(); if (c != null) changed = c; }
+  SEL = null; clearMoveState(!changed && !S.winner); // a staged draft never survives a TURN CHANGE (Item 12: it does survive a same-turn card detour); an open panel never survives any action
+  if (changed) closeEndTurnConfirm(); // Item 6: a new turn never inherits an open END TURN pop-up
   PLACE_INC = 1; // v2.0.7 (Tom 2026-11-30 12:36): a new turn = a new placement phase, and the Drop amount ALWAYS starts at 1
-  if (S.winner || prev === now) return false;
+  if (S.winner || !changed) return false;
   /* Item 8(b) fix (resultline lane): TURN_SEQ is the trade pop-up's
      once-per-turn key, but it incremented HERE — above the prev === now
      return — and afterAction calls onTurnChanged after EVERY action, so the
@@ -15969,6 +16378,17 @@ function showElimSpoils(e, victimCards) {
    human was eliminated, and shows NO spoils: no cards-captured block, no
    reserves/bonus lines. Dismissing it runs the existing defeat flow. */
 function showElimVictim(e) {
+  if (e && e.type === 'boot') { // BOOTED (Tom 2026-12-02): his copy verbatim, the helmet-drop marker above it
+    const helm = window.WBW_HELMET && window.WBW_HELMET.svg ? `<span class="elim-helmet" style="display:block;font-size:56px;line-height:1;margin:0 auto 10px">${window.WBW_HELMET.svg}</span>` : '';
+    $('elim-title').innerHTML = `${helm}<span class="elim-boot-l1">${esc(dispName(S, e.player))} YOU HAVE BEEN ELIMINATED.</span><br><span class="elim-boot-l2">GENERAL, YOU HAVE DROPPED YOUR HELMET FOR THE LAST TIME.</span>`;
+    $('elim-cards-wrap').classList.add('hidden');
+    $('elim-cards').innerHTML = '';
+    $('elim-lines').innerHTML = '';
+    $('btn-elim-close').textContent = 'Continue';
+    ELIM_UI = true; ELIM_VICTIM_FOR = e.player;
+    $('elim-overlay').classList.remove('hidden');
+    return;
+  }
   const killer = (S.players || []).find(p => p.id === e.by);
   const kCmd = cmdOf(e.by);
   const name = killer ? killer.name : (kCmd ? kCmd.name : 'a general');
@@ -16461,6 +16881,11 @@ function botStep(gid) {
   if (MISSION_ACTIVE) return missionBotStep(gid);
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) { BOT_RUNNING = false; return; } /* WBW-WIRE */
   if (gid !== GAME_ID || !S || S.winner) { BOT_RUNNING = false; return; }
+  // The new-war flow swaps the global MAP to the chosen board (ensureMapForCard) before START GAME
+  // bumps GAME_ID, while this war's bot chain may still be running in the background. Its ids are
+  // not on that board: pause here (no throw, no half-step); re-entering the war (resumeWar /
+  // enterBoard) restores MAP = S.map and calls maybeBot, which picks the turn back up.
+  if (S.map && MAP !== S.map) { BOT_RUNNING = false; return; }
   const cid = curId(S);
   if (!isBotId(cid)) {
     BOT_RUNNING = false;
@@ -16475,14 +16900,20 @@ function botStep(gid) {
   const t = terrMap(S);
   const mine = Object.keys(t).filter(id => t[id].owner === cid);
   const byId = {}; MAP.territories.forEach(x => byId[x.id] = x);
-  const isBorder = id => (byId[id].borders || []).some(b => t[b] && t[b].owner !== cid);
+  // VIKINGR directed edges join the bot's views (attackBorders: attack only; oneWayBorders: both, one way).
+  // Boards without those lists get exactly byId[id].borders, so every other board plays as before.
+  const dirOut = (list, id) => (list || []).filter(e => e[0] === id).map(e => e[1]);
+  const nbA = {}, nbF = {};
+  const atkN = id => nbA[id] || (nbA[id] = [...new Set((byId[id].borders || []).concat(dirOut(MAP.attackBorders, id), dirOut(MAP.oneWayBorders, id)))]);
+  const fortN = id => nbF[id] || (nbF[id] = [...new Set((byId[id].borders || []).concat(dirOut(MAP.oneWayBorders, id)))]);
+  const isBorder = id => atkN(id).some(b => t[b] && t[b].owner !== cid);
   const me = curPlayer(S);
   let action = null;
   if (ENGINE.findTrade(me.cards || []) && ((me.cards || []).length > S.settings.handLimit || (S.phase === 'place' && !S.placedThisTurn))) action = { type: 'trade' }; // Item 11: bots trade only inside the two legal windows (turn start / over the limit) — the engine rejects anything else
   else if (S.toPlace > 0) {
     const borders = mine.filter(isBorder);
     const pool = borders.length ? borders : mine;
-    pool.sort((a, b) => (Math.min(...(byId[a].borders || []).map(x => t[x] ? t[x].units : 99)) - Math.min(...(byId[b].borders || []).map(x => t[x] ? t[x].units : 99))) || (t[b].units - t[a].units));
+    pool.sort((a, b) => (Math.min(...atkN(a).map(x => t[x] ? t[x].units : 99)) - Math.min(...atkN(b).map(x => t[x] ? t[x].units : 99))) || (t[b].units - t[a].units));
     if (pool.length) action = { type: 'place', terr: pool[0], n: S.toPlace };
     else action = { type: 'endTurn' };
   }
@@ -16494,12 +16925,12 @@ function botStep(gid) {
       if (f && f.units > 4) action = { type: 'moveIn', n: Math.floor((f.units - 1) / 2) };
       else { // decline quietly by attacking elsewhere / ending phase below
         let best = null;
-        mine.forEach(id => { if (t[id].units >= 3) (byId[id].borders || []).forEach(b => { if (t[b] && t[b].owner !== cid && t[b].units >= 0) { const score = t[id].units - t[b].units; if (!best || score > best.score) best = { from: id, to: b, score }; } }); });
+        mine.forEach(id => { if (t[id].units >= 3) atkN(id).forEach(b => { if (t[b] && t[b].owner !== cid && t[b].units >= 0) { const score = t[id].units - t[b].units; if (!best || score > best.score) best = { from: id, to: b, score }; } }); });
         action = best && best.score >= minScore ? { type: 'attack', from: best.from, to: best.to } : { type: 'endPhase' };
       }
     } else {
       let best = null;
-      mine.forEach(id => { if (t[id].units >= 2) (byId[id].borders || []).forEach(b => { if (t[b] && t[b].owner !== cid) { const score = t[id].units - Math.max(1, t[b].units); if (!best || score > best.score) best = { from: id, to: b, score }; } }); });
+      mine.forEach(id => { if (t[id].units >= 2) atkN(id).forEach(b => { if (t[b] && t[b].owner !== cid) { const score = t[id].units - Math.max(1, t[b].units); if (!best || score > best.score) best = { from: id, to: b, score }; } }); });
       action = best && best.score >= minScore ? { type: 'attack', from: best.from, to: best.to } : { type: 'endPhase' };
     }
   }
@@ -16508,7 +16939,7 @@ function botStep(gid) {
       const interior = mine.filter(id => !isBorder(id) && t[id].units > 2);
       let done = false;
       for (const src of interior) {
-        const targets = (byId[src].borders || []).filter(b => t[b] && t[b].owner === cid);
+        const targets = fortN(src).filter(b => t[b] && t[b].owner === cid);
         if (targets.length) { action = { type: 'fortify', from: src, to: targets[0], n: t[src].units - 1 }; done = true; break; }
         if (done) break;
       }
@@ -16586,6 +17017,45 @@ function maybeBot() {
      it, so the board art follows) and both are restored on exit, exactly
      the way resumeWar swaps them per save. */
 
+/* v2.0.37: the offer's seen mark belongs to the account the offer was raised
+   FOR. The local door raises it for the scoped account (LS_SEEN, re-pointed
+   by setAccountScope); the online landing raises it for the signed-in
+   account (OFFER_ACCT), whose scoped keys the online layer never loads —
+   the mark is written to that account's own key directly. */
+let OFFER_ACCT = null;
+function markOfferSeen() { lsSet(OFFER_ACCT ? 'lob_seen_v1~' + OFFER_ACCT : LS_SEEN, 1); }
+/* When the offer was raised for an online account, the tutorial stamp lives
+   on the device PROFILE (the mission driver's own record); mirror it into
+   the account's scoped profile so the account's record is truthful wherever
+   it is read from. */
+function mirrorOfferStamp() {
+  if (!OFFER_ACCT) return;
+  const key = 'lob_profile_v1~' + OFFER_ACCT;
+  const p = lsGet(key, {}) || {};
+  p.tutorial = PROFILE.tutorial;
+  lsSet(key, p);
+}
+/* v2.0.37: the tutorial offer, evaluated for an ONLINE sign-in (online.js
+   calls this at its lobby landings). The original trigger lived only in the
+   title-click handler — a real online signup never reaches the title (the
+   online layer lands in the lobby), and the seen flag that handler read was
+   a DEVICE flag, already set by whoever first played on the device. A
+   brand-new account was therefore never offered the tutorial at all (Tom's
+   live catch, 2026-12-02). The decision here is per-account: the account's
+   own seen mark + its own profile's tutorial stamp. Fires at most once per
+   account; START/SKIP record the decision. */
+function maybeOfferTutorial(user) {
+  if (!user || !user.email || !MISSION_API()) return false;
+  const acct = accountIdOf(user.email);
+  if (!acct) return false;
+  if (lsGet('lob_seen_v1~' + acct, null)) return false; // this account already passed the door
+  const prof = lsGet('lob_profile_v1~' + acct, null) || {};
+  if (prof.tutorial && prof.tutorial.status) return false; // already started/skipped/done — it waits in Settings
+  OFFER_ACCT = acct;
+  showTutorialOffer();
+  return true;
+}
+
 function missionUi() {
   const ui = {
     offer: $('tutorial-offer'), offerTitle: $('tutorial-offer-title'), offerBody: $('tutorial-offer-body'),
@@ -16601,22 +17071,25 @@ function missionUi() {
     ui.offerStart.addEventListener('click', () => {
       const resume = ui.offer.dataset.resume === '1';
       hideTutorialOffer();
-      lsSet('lob_seen_v1', 1);
+      markOfferSeen();
       const ok = resume ? resumeMission() : startMission(true);
+      mirrorOfferStamp();
       if (!ok) showScreen('screen-debrief'); // never strand a first run on a dead click
     });
     ui.offerSkip.addEventListener('click', () => {
       const resume = ui.offer.dataset.resume === '1';
       hideTutorialOffer();
-      lsSet('lob_seen_v1', 1);
+      markOfferSeen();
       if (resume) { // declining a resume retires the run for good
         clearMissionSave();
         if (PROFILE.tutorial && PROFILE.tutorial.status === 'started') { PROFILE.tutorial.status = 'skipped'; saveProfile(); }
+        mirrorOfferStamp();
         showScreen('screen-debrief');
         return;
       }
       PROFILE.tutorial = { status: 'skipped', wins: (PROFILE.tutorial && PROFILE.tutorial.wins) || 0 };
       saveProfile();
+      mirrorOfferStamp();
       if (quickStartFirstRun()) return;
       showScreen('screen-debrief');
     });
@@ -16636,7 +17109,7 @@ function tutorialOfferDue() {
 function showTutorialOffer(resume) {
   const ui = missionUi();
   if (!ui.offer) { // markup missing — never trap the first run behind a dead offer
-    lsSet('lob_seen_v1', 1);
+    markOfferSeen();
     if (quickStartFirstRun()) return;
     showScreen('screen-debrief');
     return;
@@ -16745,6 +17218,20 @@ function resumeMission() {
   return true;
 }
 
+/* mission.js rejects carry { reason: '<code>' } — an OBJECT. The toast must
+   render the code as words; '' + res.rejected painted a literal
+   "[object Object]" on the board (v2.0.37, Tom's live catch). Unknown codes
+   fall back to a plain line — a raw object never reaches the toast again. */
+function missionRejectText(rejected) {
+  const code = rejected && typeof rejected === 'object' ? rejected.reason : rejected;
+  switch (code) {
+    case 'gate': return 'Place your first troops to begin — the tutorial walks you through it.';
+    case 'not-your-turn': return 'Not your turn, general.';
+    case 'mission-ended': return 'This tutorial run has ended.';
+    default: return 'That move could not be played.';
+  }
+}
+
 function missionDoAction(action) {
   if (!S || !MISSION_SESS || REPLAY_MODE) return;
   if (MISSION_POPUP_OPEN) return; // a pop-up is up — the board waits a breath
@@ -16752,7 +17239,7 @@ function missionDoAction(action) {
   const prev = curId(S);
   const prevState = S;
   const res = MISSION_API().applyPlayerAction(MISSION_SESS, S, action);
-  if (res.rejected) { toast('' + res.rejected); return res.events; }
+  if (res.rejected) { toast(missionRejectText(res.rejected)); return res.events; }
   S = res.state;
   noteRecap(res.events, prevState);
   pushEvents(res.events, S, prevState);
@@ -16830,7 +17317,7 @@ function updateMissionObjective() {
   if (MISSION_ACTIVE && MISSION_SESS && S && MISSION_API()) {
     ui.obj.textContent = MISSION_API().objectiveText(MISSION_SESS, S);
     ui.obj.classList.remove('hidden');
-  } else ui.obj.classList.add('hidden');
+  } else { ui.obj.classList.add('hidden'); ui.obj.textContent = ''; } // v2.0.37: hidden AND empty — no stale objective text rides into the next war's DOM
 }
 
 /* ---------------- tutorial endings ---------------- */
@@ -16841,6 +17328,7 @@ function skipTutorial() {
   if (!PROFILE.tutorial) PROFILE.tutorial = { status: 'skipped', wins: 0 };
   PROFILE.tutorial.status = 'skipped';
   saveProfile();
+  mirrorOfferStamp(); // v2.0.37: an online-raised run skipped mid-tour stamps the account's record too
   const fromOffer = MISSION_FROM_OFFER;
   endMissionCleanup();
   if (fromOffer && quickStartFirstRun()) return;
@@ -16873,6 +17361,31 @@ function endMissionCleanup() {
   S = null;
   clearMissionSave();
   updateMissionObjective();
+}
+
+/* v2.0.37 — FULL mission teardown for DELIBERATE exits (HOME button, in-board
+   ABANDON) and the defensive clear on entry into any normal game. Before
+   this, endMissionCleanup ran only on the pop-up SKIP and the end overlay:
+   a player who bailed mid-tutorial via HOME carried MISSION_ACTIVE, the
+   dead session, the swapped map and the mission save into their next war —
+   the objective line rendered on it, every action was rejected by the
+   mission wrapper (normal-game generals are p1…pN, never 'you'), and the
+   rejection toasted as "[object Object]" (Tom's live catch, 2026-12-02).
+   A deliberate exit RETIRES the run, persisted save included. An
+   interruption (tab close, dead battery) runs nothing here — the boot
+   resume offer owns that path, by design. */
+function teardownMission() {
+  if (MISSION_ACTIVE || MISSION_SESS || MISSION_MAP_HELD) endMissionCleanup();
+  clearMissionSave(); // a stale save with no live driver is still residue
+  updateMissionObjective(); // the objective line hides itself when no mission is active
+}
+/* Belt and braces at every normal-game door (startGame / resumeWar /
+   importPayload): whatever a previous screen left behind, a normal war
+   starts with zero mission residue. The mission's own entries
+   (startMission / resumeMission) never call this. */
+function clearMissionResidueOnEntry() {
+  if (MISSION_ACTIVE || MISSION_SESS || MISSION_MAP_HELD) teardownMission();
+  else clearMissionSave();
 }
 
 /* ---------------- mid-turn persistence (audit2 BLOCKER 4) ----------------
@@ -17044,16 +17557,139 @@ function loadGameSave(id, withGone) {
   if (s.state.map && gen != null) s.state.map.mapGen = gen; // the pin travels with the map
   if (s.state.winner) { removeGame(id); return null; }
   if (artRecordStale(s.state.map, s.mapGen)) {
-    /* v2.0.16 (reviewer-integration port): HOME's listing passes withGone
-       and shows the war as unresumable (old-board line + COPY SAVE DATA)
-       instead of retiring it on sight; every other caller keeps the
-       retiring behaviour. */
+    /* HOME's listing passes withGone and shows the war with its UPDATE row
+       (SAVE REBUILD, Tom 2026-12-02: re-based onto the current board, never
+       a dead end); every other caller keeps the retiring behaviour. */
     if (!withGone) { retireStaleRecord(id, s); return null; }
     s.boardGone = true;
   }
   s.id = id;
   return s;
 }
+/* ---------------- SAVE REBUILD (Tom's ruling, 2026-12-02) ----------------
+   A war whose board generation retired is NOT a dead end. The stored state
+   (armies in state.terr, players, hands, deck, turn, phase) is re-based onto
+   the CURRENT board for the same board identity, validated, written back
+   under the same id, and opened through the normal resume path. The old
+   behaviour — a fat unresumable block with a copy-out button — is gone:
+   the HOME row reads "This map requires an update." with a one-line
+   UPDATE button, and the player watches the war load back.
+   A rebuild is refused ONLY when the board genuinely changed shape (the
+   saved territory set differs from the current board's) or the record is
+   unreadable; the refusal reason is shown in the row and logged, never a
+   silent dead end. */
+const REBUILD_FAILS = {}; // save id -> reason from the last refused rebuild, shown in its HOME row
+function rebuildBoardId(rec) {
+  if (!rec) return null;
+  if (rec.mapRef && rec.mapRef.id) return rec.mapRef.id;
+  const m = rec.state && rec.state.map;
+  return m ? cardIdOfMap(m) : null;
+}
+/* Every check the re-base must pass, as player-readable problems (empty = the
+   rebuild is safe). The current board is authoritative for geometry: its own
+   borders and continent lists must resolve inside its own territory set, and
+   the saved war's territory set must be EXACTLY the board's — a territory the
+   save names but the board dropped (or the board added) means the board
+   really did change shape, and guessing would corrupt the war. */
+function rebuildProblems(state, board) {
+  const problems = [];
+  if (!board || !Array.isArray(board.territories) || !board.territories.length) return ['the current board could not be loaded'];
+  if (!state || !state.terr || typeof state.terr !== 'object') return ['the saved war has no record of its armies'];
+  const ids = new Set(board.territories.map(t => t.id));
+  for (const t of board.territories) for (const b of (t.borders || [])) {
+    if (!ids.has(b)) { problems.push('the current board is inconsistent — ' + t.id + ' borders a territory that is not on it'); break; }
+  }
+  for (const c of (board.continents || [])) for (const m of (c.territories || c.members || [])) {
+    if (!ids.has(m)) { problems.push('the current board is inconsistent — a continent names a territory that is not on it'); break; }
+  }
+  if (problems.length) return problems;
+  const savedIds = Object.keys(state.terr);
+  const dropped = savedIds.filter(x => !ids.has(x));
+  if (dropped.length) problems.push('the board changed shape — ' + dropped[0] + ' is no longer on it' + (dropped.length > 1 ? ' (+' + (dropped.length - 1) + ' more)' : ''));
+  const added = board.territories.map(t => t.id).filter(x => !(x in state.terr));
+  if (added.length) problems.push('the board changed shape — ' + added[0] + ' was not part of this war' + (added.length > 1 ? ' (+' + (added.length - 1) + ' more)' : ''));
+  if (problems.length) return problems;
+  const players = Array.isArray(state.players) ? state.players : [];
+  if (players.length < 2) { problems.push('the saved war has lost its players'); return problems; }
+  const pids = new Set(players.map(p => p.id));
+  for (const tid of savedIds) {
+    const cell = state.terr[tid];
+    if (!cell || (cell.owner !== 'neutral' && !pids.has(cell.owner))) { problems.push('a territory on this board belongs to no one in the war'); break; }
+    if (!(+cell.units >= 1)) { problems.push('a territory on this board holds no troops'); break; }
+  }
+  if (!players[state.turnIdx]) problems.push('the saved war has lost track of whose turn it is');
+  return problems;
+}
+/* Re-base one stored war onto the current board. Pure record work — the
+   caller owns the loading theatre and the resume. Returns { ok, reason? }. */
+function rebuildStaleSave(id) {
+  const rec = lsGetSafe(gameKey(id), null);
+  if (!rec || rec.v !== 1 || !rec.state) return { ok: false, reason: 'this save could not be read' };
+  const boardId = rebuildBoardId(rec);
+  if (!boardId) return { ok: false, reason: 'its board can no longer be identified' };
+  const board = buildMapFor(boardId);
+  if (!board) return { ok: false, reason: 'the current board could not be loaded' };
+  const problems = rebuildProblems(rec.state, board);
+  if (problems.length) {
+    try { console.warn('[wbw] rebuild refused for ' + id + ': ' + problems.join('; ')); } catch (e) { /* noop */ }
+    return { ok: false, reason: problems[0] };
+  }
+  const st = JSON.parse(JSON.stringify(rec.state));
+  st.map = board; // the current board definition; every other field carries over exactly as stored
+  const ref = mapRefFor(board, MAP_GEN); // pin the current board; the record then stores the ref, not a copy
+  const out = Object.assign({}, rec, {
+    mapGen: MAP_GEN, mapRef: ref || undefined, rev: (rec.rev || 0) + 1,
+    rebuiltAt: Date.now(), rebuiltFromGen: recordMapGen(rec.state.map, rec.mapGen),
+  });
+  out.state = saveState(st, !!ref);
+  if (!lsSet(gameKey(id), out)) return { ok: false, reason: 'the rebuilt war could not be written — this device is out of room' };
+  delete REBUILD_FAILS[id];
+  return { ok: true, boardId };
+}
+/* The UPDATE tap: a visible loading sequence while the war rebuilds, then the
+   war opens through the same resume path as any live row. A refusal re-renders
+   HOME with the reason standing in the row — the player is told, never stuck. */
+let REBUILDING = false;
+async function updateStaleSave(id) {
+  if (REBUILDING) return;
+  const rec = lsGetSafe(gameKey(id), null);
+  const name = (rec && (cleanGameName(rec.gameName, rec.state && rec.state.map) || rec.gameName)) || 'Untitled War';
+  REBUILDING = true;
+  showRebuildOverlay(name);
+  try {
+    await rebuildStep('Reading the old chart…', 300);
+    const r = rebuildStaleSave(id);
+    if (!r.ok) {
+      REBUILD_FAILS[id] = r.reason;
+      hideRebuildOverlay();
+      renderHome();
+      toast('That war could not be updated: ' + r.reason + '.', 6000);
+      return;
+    }
+    await rebuildStep('Rebuilding the board…', 350);
+    await rebuildStep('Restoring the armies…', 350);
+    await rebuildStep('Opening your war…', 250);
+    hideRebuildOverlay();
+    resumeWar(id);
+  } finally { REBUILDING = false; }
+}
+function showRebuildOverlay(name) {
+  let o = $('rebuild-overlay');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'rebuild-overlay';
+    o.innerHTML = '<div class="rebuild-card"><div class="rebuild-title">UPDATING THE MAP</div><div class="rebuild-name"></div><div class="rebuild-step"></div><div class="rebuild-bar"><div class="rebuild-fill"></div></div></div>';
+    document.body.appendChild(o);
+  }
+  o.querySelector('.rebuild-name').textContent = name;
+  o.querySelector('.rebuild-step').textContent = 'Reading the old chart…';
+  o.classList.remove('hidden');
+}
+function rebuildStep(text, ms) {
+  const o = $('rebuild-overlay');
+  if (o) { const s = o.querySelector('.rebuild-step'); if (s) s.textContent = text; }
+  return new Promise(r => setTimeout(r, ms));
+}
+function hideRebuildOverlay() { const o = $('rebuild-overlay'); if (o) o.classList.add('hidden'); }
 /* Compat shim for the single-slot era's callers: the most recently listed
    live war's record, or null. New code names its game explicitly. */
 function loadActiveSave() {
@@ -17133,7 +17769,7 @@ function writeActive(onExit) {
     const mapRef = onExit && !mapRefCached(S.map, MAP_GEN) ? null : mapRefFor(S.map, MAP_GEN);
     const wrote = lsSet(gameKey(CUR_SAVE_ID), {
       v: 1, id: CUR_SAVE_ID, rev: CUR_SAVE_REV, settingsGen: SETTINGS_GEN, mapGen: MAP_GEN, mapRef: mapRef || undefined, state: saveState(S, !!mapRef), actions: ACTION_LOG, local: LOCAL_GAME, meta: PLAYER_META, mode: MODE,
-      gameName: GAME_NAME, botDiff: BOT_DIFF, seed: GAME_SEED,
+      gameName: GAME_NAME, boardCard: GAME_BOARD_CARD || undefined, botDiff: BOT_DIFF, seed: GAME_SEED,
       playersSnap: GAME_PLAYERS_SNAP, settingsSnap: GAME_SETTINGS_SNAP,
       chat: { lobby: CHAT.lobby, team: CHAT.team, dms: CHAT.dms }, savedAt: Date.now(), turnElapsedMs: Math.max(0, Date.now() - TURN_STARTED_AT),
       battleLog: savedBattleLog(LOG), // M6: the Battle Log rides with the war, so a resume shows it unchanged
@@ -17179,6 +17815,11 @@ function goHomeFromGame() {
   document.body.classList.remove('hand-held'); // the hand-held chrome trim belongs to the board; HOME never wears it
   if (window.WBW_ONLINE && WBW_ONLINE.sessionActive()) WBW_ONLINE.leaveSession(); /* WBW-WIRE (golive): leaving the board ends the online viewing session — the seams must not stay in online mode for whatever opens next */
   if (REPLAY_MODE) { exitReplay(); showScreen('screen-home'); return; }
+  /* v2.0.37: HOME is a deliberate exit from the tutorial board too — retire
+     the run BEFORE the war-save flush below (writeActive diverts to the
+     mission save while MISSION_ACTIVE; after teardown S is null and the
+     flush is a no-op, so no war record is written or touched). */
+  if (MISSION_ACTIVE || MISSION_SESS) teardownMission();
   clearMoveState(); // the draft is client-side only — leaving for HOME discards it; the committed war is what the save keeps
   clearTimeout(persistTimer); persistTimer = null;
   writeActive();
@@ -17253,6 +17894,7 @@ function integrityRefusalText(gate) {
   return r ? r.reason : 'The saved war failed its integrity check.';
 }
 function resumeWar(id) {
+  clearMissionResidueOnEntry(); // v2.0.37: a resumed war starts with zero mission residue
   ensureGamesMigrated();
   const s = id ? loadGameSave(id) : loadActiveSave();
   if (!s) { toast('No saved war to resume.'); return; }
@@ -17263,7 +17905,7 @@ function resumeWar(id) {
   S = gate && gate.state ? gate.state : s.state;
   if (!gate) normalizeResumedSettings(s);
   ACTION_LOG = s.actions || []; LOCAL_GAME = true;
-  PLAYER_META = s.meta || {}; MODE = s.mode || 'quick'; GAME_NAME = cleanGameName(s.gameName || '', S.map);
+  PLAYER_META = s.meta || {}; MODE = s.mode || 'quick'; GAME_NAME = cleanGameName(s.gameName || '', S.map); GAME_BOARD_CARD = s.boardCard || null;
   BOT_DIFF = s.botDiff || 'knight'; GAME_SEED = s.seed || 1;
   GAME_PLAYERS_SNAP = s.playersSnap || null; GAME_SETTINGS_SNAP = s.settingsSnap || S.settings;
   MAP = S.map; CUR_MAP_ID = mapIdOf(S.map); continentIdxInit();
@@ -17347,6 +17989,7 @@ function deserializeGame(code) {
 }
 function importPayload(payload) {
   if (!payload || !payload.state || !payload.state.players || !payload.state.map) return false;
+  clearMissionResidueOnEntry(); // v2.0.37: a link war starts with zero mission residue
   if (artRecordStale(payload.state.map, payload.mapGen)) { toast('This war link is from the previous board and cannot be opened.'); return false; }
   /* v2.0.8: link imports pass the SAME integrity door as resumes (the Fix 12
      lane flagged this path adopting state wholesale — the poison class is
@@ -17466,7 +18109,7 @@ function openDrawer(name) {
   document.querySelectorAll('.drawer-page').forEach(pg => pg.classList.toggle('hidden', pg.id !== 'page-' + name));
   document.querySelectorAll('.hd-tab').forEach(b => b.classList.toggle('on', b.dataset.drawer === name));
   $('drawer-title').textContent = DRAWER_TITLES[name] || 'Panel';
-  if (name === 'chat') { markAllChatRead(); renderChat(); updateChatBadge(); } // opening the chat reads it — the badge clears entirely (Tom, 2026-11-30 15:31)
+  if (name === 'chat') { markAllChatRead(); chatSeenNote(); renderChat(); updateChatBadge(); } // opening the chat reads it — the badge clears entirely (Tom, 2026-11-30 15:31)
   if (name === 'cards') { CARDS_BADGE = false; updateCardsBadge(); }
   if (name === 'arcade') mountArcade(); else pauseArcade();
   // desktop: the arcade drawer widens so the cabinet presents at a usable size
@@ -17535,6 +18178,22 @@ function markChatRead(scope, key) {
   if (scope === 'dm') { if (key) CHAT_READ.dm[key] = CHAT_SEQ; }
   else CHAT_READ[scope] = CHAT_SEQ;
 }
+/* RECHECK-1202 F2: the per-game "read through" watermark (server ts of the newest
+   message the viewer has actually SEEN — drawer opened / channel viewed), kept on
+   this device. online.js reads it on a game's first chat fetch: history rows newer
+   than it, from another player, stay unread and badge. No watermark yet for the
+   game on this device = the old rule (first fetch arrives read). */
+const LS_CHAT_SEEN = 'wbw_chat_seen_v1';
+function chatSeenTs(gid) { try { const m = JSON.parse(localStorage.getItem(LS_CHAT_SEEN) || '{}'); return (m && typeof m[gid] === 'number') ? m[gid] : null; } catch (e) { return null; } }
+function chatSeenNote() {
+  if (!(window.WBW_ONLINE && WBW_ONLINE.sessionActive && WBW_ONLINE.sessionActive())) return;
+  const sess = WBW_ONLINE._session && WBW_ONLINE._session(); const gid = sess && sess.gameId; if (!gid) return;
+  let ts = 0; const scan = a => (a || []).forEach(m => { if (!m.sys && m.ts > ts) ts = m.ts; });
+  scan(CHAT.lobby); scan(CHAT.team); Object.keys(CHAT.dm || {}).forEach(k => scan(CHAT.dm[k]));
+  if (!ts) return;
+  try { const m = JSON.parse(localStorage.getItem(LS_CHAT_SEEN) || '{}') || {}; if (!(m[gid] >= ts)) { m[gid] = ts; const ks = Object.keys(m); if (ks.length > 300) ks.sort((a, b) => m[a] - m[b]).slice(0, ks.length - 300).forEach(k => delete m[k]); localStorage.setItem(LS_CHAT_SEEN, JSON.stringify(m)); } } catch (e) { /* storage off: old rule */ }
+}
+window.chatSeenTs = chatSeenTs;
 function markAllChatRead() {
   CHAT_READ.lobby = CHAT_SEQ; CHAT_READ.team = CHAT_SEQ;
   for (const k of Object.keys(CHAT.dm)) CHAT_READ.dm[k] = CHAT_SEQ;
@@ -17582,6 +18241,9 @@ function wire() {
       try { const p = deserializeGame(location.hash.slice(3)); if (p && importPayload(p)) { toast('War loaded from the link.'); return; } } catch (e) { /* fall through to modes */ }
       toast('That war link would not open — starting fresh.');
     }
+    genpickGate(titleContinue); // GENERAL-PICK (Tom 2026-12-02): first time = Title -> CHOOSE YOUR GENERAL -> guided tutorial
+  });
+  function titleContinue() {
     // FIRST RUN (2026-11-30 ruling, superseding the straight-in ruling for
     // first-timers only): the tutorial offers itself ONCE per account at
     // first-ever login. START begins it; SKIP goes straight into a bot game
@@ -17589,9 +18251,9 @@ function wire() {
     // Accounts that already ran a first game before the tutorial existed
     // (lob_seen_v1 set, no tutorial flag) are NOT retro-offered — the
     // tutorial waits for them in Settings.
-    if (!location.hash && !lsGet('lob_seen_v1', null)) {
-      if (tutorialOfferDue()) { showTutorialOffer(); return; }
-      lsSet('lob_seen_v1', 1);
+    if (!location.hash && !lsGet(LS_SEEN, null)) {
+      if (tutorialOfferDue()) { OFFER_ACCT = null; showTutorialOffer(); return; } // the title door is the scoped local flow — its decisions mark LS_SEEN
+      lsSet(LS_SEEN, 1);
       if (quickStartFirstRun()) return;
     }
     // A tutorial interrupted mid-run (tab closed, battery died) resumes from
@@ -17601,7 +18263,7 @@ function wire() {
       return;
     }
     showScreen('screen-debrief'); // Title -> OPENING DEBRIEF -> HOME (FLOW.md, Entry rhythm)
-  });
+  }
   // HOME from the board: leaving is not abandoning — save first (flushed now, not on the 500 ms debounce), then HOME.
   $('btn-home').addEventListener('click', goHomeFromGame);
   // Item 31 (ported from the resultline lane): the app title is a HOME
@@ -17685,7 +18347,6 @@ function wire() {
     renderLineups(); showScreen('screen-settings');
   });
   // settings
-  document.querySelectorAll('.stamp-btn').forEach(b => b.addEventListener('click', () => { markPreset(b.dataset.preset); fillSettingsForm(PRESETS[b.dataset.preset].s); }));
   $('settings-form').addEventListener('input', () => { if (curPreset) markPreset(null); });
   $('btn-start-game').addEventListener('click', () => { GAME_ID++; startGame(); });
   // board controls — CARD SET lives in the CARDS drawer now (v2.0.1 §A: the
@@ -18093,6 +18754,116 @@ function deleteOldestReplays(n) {
   if (Array.isArray(games)) { try { localStorage.setItem(LS_FINISHED, JSON.stringify(games.slice(0, Math.max(0, games.length - n)))); } catch (e) { /* noop */ } gcStoredMaps(); } // #28 F8: boards no record references any more leave the store
   if (!retryFailedSaves()) offerFromNeed();
 }
+/* ---------------- STORAGE HYGIENE (2026-12-02) ----------------
+   Tom hit the out-of-memory banner mid-war: the first warning was the failed
+   write itself. HOME now watches headroom and warns BEFORE that — naming how
+   much the saves, the replays and the pinned boards hold, with the free-up
+   flow one tap away (it also lives in SETTINGS, always reachable).
+   Sizes are localStorage string lengths; WebKit/Blink store them as UTF-16,
+   so a char is ~2 bytes of the device quota. WebKit's per-origin localStorage
+   ceiling is ~5 MB, so the warning fires at 2,000,000 chars (~4 MB) — close
+   enough to act, early enough that a war's next save still lands. When the
+   platform offers navigator.storage.estimate(), a 75% origin-usage reading
+   fires it too. */
+const STORAGE_WARN_CHARS = 2000000;
+const STORAGE_TARGET_CHARS = 1500000; // the free-up flow aims to land back under this
+let STORAGE_EST_HOT = false;
+function fmtStoreMB(chars) { return (chars * 2 / 1048576).toFixed(1) + ' MB'; }
+function storageUsage() {
+  const out = { total: 0, games: 0, replays: 0, maps: 0, other: 0, gameCount: 0, replayCount: 0 };
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i); if (!k) continue;
+      const n = (localStorage.getItem(k) || '').length + k.length;
+      out.total += n;
+      if (k.indexOf(LS_GAME_PREFIX) === 0) { out.games += n; out.gameCount++; }
+      else if (k.indexOf('lob_finished_v1') === 0) out.replays += n;
+      else if (k.indexOf(LS_MAP_PREFIX) === 0) out.maps += n;
+      else out.other += n;
+    }
+    const fin = lsGetSafe(LS_FINISHED, []);
+    out.replayCount = Array.isArray(fin) ? fin.length : 0;
+  } catch (e) { /* storage unavailable — reads as empty */ }
+  return out;
+}
+function storageHot() { return STORAGE_EST_HOT || storageUsage().total >= STORAGE_WARN_CHARS; }
+function probeStorageEstimate() {
+  try {
+    if (!navigator.storage || !navigator.storage.estimate) return;
+    navigator.storage.estimate().then(est => {
+      if (est && est.quota > 0 && est.usage / est.quota >= 0.75 && !STORAGE_EST_HOT) { STORAGE_EST_HOT = true; renderStorageStrip(); }
+    }).catch(() => { /* estimate is a refinement, never a dependency */ });
+  } catch (e) { /* noop */ }
+}
+function renderStorageStrip() {
+  const box = $('home-storage'); if (!box) return;
+  const u = storageUsage();
+  const hot = STORAGE_EST_HOT || u.total >= STORAGE_WARN_CHARS;
+  box.classList.toggle('hidden', !hot);
+  if (hot) {
+    const b = $('home-storage-body');
+    if (b) b.textContent = 'Wars and replays are using most of this device\u2019s room for the game \u2014 ' + fmtStoreMB(u.total) + ' in all (saves ' + fmtStoreMB(u.games) + ' \u00b7 replays ' + fmtStoreMB(u.replays) + ' \u00b7 boards ' + fmtStoreMB(u.maps) + '). If it fills up, a war can stop saving mid-game.';
+  }
+}
+/* The free-up flow, entered from HOME (or SETTINGS) before anything has
+   failed: step 1 removes only the duplicate bundle copy; step 2 offers the
+   oldest replays, sized to land back under the target, and only ever by the
+   player's own confirm — their data is never chosen silently. */
+function freeSpaceFromHome() {
+  const u = storageUsage();
+  if (!confirm('Free up space on this device?\n\nYour saves, replays and boards now hold ' + fmtStoreMB(u.total) + '. First the device backup copy goes \u2014 a duplicate of your data, rebuilt automatically. Your wars and replays are kept.')) return;
+  try { localStorage.removeItem(LS_BUNDLE); } catch (e) { /* noop */ }
+  if (storageUsage().total < STORAGE_WARN_CHARS) { renderHome(); toast('Space freed.'); return; }
+  const games = lsGetSafe(LS_FINISHED, []);
+  const fin = Array.isArray(games) ? games : [];
+  let n = 0, freed = 0;
+  for (let i = fin.length - 1; i >= 0 && storageUsage().total - freed >= STORAGE_TARGET_CHARS; i--) { freed += JSON.stringify(fin[i]).length; n++; }
+  if (n > 0 && n < fin.length) {
+    if (confirm('Still tight on room. Delete your ' + n + ' oldest replay' + (n === 1 ? '' : 's') + ' to make room?\n\nThey cannot be recovered.')) {
+      try { localStorage.setItem(LS_FINISHED, JSON.stringify(fin.slice(0, fin.length - n))); } catch (e) { /* noop */ }
+      gcStoredMaps();
+    }
+  } else if (fin.length) {
+    toast('Still out of room. Delete wars you no longer need from HOME, or replays from YOUR RECORD.');
+  }
+  renderHome();
+}
+/* SETTINGS surface for the same numbers + flow (always reachable from HOME,
+   not only when the warning fires or a write has already failed). */
+function renderStorageData() {
+  const grid = document.querySelector('#screen-appsettings .form-grid'); if (!grid) return;
+  let box = $('storage-fld');
+  if (!box) {
+    box = document.createElement('div'); box.className = 'fld'; box.id = 'storage-fld'; grid.appendChild(box);
+    box.addEventListener('click', e => { if (e.target.closest('[data-free-space]')) freeSpaceFromHome(); });
+  }
+  const u = storageUsage();
+  box.innerHTML = '<label>DEVICE STORAGE</label>' +
+    `<div style="margin-top:6px;font-size:13.5px">Saves ${fmtStoreMB(u.games)} \u00b7 Replays ${fmtStoreMB(u.replays)} (${u.replayCount}) \u00b7 Boards ${fmtStoreMB(u.maps)} \u00b7 Total ${fmtStoreMB(u.total)}</div>` +
+    '<div style="margin-top:6px"><button class="ghost-btn" data-free-space="1">FREE UP SPACE</button></div>';
+}
+/* Replay-shelf compaction (once per session): shelves written before the
+   mapRef system — every shelved ONLINE replay among them — carry a whole
+   board per record (~190 KB each). Pin each board once and store the ref;
+   the replay plays identically (findReplay hydrates the ref), the shelf
+   shrinks by a board per record. Best-effort: any failure leaves the shelf
+   exactly as it was. */
+let SHELF_COMPACTED = false;
+function compactReplayShelf() {
+  if (SHELF_COMPACTED) return; SHELF_COMPACTED = true;
+  try {
+    const games = lsGetSafe(LS_FINISHED, []);
+    if (!Array.isArray(games) || !games.length) return;
+    let changed = false;
+    for (const rec of games) {
+      if (rec && rec.map && !rec.mapRef) {
+        const fields = replayMapFields(rec.map);
+        if (fields.mapRef) { rec.mapRef = fields.mapRef; delete rec.map; changed = true; }
+      }
+    }
+    if (changed) lsTrySet(LS_FINISHED, games);
+  } catch (e) { /* the shelf reads the same either way */ }
+}
 let bundleTimer = null;
 function scheduleBundleSync() { clearTimeout(bundleTimer); bundleTimer = setTimeout(syncBundle, 400); }
 function syncBundle() {
@@ -18173,13 +18944,6 @@ function dailyStreak() {
   if (!DAILY.days[key(t)] || DAILY.days[key(t)].result !== 'win') t -= 86400000; // today unwon — the streak may still run through yesterday
   while (true) { const rec = DAILY.days[key(t)]; if (rec && rec.result === 'win') { streak++; t -= 86400000; } else break; }
   return streak;
-}
-function renderDailyTile() {
-  const el = $('daily-status'), tag = $('daily-tag'); if (!el || !tag) return;
-  const rec = DAILY.days[dailyDateStr()];
-  if (!rec) { el.textContent = 'Not yet fought today.'; tag.textContent = 'FIRST ATTEMPT COUNTS'; return; }
-  el.textContent = rec.result === 'win' ? `Won today — ${rec.rounds} rounds, ${rec.elims} elimination${rec.elims === 1 ? '' : 's'}.` : `Today's war was lost in ${rec.rounds} rounds.`;
-  tag.textContent = (rec.attempts || 1) > 1 ? `FIRST ATTEMPT STANDS · ${rec.attempts} ATTEMPTS` : 'FIRST ATTEMPT · COUNTED';
 }
 function renderDailyRecord() {
   const box = $('daily-record'); if (!box) return;
@@ -18279,8 +19043,8 @@ function renderProfile() {
     ['WINS', PROFILE.wins], ['LOSSES', PROFILE.losses], ['ABANDONED', PROFILE.abandoned || 0], ['WIN RATE', rate], ['GAMES', games],
     ['STREAK', PROFILE.streak > 0 ? 'W' + PROFILE.streak : PROFILE.streak < 0 ? 'L' + (-PROFILE.streak) : '—'],
     ['BEST WIN STREAK', PROFILE.bestStreak || 0], ['TROPHIES', PROFILE.trophies.length],
-    /* ECON (0037): own gold + level — painted by econPaintProfile from the wallet (server truth when signed in). */
-    ['GOLD', '<span id="econ-profile-gold">…</span>'], ['LEVEL', '<span id="econ-profile-level">…</span>'],
+    /* Tom (2026-12-02 15:44): GOLD + LEVEL tiles removed from YOUR RECORD — the strip under the title already shows both.
+       (When player search/profiles ship, LEVEL + rank sits near the TOP of a player's profile.) */
     ['DICE LUCK (CAREER)', luckVal],
   ].map(([k, v]) => `<div class="record-cell"><div class="rv">${v}</div><div class="rk">${k}</div></div>`).join('');
   econPaintProfile();
@@ -18512,8 +19276,12 @@ document.addEventListener('DOMContentLoaded', () => {
     PROFILE.displayName = $('profile-display').value.trim();
     PROFILE.generalIdx = +$('profile-general').value || 0;
     saveProfile(); renderProfile();
+    { const ad = onlineUser() ? genpickAdapter() : null; const nm = COMMANDERS[PROFILE.generalIdx].name; /* GENERAL-PICK: the account keeps the general */
+      if (ad && ad.setDefaultGeneral) ad.setDefaultGeneral(nm).then(r => { if (r && r.ok) { try { localStorage.setItem(genpickKey(), nm); } catch (e) { /* noop */ } } }); }
     $('profile-msg').textContent = "Your General's profile has been saved.";
   });
+  $('genpick-grid').addEventListener('click', ev => { const b = ev.target.closest('[data-gp]'); if (b) genpickSelect(+b.dataset.gp); });
+  $('genpick-claim').addEventListener('click', genpickClaim);
   $('profile-general').addEventListener('change', () => {
     $('profile-portrait').innerHTML = portraitHTML(COMMANDERS[+$('profile-general').value || 0], 120);
   });
@@ -18677,10 +19445,15 @@ const LS_DELETED_LOCAL = 'lob_deleted_local_replays_v1'; // item 9 amended: tomb
 function onlineReplayId(gid) { return 'o' + gid; }
 function saveOnlineReplayRecord(payload) {
   if (!payload || !payload.game_id || !payload.map || !Array.isArray(payload.players) || !Array.isArray(payload.actions)) return false;
-  const rec = {
+  /* STORAGE HYGIENE (2026-12-02): the board rides by reference, exactly like
+     a local record (replayMapFields) — the board is pinned once in the map
+     store instead of a fresh ~190 KB copy inside every shelved online
+     replay. findReplay hydrates the ref, so the player plays identically. */
+  const rec = Object.assign({
     id: onlineReplayId(payload.game_id), gid: payload.game_id, online: true,
     date: Date.parse(payload.finished_at) || Date.now(),
-    mapGen: MAP_GEN, mapName: payload.map_name || 'World', map: payload.map,
+    mapGen: MAP_GEN, mapName: payload.map_name || 'World',
+  }, replayMapFields(payload.map), {
     players: payload.players.map(p => {
       let ci = COMMANDERS.findIndex(c => c.name === p.general);
       if (ci < 0) ci = COMMANDERS.findIndex(c => c.color === p.color); // same fallback the link-import path uses
@@ -18689,11 +19462,11 @@ function saveOnlineReplayRecord(payload) {
     settings: payload.settings, seed: payload.seed, actions: payload.actions,
     winnerName: payload.winner_name || '',
     turns: payload.turns || 0,
-  };
+  });
   const games = lsGet(LS_FINISHED, []).filter(g => g.id !== rec.id);
   games.unshift(rec);
   games.sort((a, b) => (b.date || 0) - (a.date || 0)); // newest first, like the local shelf
-  if (!lsTrySet(LS_FINISHED, games)) { toast('This replay could not be saved — device storage is full. Delete an old replay from YOUR RECORD to make room.'); return false; }
+  if (!writeFinishedShelf(games)) { toast('This replay could not be saved — device storage is full. Delete an old replay from YOUR RECORD to make room.'); return false; }
   LAST_FINISHED = { id: rec.id, gid: GAME_ID };
   ungateReplayButtons();
   return true;
@@ -18884,7 +19657,7 @@ function addChatMsg(scope, key, fromPid, text, kind, gif) {
   const arr0 = chatArr(scope, key);
   if (!appendChat(arr0, { id: ++CHAT_SEQ, from: fromPid, name: p ? p.name : '—', color: p ? p.color : '#888', text: String(text).slice(0, 300), ts: Date.now(), sys: false, kind: kind || 'text', gif: gif || '' })) return;
   const arr = chatArr(scope, key); if (arr.length > 200) arr.splice(0, arr.length - 200);
-  if (viewingChannel(scope, key)) markChatRead(scope, key); // seen as it lands — the watermark follows the open channel; anything else stays unread for the badge
+  if (viewingChannel(scope, key)) { markChatRead(scope, key); chatSeenNote(); } // seen as it lands — the watermark follows the open channel; anything else stays unread for the badge
   renderChat(); updateChatBadge();
 }
 /* A message that arrived over the wire (online chat, migration 0038):
@@ -18903,7 +19676,7 @@ function addChatMsgRemote(scope, key, fromPid, text, ts, readNow) {
   const arr0 = chatArr(scope, key);
   if (!appendChat(arr0, { id: ++CHAT_SEQ, from: fromPid, name: p ? p.name : '—', color: p ? p.color : '#888', text: String(text).slice(0, 300), ts: ts || Date.now(), sys: false, kind: 'text', gif: '' })) return;
   const arr = chatArr(scope, key); if (arr.length > 200) arr.splice(0, arr.length - 200);
-  if (readNow || viewingChannel(scope, key)) markChatRead(scope, key);
+  if (viewingChannel(scope, key)) { markChatRead(scope, key); chatSeenNote(); } else if (readNow) markChatRead(scope, key);
   renderChat(); updateChatBadge();
 }
 function addChatSys(scope, text) {
@@ -19303,6 +20076,7 @@ document.addEventListener('DOMContentLoaded', () => {
    takeover — at 24h expiry nothing happens to the game (Tom defines later).
    ========================================================================== */
 let GAME_NAME = '';
+let GAME_BOARD_CARD = null; // ONE WORLD, TWO GAMES: the catalogue card this war was created from — stamped on the save so its board label (Classic Risk vs Colossal Crusade) survives the shared chart
 let VACATION = {};
 let TURN_STARTED_AT = Date.now();
 let CLOCK_TICK_LAST = 0; // updateClock's previous tick — the pause math above spends it
@@ -19871,6 +20645,21 @@ function onAbandonClick() {
   doAbandon();
 }
 function doAbandon() {
+  /* v2.0.37: abandoning from the tutorial board retires the TUTORIAL — it is
+     not a war: nothing books, and no war save is touched (the mission never
+     owned CUR_SAVE_ID; the generic path below would have cleared whatever
+     war that id still named). Mirrors the pop-up SKIP's profile stamp. */
+  if (MISSION_ACTIVE) {
+    const M = MISSION_API();
+    if (M && MISSION_SESS) M.abandon(MISSION_SESS);
+    if (!PROFILE.tutorial) PROFILE.tutorial = { status: 'skipped', wins: 0 };
+    PROFILE.tutorial.status = 'skipped';
+    saveProfile();
+    teardownMission();
+    showScreen('screen-home');
+    toast('Tutorial abandoned.');
+    return;
+  }
   /* ONLINE (WBW-WIRE · 0041): abandoning a live online war is a SERVER act.
      abandon_game books the LOSS + ABANDONED mark on the player's record
      and ledgers the conversion — territories neutral, hand discarded,
@@ -19959,7 +20748,7 @@ function onSurrenderClick() {
   for (const p of others) {
     if (!isBotId(p.id)) {
       const ok = confirm(`Pass the device to ${p.name}.\n\n${dispName(S, me)} offers their surrender.\n\nAccept? A surrender must be unanimous — every general at the table must agree.`);
-      if (!ok) { toast(`Surrender refused by ${p.name}. The war goes on.`); return; }
+      if (!ok) { toast('Surrender refused. The war goes on.'); return; }
     }
   }
   executeSurrender(me);
@@ -20015,7 +20804,7 @@ function executeSurrender(pid) {
   }
   Object.values(terrMap(S)).forEach(c => { if (c.owner === pid) c.owner = 'neutral'; });
   const p = playerById(S, pid);
-  if (p) { p.alive = false; p.cards = []; }
+  if (p) { p.alive = false; p.cards = []; p.surrendered = true; } // the same flag the runner stamps — the table reads "Surrendered"
   LOG.push({ cls: 'big', html: `<b>${esc(dispName(S, pid))}</b> has surrendered — accepted by all generals. Their lands go neutral.` });
   addChatSys('lobby', `${dispName(S, pid)} has surrendered — accepted by all generals.`);
   SEL = null;
@@ -20246,6 +21035,7 @@ function quickStartFirstRun() {
    from the saved war (lob_active_v1), clocks from its saved clock state.
    ============================================================================ */
 let LS_GATE = 'lob_gate_v1', LS_MERCHANT = 'lob_merchant_v1'; // #28 F7
+let LS_SEEN = 'lob_seen_v1'; // #28 F7 + v2.0.37: the tutorial door's seen mark is PER-ACCOUNT (scoped in setAccountScope) — as a device flag it silently disqualified every later account on a shared device
 let LS_ARCADE = 'lob_arcade_v1'; // #28 F7
 let BACK_TO = 'modes';
 function setBackTarget(id) {
@@ -20257,6 +21047,30 @@ function setBackTarget(id) {
 /* ---- the daily gate: last-continued America/New_York date, in the device cache ---- */
 function gateDoneToday() { const g = lsGetSafe(LS_GATE, null); return !!(g && g.lastContinued === dailyDateStr()); }
 function markGateToday() { lsSet(LS_GATE, { v: 1, schema: LS_SCHEMA, lastContinued: dailyDateStr() }); }
+/* GENERAL-PICK v2031: the ONLINE door. The online session's user (sb.js), or null. */
+function onlineUser() { try { const s = window.WBW_SB && WBW_SB.session(); return s && s.user && s.user.id ? s.user : null; } catch (e) { return null; } }
+/* An online-only player (no local front-door account: AUTH_USER null) keeps per-account local data under the
+   online account, exactly as enterApp scopes a local account (#28 F7: same '<base>~<email>' keys, same one-time
+   claim of the device's un-namespaced data — first account wins, never merged). A local account that is signed
+   in keeps its own scope. No-op when the scope is already this account's. */
+function onlineScope() {
+  if (AUTH_USER) return;
+  const u = onlineUser(); if (!u) return;
+  const acct = accountIdOf(u.email || ('online-' + u.id));
+  if (acct && ACCOUNT_ID !== acct) setAccountScope(acct);
+}
+/* The cold online boot / first online sign-in (after an invite or an open board had their chance): the day's first
+   open shows the title, whose click runs the same door as the local one (CHOOSE YOUR GENERAL when the account has
+   none, then the tutorial offer / OPENING DEBRIEF -> HOME). Returns true when it showed the title. Rest of the day,
+   and for a shared war/replay link (#g= / #r=) or a signed-in local account: false (the caller lands as before). */
+function onlineDayGate() {
+  if (AUTH_USER || !onlineUser()) return false;
+  if (/^#[gro]=/.test(location.hash || '')) return false;
+  onlineScope();
+  if (gateDoneToday()) return false;
+  showScreen('screen-title');
+  return true;
+}
 
 /* ---- music: on a gesture-less open the loop resumes silently on the first tap (no UI) ---- */
 let MUSIC_ARMED = false;
@@ -20298,7 +21112,8 @@ function scopedKeys(acct) {
   const ns = b => acct ? b + '~' + acct : b;
   return { games: ns('lob_games_v2'), gamePrefix: (acct ? 'lob_game_v2~' + acct : 'lob_game_v2') + '__', profile: ns('lob_profile_v1'),
     tourn: ns('lob_tournaments_v1'), daily: ns('lob_daily_v1'), finished: ns('lob_finished_v1'), bundle: ns('wbw_cache_v1'),
-    merchant: ns('lob_merchant_v1'), arcade: ns('lob_arcade_v1'), gate: ns('lob_gate_v1'), linked: ns('lob_linked_replays_v1') };
+    merchant: ns('lob_merchant_v1'), arcade: ns('lob_arcade_v1'), gate: ns('lob_gate_v1'), linked: ns('lob_linked_replays_v1'),
+    seen: ns('lob_seen_v1') };
 }
 function claimLegacyData(acct) {
   let prefsOwner = null;
@@ -20314,7 +21129,7 @@ function claimLegacyData(acct) {
     /* Each store is MOVED whole, never merged: a key the account already has is left
        alone (the original stays put), so a re-claim after a failed copy can never
        count gold, purchases or results twice. Small stores go first. */
-    for (const k of ['merchant', 'profile', 'gate', 'arcade', 'daily', 'tourn', 'finished', 'linked']) ok = move(from[k], to[k]) && ok;
+    for (const k of ['merchant', 'profile', 'gate', 'arcade', 'daily', 'tourn', 'finished', 'linked', 'seen']) ok = move(from[k], to[k]) && ok;
     const baseIds = (() => { try { const v = JSON.parse(localStorage.getItem(from.games) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
     for (const id of baseIds) ok = move(from.gamePrefix + id, to.gamePrefix + id) && ok;
     if (ok && baseIds.length) {
@@ -20336,7 +21151,7 @@ function setAccountScope(email) {
   ACCOUNT_ID = acct;
   const k = scopedKeys(acct);
   LS_GAMES = k.games; LS_GAME_PREFIX = k.gamePrefix; LS_PROFILE = k.profile; LS_TOURN = k.tourn; LS_DAILY = k.daily; LS_FINISHED = k.finished; LS_BUNDLE = k.bundle;
-  LS_MERCHANT = k.merchant; LS_ARCADE = k.arcade; LS_GATE = k.gate; LS_LINKED = k.linked;
+  LS_MERCHANT = k.merchant; LS_ARCADE = k.arcade; LS_GATE = k.gate; LS_LINKED = k.linked; LS_SEEN = k.seen;
   // mounted modules hold the previous account's state in memory — drop them; they remount on the new keys
   try { if (MERCHANT_INSTANCE) MERCHANT_INSTANCE.destroy(); } catch (e) { /* noop */ } MERCHANT_INSTANCE = null; MERCHANT_MOUNTED_SERVER = null; // GOLDFIX: the remount must re-judge the wallet mode
   try { if (ARCADE_INSTANCE) ARCADE_INSTANCE.destroy(); } catch (e) { /* noop */ } ARCADE_INSTANCE = null;
@@ -20413,7 +21228,7 @@ function startFrontDoor() {
       : 'Your saved sign-in had expired, so it was cleared. Choose ONLINE MODE and sign in with a fresh code to pick up your wars.';
   };
   Promise.resolve(sbAdapter && sbAdapter.restoreSession ? sbAdapter.restoreSession() : null).then(sbRes => {
-    if (sbRes && sbRes.ok && sbRes.user && window.WBW_ONLINE) { WBW_ONLINE.enter(); return; }
+    if (sbRes && sbRes.ok && sbRes.user && window.WBW_ONLINE) { WBW_ONLINE.enter({ door: true }); return; } // GENERAL-PICK v2031: the daily title applies here too
     return Promise.resolve(AUTH_ADAPTER.restoreSession()).then(res => {
       if (res && res.ok && res.user) enterApp(res.user); // remembered local device stays signed in
       else showFrontDoorChoice(sbNotice());
@@ -20468,19 +21283,30 @@ function signOutNow() {
 
 /* ---- HOME ---- */
 const DAY_MS = 24 * 3600 * 1000;
+/* ONE WORLD, TWO GAMES (Tom, 2026-12-02): a HOME row's board label comes from
+   the catalogue card the war was created from (stamped on the save at start).
+   Pre-split saves carry no stamp: for the world chart the stored settings are
+   the fingerprint (elim bonus 10 = Colossal Crusade terms, else Classic Risk);
+   every other board resolves from its map as before. */
+function homeBoardLabel(s, st) {
+  const bc = s && s.boardCard ? MAP_CARDS.find(c => c.id === s.boardCard) : null;
+  if (bc) return bc.name;
+  if (st && st.map && cardIdOfMap(st.map) === 'crusade') return (st.settings && st.settings.elimBonus === 10) ? 'Colossal Crusade' : 'Classic Risk';
+  return st && st.map ? mapDisplayName(st.map) : 'World';
+}
 function homeGames() {
   ensureGamesMigrated();
   const out = { turns: [], wait: [], gone: [], entry: null };
   for (const id of loadGamesIndex()) {
     const s = loadGameSave(id, true);
     if (!s) continue;
-    if (s.boardGone) { out.gone.push({ id, name: s.gameName || 'Untitled War', round: Math.floor((s.actions || []).filter(a => a.type === 'endTurn').length / ((s.state.players || []).length || 1)) + 1 }); continue; } // v2.0.16 old-board row (reviewer-integration port)
+    if (s.boardGone) { out.gone.push({ id, name: s.gameName || 'Untitled War', boardId: rebuildBoardId(s), round: Math.floor((s.actions || []).filter(a => a.type === 'endTurn').length / ((s.state.players || []).length || 1)) + 1 }); continue; } // a retired-board war: listed with its UPDATE row (SAVE REBUILD, Tom 2026-12-02), never a dead end
     if (s.mode === 'online') continue; // FRONT-SCREEN SPLIT: online wars list under ONLINE GAMES from the server, never as offline rows
     const st = s.state, cur = st.players[st.turnIdx]; if (!cur) continue;
     const botTurn = !!((s.meta || {})[cur.id] && s.meta[cur.id].isBot);
     const players = (st.players || []).length || 1;
     const rounds = Math.floor((s.actions || []).filter(a => a.type === 'endTurn').length / players) + 1;
-    const e = { id, save: s, name: cleanGameName(s.gameName, st.map) || 'Untitled War', map: st.map ? mapDisplayName(st.map) : 'World', round: rounds, who: cur.name };
+    const e = { id, save: s, name: cleanGameName(s.gameName, st.map) || 'Untitled War', map: homeBoardLabel(s, st), round: rounds, who: cur.name };
     if (!out.entry) out.entry = e;
     (botTurn ? out.wait : out.turns).push(e);
   }
@@ -20504,19 +21330,23 @@ function homeRowHTML(e, mine) {
      round only — build provenance ("(traced) - candidate v3") is stripped
      from the DISPLAY string. The stored map name/id is never touched. */
   const mapLabel = String(e.map || '').replace(/\s*\([^)]*\)/g, '').replace(/\s*[—-]\s*candidate\s*v\d+\s*$/i, '').replace(/\s+/g, ' ').trim();
-  const meta = mine ? `${esc(mapLabel)} · Round ${e.round}` : `${esc(e.who)}'s move · ${esc(mapLabel)} · Round ${e.round}`;
-  /* SWIPE-TO-ABANDON (v2.0.32, Tom 2026-12-02): every row homeGames() lists
-     is a LOCAL war (online wars list separately, from the server), so every
-     row here gets the swipe wrap with its red abandon action behind it. */
-  return `<div class="swipe-wrap"><button class="swipe-del" data-del-game="${esc(e.id || '')}" aria-label="Abandon this game" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg><span>Delete</span></button><button class="home-row ${mine ? 'mine' : ''}" data-open="1" data-game="${esc(e.id || '')}"><div class="hr-main"><div class="hr-name">${esc(e.name)}</div><div class="hr-meta">${meta}</div></div>${clock}</button></div>`;
+  /* HOME-TIGHT: one row — game · who is up · board · clock (same columns as the ONLINE rows) */
+  const who = mine ? '<span class="hr-who mine">YOUR TURN</span>' : `<span class="hr-who">${esc(e.who)}</span>`;
+  /* MERGED (v2.0.33): the train's hr1 thin row rides inside .32's swipe wrap —
+     every row homeGames() lists is a LOCAL war, so every row gets the wrap.
+     FLEE (Tom, 2026-12-02): the reveal is a running knight + FLEE, no trash can. */
+  return `<div class="swipe-wrap"><button class="swipe-del" data-del-game="${esc(e.id || '')}" aria-label="Abandon this game" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="3.2" r="1.8"/><path d="M15 5.2l-2.5 5.3M15 5.2l3 2.8 2.5-1.5M20.5 6.5 22.3 3.6M15 5.2 12 8l-2.5-.8M12.5 10.5 16 12.5l-1 4.5M12.5 10.5 9 13.5l-3.5-1.5"/></svg><span>FLEE</span></button><button class="home-row hr1 ${mine ? 'mine' : ''}" data-open="1" data-game="${esc(e.id || '')}"><span class="hr-name">${esc(e.name)}</span>${who}<span class="hr-map">${esc(mapLabel === 'Colossal Crusade' ? 'C.C.' : mapLabel)}</span>${clock}</button></div>`;
 }
-/* v2.0.16 (reviewer-integration port, verbatim): a war whose board no longer
-   exists is listed, never opened (no data-open) and never deleted; its
-   record can be copied out as JSON. */
+/* SAVE REBUILD (Tom, 2026-12-02): a war whose board generation retired gets
+   the SAME thin one-line row as every other game — name, "This map requires
+   an update.", a one-line UPDATE button. No fat block, no "can't be
+   resumed", no COPY SAVE DATA. If a rebuild was refused, the reason stands
+   in the row where the update line was, and the button stays for a retry. */
 function homeGoneRowHTML(e) {
-  return `<div class="home-row" data-legacy-game="${esc(e.id)}" style="cursor:default"><div class="hr-main"><div class="hr-name">${esc(e.name)}</div><div class="hr-meta" style="white-space:normal">This war was fought on an old board that no longer exists. It can't be resumed.</div></div><button class="ghost-btn" data-export-game="${esc(e.id)}">COPY SAVE DATA</button></div>`;
+  const fail = REBUILD_FAILS[e.id];
+  const meta = fail ? esc(fail) : 'This map requires an update.';
+  return `<div class="home-row hr1" data-legacy-game="${esc(e.id)}" style="cursor:default"><span class="hr-name">${esc(e.name)}</span><span class="hr-meta">${meta}</span><button class="ghost-btn hr-update" data-update-game="${esc(e.id)}">UPDATE</button></div>`;
 }
-function exportGameJson(id) { copyStoredText(gameKey(id), 'That war could not be read.', 'War record copied as JSON.'); }
 function copyStoredText(key, failMsg, okMsg) {
   failMsg = failMsg || 'That data could not be read.'; okMsg = okMsg || 'Saved data copied.';
   let raw = null; try { raw = localStorage.getItem(key); } catch (e) { /* storage blocked */ }
@@ -20535,8 +21365,56 @@ function copyStoredText(key, failMsg, okMsg) {
    of a game, in the victory/defeat pop-ups (rematch(), wired to #btn-rematch
    and #btn-rematch2). PROFILE.lastSetup is still recorded at game start; it
    simply has no main-page surface anymore. */
+/* GENERAL-PICK (Tom 2026-12-02): "make someone choose their profile general at the beginning for their avatar.
+   Can be changed at any time in YOUR RECORD." An ONLINE account (v2031: keyed on the Supabase
+   session, whichever door signed it in) whose profiles.default_general is empty gets CHOOSE YOUR GENERAL once on the
+   title click (no skip); the pick is stored on the account and mirrored to PROFILE.generalIdx. No online session =
+   no picker (a local-only account keeps YOUR RECORD's select). */
+let GENPICK_SEL = -1, GENPICK_DONE_CB = null;
+function genpickKey() { const u = onlineUser(); return 'wbw_online_genpick_v1:' + (u ? u.id : ''); } // v2031: keyed on the ONLINE account (the one the PATCH writes)
+function genpickAdapter() { try { return window.WBW_AUTH && window.WBW_AUTH.createSupabaseAdapter ? window.WBW_AUTH.createSupabaseAdapter() : null; } catch (e) { return null; } }
+/* Runs cb now unless this signed-in account has no profile general yet — then CHOOSE YOUR GENERAL first, cb after CLAIM.
+   A failed read never blocks the door (cb runs; the pick is asked at the next title). */
+function genpickGate(cb) {
+  if (!onlineUser()) { cb(); return; } // v2031: no online session = no server picker (a local-only account keeps YOUR RECORD's select)
+  try { if (localStorage.getItem(genpickKey())) { cb(); return; } } catch (e) { /* storage blocked: ask the server */ }
+  const ad = genpickAdapter(); if (!ad || !ad.getDefaultGeneral) { cb(); return; }
+  ad.getDefaultGeneral().then(r => {
+    if (!r || !r.ok) { cb(); return; }
+    if (r.general) {
+      const i = COMMANDERS.findIndex(c => c.name === r.general);
+      if (i >= 0 && PROFILE.generalIdx !== i) { PROFILE.generalIdx = i; saveProfile(); }
+      try { localStorage.setItem(genpickKey(), r.general); } catch (e) { /* noop */ }
+      cb(); return;
+    }
+    openGeneralPick(cb);
+  }, () => cb());
+}
+function openGeneralPick(cb) {
+  GENPICK_SEL = -1; GENPICK_DONE_CB = cb || null;
+  $('genpick-grid').innerHTML = COMMANDERS.map((c, i) => `<button type="button" data-gp="${i}" aria-label="${esc(c.name)}">${portraitHTML(c, 64)}</button>`).join('');
+  $('genpick-portrait').innerHTML = ''; $('genpick-name').textContent = '—';
+  $('genpick-claim').disabled = true;
+  $('genpick-overlay').classList.remove('hidden');
+}
+function genpickSelect(i) {
+  GENPICK_SEL = i; const c = COMMANDERS[i];
+  document.querySelectorAll('#genpick-grid button').forEach(b => b.classList.toggle('on', +b.dataset.gp === i));
+  $('genpick-portrait').innerHTML = portraitHTML(c, 120); $('genpick-name').textContent = c.name;
+  $('genpick-claim').disabled = false;
+}
+function genpickClaim() {
+  if (GENPICK_SEL < 0) return;
+  const c = COMMANDERS[GENPICK_SEL], ad = genpickAdapter();
+  PROFILE.generalIdx = GENPICK_SEL; saveProfile();
+  $('genpick-claim').disabled = true;
+  const done = () => { try { localStorage.setItem(genpickKey(), c.name); } catch (e) { /* noop */ } $('genpick-overlay').classList.add('hidden');
+    const cb = GENPICK_DONE_CB; GENPICK_DONE_CB = null; if (cb) cb(); };
+  if (!ad || !ad.setDefaultGeneral) { done(); return; }
+  ad.setDefaultGeneral(c.name).then(r => { if (r && r.ok) done(); else { $('genpick-claim').disabled = false; toast('That did not save. Try again.'); } });
+}
 /* SWIPE-TO-ABANDON (v2.0.32, Tom 2026-12-02): iOS-pattern swipe-left on a
-   LOCAL game row reveals the red Delete action; a full swipe RESTS at the
+   LOCAL game row reveals the red FLEE action; a full swipe RESTS at the
    revealed state (it never auto-triggers) — the confirmation dialog is the
    trigger's guard. Vertical scroll is untouched (touch-action: pan-y on
    the row; the drag only engages on a clearly horizontal move), and a tap
@@ -20624,16 +21502,19 @@ function renderHome() {
   $('home-wait').innerHTML = g.wait.map(e => homeRowHTML(e, false)).join('');
   const who = PROFILE.displayName || (AUTH_USER && (AUTH_USER.displayName || AUTH_USER.email)) || '';
   $('home-who').textContent = who ? 'Signed in as ' + who : '';
+  compactReplayShelf(); // STORAGE HYGIENE: shelved replays stop carrying a board each
+  renderStorageStrip(); // STORAGE HYGIENE: warn on headroom before a save write can fail
+  probeStorageEstimate();
   econPaintHome(); /* ECON (0037): gold + level on the home screen's status line */
   const d = DAILY.days[dailyDateStr()];
-  /* DAILY TILE, DECIDED STATE (Tom, 2026-12-02): once today's Daily War is
-     won OR lost, the tile grays out — muted brown, clearly disabled — the
-     status line is REMOVED entirely (just the title, muted), and the tile
-     is inert: a decided daily is not replayed. The undecided tile keeps
-     its current look and its "Not yet fought today" line. */
+  /* MERGED (v2.0.33): the train removed the status line — undecided, the tile
+     GLOWS until fought; Tom's later ruling (2026-12-02) governs the decided
+     state: muted brown (.daily-done) and inert. No status line in either
+     state — home-tight deleted the #home-daily-st element; nothing writes to it. */
   const dBtn = $('home-daily');
-  if (d) { dBtn.classList.add('daily-done'); dBtn.disabled = true; $('home-daily-st').textContent = ''; }
-  else { dBtn.classList.remove('daily-done'); dBtn.disabled = false; $('home-daily-st').textContent = 'Not yet fought today'; }
+  dBtn.classList.toggle('daily-due', !d);
+  dBtn.classList.toggle('daily-done', !!d);
+  dBtn.disabled = !!d;
   initSwipeRows(); // v2.0.32: wire the swipe-to-abandon gesture on the freshly rendered local rows
   stopHomeClock();
   if (window.WBW_ONLINE && WBW_ONLINE.renderHomeSection) WBW_ONLINE.renderHomeSection(); // FRONT-SCREEN SPLIT: ONLINE GAMES section
@@ -20938,6 +21819,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-create-game').addEventListener('click', () => showScreen('screen-modes'));
   $('home-record').addEventListener('click', () => { renderProfile(); showScreen('screen-profile'); });
   $('home-daily').addEventListener('click', startDailyWar);
+  $('home-storage-free').addEventListener('click', freeSpaceFromHome); // STORAGE HYGIENE: the free-up flow, reachable from HOME
   $('home-merchant').addEventListener('click', () => openMerchant('shop'));
   $('home-market').addEventListener('click', () => openMerchant('market'));
   $('home-settings').addEventListener('click', () => showScreen('screen-appsettings'));
@@ -20952,7 +21834,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const del = e.target.closest('[data-del-game]');
     if (del) { askAbandonListed(del.dataset.delGame); return; }
     if (SWIPE_OPEN && !e.target.closest('.swipe-wrap')) swipeClose(SWIPE_OPEN);
-    const x = e.target.closest('[data-export-game]'); if (x) { exportGameJson(x.dataset.exportGame); return; }
+    const up = e.target.closest('[data-update-game]'); if (up) { updateStaleSave(up.dataset.updateGame); return; }
     const row = e.target.closest('[data-open]');
     if (row) {
       if (Date.now() < SWIPE_SUPPRESS_UNTIL) return;
