@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261203T130116Z-686b91ec -->
-<script>window.__WBW_BUILD="wbw-20261203T130116Z-686b91ec";</script>
+<!-- WBW_BUILD wbw-20261203T131443Z-7606f8e3 -->
+<script>window.__WBW_BUILD="wbw-20261203T131443Z-7606f8e3";</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://qhcsnngvsdhaesrixaro.supabase.co wss://qhcsnngvsdhaesrixaro.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta charset="UTF-8">
@@ -1634,6 +1634,47 @@
     #tbar-cards{margin-left:auto;}
     #tbar-cardsline{justify-content:flex-start;}
   }
+  /* ---------- MAP-FIRST LAYOUT (Johnny's first-open feedback, 2026-12-02:
+     "The map needs to be bigger — it should be the main focus but instead all
+     the other stuff is crowding the field." Tom to Johnny: "In the works.")
+     Portrait phones are the battlefield this is fought on; landscape keeps
+     its side-by-side rail and desktop keeps the Item 7 always-open table.
+     Three moves, all chrome-only — no camera code is touched, so the board
+     grows by WINDOW, never by a viewBox change (the .33 invariant):
+     (1) the hint line moves into the turn bar, under the phase buttons (it
+         was a second row inside .board-tools, under the board);
+     (2) the board tools ride ON the board's bottom edge as an overlay bar;
+     (3) the players table collapses to a one-line strip — presence lights,
+         the mover's name plate, the alive count — that opens the full table
+         on tap and auto-opens when a human takes the turn.
+     The global header and the always-on gold strip are NOT touched: the
+     header's 44px tap floors are the #24 audit's, and the strip's values
+     have no uncrowded in-game host (Tom's 2026-12-02 strip ruling stands). */
+  #turn-bar #board-hint{flex:0 0 auto; text-align:center; color:var(--cream-dim);
+    font-size:12.5px; line-height:1.3; padding:0 6px; min-width:0;}
+  #turn-bar #board-hint:empty{display:none;}
+  @media (orientation:landscape) and (max-height:500px){
+    #turn-bar #board-hint{order:8; flex:1 1 100%;} /* rides with the result strip in the one-line bar */
+  }
+  #pt-strip{display:none;}
+  @media (max-width:760px) and (orientation:portrait){
+    #game-screen{padding-top:0; padding-bottom:0;}
+    #turn-bar{padding-top:2px; padding-bottom:2px; gap:2px; margin-bottom:2px;}
+    #game-flow{gap:2px;}
+    #board-panel{padding:2px 4px;}
+    .board-tools{position:absolute; left:6px; right:6px; bottom:6px; z-index:35; flex-wrap:nowrap;
+      background:linear-gradient(180deg,rgba(43,33,16,.93),rgba(23,16,6,.93));
+      border:2px solid var(--bronze-dk); border-radius:9px; padding:4px 6px; box-shadow:0 2px 8px #0007;}
+    #ptable{padding:0 2px;}
+    #pt-strip{display:flex; align-items:center; gap:7px; font-size:12px; cursor:pointer;
+      background:linear-gradient(180deg,var(--wood2),var(--wood)); border:2px solid var(--bronze-dk);
+      border-radius:8px; padding:4px 8px; color:var(--cream); line-height:1.2;}
+    #pt-strip .pt-strip-lights{display:inline-flex; gap:4px; align-items:center; flex:0 0 auto;}
+    #pt-strip .pt-strip-meta{color:var(--cream-dim); font-weight:700; letter-spacing:.04em; white-space:nowrap;}
+    #pt-strip .pt-strip-chev{margin-left:auto; color:var(--gold-hi); font-family:var(--font-head);
+      font-weight:700; font-size:11px; letter-spacing:.06em; white-space:nowrap;}
+    #ptable:not(.pt-open) #pt-full{display:none;}
+  }
 </style>
 </head>
 <body>
@@ -2162,6 +2203,7 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <span style="flex:1"></span>
 <button id="tbar-cards" title="Your troop cards">Cards (0)</button>
 </div>
+<div class="hint" id="board-hint"></div>
 <div class="tbar-row" id="tbar-row2">
 <div id="tbar-draft" class="hidden">
 <span id="tbar-placed"></span>
@@ -2221,10 +2263,9 @@ style="width:100%;background:#171106;color:var(--cream);border:2px solid var(--b
 <button class="ghost-btn" id="btn-myland" title="Frame your own lands"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><path d="M12 2.8v3.8M12 17.4v3.8M2.8 12h3.8M17.4 12h3.8"/></svg><span class="bt-txt" id="myland-txt"> My land</span></button>
 <button class="ghost-btn" id="btn-bonusview" title="Show continent bonuses" aria-pressed="false"><svg class="ic-svg" viewBox="0 0 24 24" fill="none" stroke="#c9a44a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 20 7.8v8.4L12 20.8 4 16.2V7.8z"/><path d="M12 8.8v6.4M8.8 12h6.4"/></svg><span class="bt-txt"> Bonus view</span></button>
 <div id="turn-plaque" title="Whose turn it is"><span id="turn-plaque-name"></span></div>
-<div class="hint" id="board-hint"></div>
 </div>
 </div>
-<div id="ptable" class="hidden"><div id="pt-full"></div><div id="wager-table" class="hidden"></div></div>
+<div id="ptable" class="hidden"><div id="pt-strip" role="button" tabindex="0" aria-expanded="false" title="The players table — tap to open or close it"></div><div id="pt-full"></div><div id="wager-table" class="hidden"></div></div>
 </div>
 
 
@@ -9697,6 +9738,8 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   function el(id) { return document.getElementById(id); }
   function toastS(m) { try { toast(m); } catch (e) { console.log('[online]', m); } }
   function sessionActive() { return !!ONLINE_SESSION; }
+   
+  function hasAuthSession() { return !!(SB() && SB().session()); }
 
    
   var REPLAY_FETCH = {}; 
@@ -9704,7 +9747,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     if (!ONLINE_SESSION || !ONLINE_SESSION.gameId) return;
     if (!S || (!S.winner && S.winnerTeam === undefined)) return; 
     var gid = ONLINE_SESSION.gameId;
-    if (typeof findReplay === 'function' && typeof onlineReplayId === 'function' && findReplay(onlineReplayId(gid))) {
+    if (typeof findReplayEntry === 'function' && typeof onlineReplayId === 'function' && findReplayEntry(onlineReplayId(gid))) {
       REPLAY_FETCH[gid] = true;
       if (typeof noteOnlineReplayLocal === 'function') noteOnlineReplayLocal(gid);
       return;
@@ -9723,33 +9766,35 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     });
   }
   var REPLAY_CATCHUP = false;
+   
   function fetchMissingReplays() {
     if (REPLAY_CATCHUP) return;
     if (!SB() || !SB().session()) return; 
-    if (typeof missingOnlineReplays !== 'function' || typeof saveOnlineReplayRecord !== 'function') return;
+    if (typeof registerOnlineReplayStubs !== 'function') return;
     REPLAY_CATCHUP = true;
     SB().rpc('my_finished_wars').then(function (list) {
-      var missing = missingOnlineReplays(list || []).slice(0, 25); 
-      if (!missing.length) { REPLAY_CATCHUP = false; return; }
-      var chain = Promise.resolve(), failed = 0;
-      missing.forEach(function (w) {
-        chain = chain.then(function () {
-          return SB().rpc('game_replay', { p_game_id: w.game_id }).then(function (payload) {
-            if (!payload || !saveOnlineReplayRecord(payload)) failed++;
-          }).catch(function () { failed++; });
-        });
-      });
-      chain.then(function () {
-        REPLAY_CATCHUP = false;
-        if (typeof renderFinishedGames === 'function') renderFinishedGames();
-        if (failed) toastS(failed === 1
-          ? 'One finished war\u2019s replay could not be saved \u2014 it stays on the server and will be retried.'
-          : failed + ' finished wars\u2019 replays could not be saved \u2014 they stay on the server and will be retried.');
-      });
+      REPLAY_CATCHUP = false;
+      list = list || [];
+      if (typeof migrateReplayShelf === 'function') migrateReplayShelf(list, null);
+      registerOnlineReplayStubs(list);
+      if (typeof renderFinishedGames === 'function') renderFinishedGames();
     }).catch(function () {
       REPLAY_CATCHUP = false;
       toastS('Your finished online wars could not be checked for replays.');
     });
+  }
+   
+  function fetchOnlineReplay(gid) {
+    if (typeof findReplay === 'function' && typeof onlineReplayId === 'function' && findReplay(onlineReplayId(gid))) {
+      if (typeof enterReplay === 'function') enterReplay(onlineReplayId(gid), 'profile');
+      return;
+    }
+    if (!SB() || !SB().session()) { toastS('That replay lives on the server — sign in to watch it.'); return; }
+    SB().rpc('game_replay', { p_game_id: gid }).then(function (payload) {
+      var rec = (payload && typeof onlineRecordFromPayload === 'function') ? onlineRecordFromPayload(payload) : null;
+      if (rec && typeof enterReplayRecord === 'function') { enterReplayRecord(rec, 'profile'); return; }
+      toastS('That replay could not be loaded.');
+    }).catch(function () { toastS('That replay could not be loaded.'); });
   }
 
    
@@ -9767,39 +9812,39 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     return true;
   }
   function fetchLocalReplay(recId) {
-    if (!SB() || !SB().session()) { toastS('That replay could not be found.'); return; }
+    if (!SB() || !SB().session()) {
+      
+      if (typeof findReplay === 'function' && findReplay(recId) && typeof enterReplay === 'function') { enterReplay(recId, 'overlay'); return; }
+      toastS('That replay lives on the server — sign in to watch it.');
+      return;
+    }
     SB().rpc('local_replay', { p_rec_id: recId }).then(function (record) {
-      if (record && typeof saveServerLocalRecord === 'function' && saveServerLocalRecord(record)) {
-        if (typeof enterReplay === 'function') enterReplay(recId, 'overlay');
+      if (record && typeof enterReplayRecord === 'function') {
+        record.serverLocal = true; 
+        enterReplayRecord(record, 'overlay');
         return;
       }
-      toastS('That replay could not be saved.');
-    }).catch(function () { toastS('That replay could not be found.'); });
+      if (typeof findReplay === 'function' && findReplay(recId) && typeof enterReplay === 'function') { enterReplay(recId, 'overlay'); return; }
+      toastS('That replay could not be loaded.');
+    }).catch(function () {
+      
+      
+      if (typeof findReplay === 'function' && findReplay(recId) && typeof enterReplay === 'function') { enterReplay(recId, 'overlay'); return; }
+      toastS('That replay could not be loaded.');
+    });
   }
   var LOCAL_REPLAY_CATCHUP = false;
   function fetchLocalReplays() {
     if (LOCAL_REPLAY_CATCHUP) return;
     if (!SB() || !SB().session()) return; 
-    if (typeof missingLocalReplays !== 'function' || typeof saveServerLocalRecord !== 'function') return;
+    if (typeof registerLocalReplayStubs !== 'function') return;
     LOCAL_REPLAY_CATCHUP = true;
     SB().rpc('my_local_replays').then(function (list) {
-      var missing = missingLocalReplays(list || []).slice(0, 25); 
-      if (!missing.length) { LOCAL_REPLAY_CATCHUP = false; return; }
-      var chain = Promise.resolve(), failed = 0;
-      missing.forEach(function (w) {
-        chain = chain.then(function () {
-          return SB().rpc('local_replay', { p_rec_id: w.rec_id }).then(function (record) {
-            if (!record || !saveServerLocalRecord(record)) failed++;
-          }).catch(function () { failed++; });
-        });
-      });
-      chain.then(function () {
-        LOCAL_REPLAY_CATCHUP = false;
-        if (typeof renderFinishedGames === 'function') renderFinishedGames();
-        if (failed) toastS(failed === 1
-          ? 'One finished game\u2019s replay could not be saved \u2014 it stays on the server and will be retried.'
-          : failed + ' finished games\u2019 replays could not be saved \u2014 they stay on the server and will be retried.');
-      });
+      LOCAL_REPLAY_CATCHUP = false;
+      list = list || [];
+      if (typeof migrateReplayShelf === 'function') migrateReplayShelf(null, list);
+      registerLocalReplayStubs(list);
+      if (typeof renderFinishedGames === 'function') renderFinishedGames();
     }).catch(function () {
       LOCAL_REPLAY_CATCHUP = false;
     });
@@ -12228,7 +12273,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   global.WBW_ONLINE = { enter: enter, routeStashIfSession: routeStashIfSession, showOnline: showOnline, refreshLobby: refreshLobby, renderHomeSection: renderHomeSection, openRoom: openRoom, blitzRound: blitzRound, blitzMany: blitzMany,
     openGame: openGame, routeFromHash: routeFromHash, handleAction: handleAction, sessionActive: sessionActive,
     uploadLocalReplay: uploadLocalReplay, fetchLocalReplay: fetchLocalReplay, fetchLocalReplays: fetchLocalReplays,
-    shelveReplay: shelveReplay, fetchMissingReplays: fetchMissingReplays,
+    shelveReplay: shelveReplay, fetchMissingReplays: fetchMissingReplays, fetchOnlineReplay: fetchOnlineReplay, hasAuthSession: hasAuthSession,
     chatReady: chatReady, chatPost: chatPost, chatAttach: chatAttach, myChatPid: myChatPid,
     leaveSession: leaveSession, abandonWar: abandonWar, proposeSurrender: proposeSurrender, voteSurrender: voteSurrender, refreshSurrender: refreshSurrender, noteSignOut: noteSignOut, luckLedger: onlineLuckLedger, _closeDoorbell: function () { try { doorbellStop(); } catch (e) {   } }, _session: function () { return ONLINE_SESSION; }, turnCardClaim: turnCardClaim, turnChangeClaim: turnChangeClaim };
   global.WBW_ONLINE_ACTIVE = sessionActive;
@@ -13692,6 +13737,7 @@ function startGame(settingsOverride, boardCard = SEL_MAP_CARD) {
   catch (e) { $('settings-msg').textContent = 'The engine refused this war: ' + e.message; return; }
   LOG = [{ cls: 'big', html: `The war begins! ${S.players.length} generals, ${MAP.territories.length} territories. ${esc(dispName(S, curId(S)))} moves first.` }];
   SEL = null; LAST_TURN_PLAYER = null; TURN_CARD_FOR = null; clearMoveState();
+  PT_LAST_MOVER = null; PT_MANUAL = false; PT_STRIP_LAST = ''; if (typeof ptSetOpen === 'function') ptSetOpen(false); // MAP-FIRST: the table strip starts settled in a new war
   DEFEAT_SHOWN = new Set();
   LUCK = {}; GAME_ELIMS = {}; LUCK_FOLDED = false; DAILY_RECORDED = false;
   /* ECON (0037): a new war is a new booking identity — the save id IS the key. */
@@ -15512,6 +15558,22 @@ function renderTurnBar(myTurnHuman) {
    discipline: fog OFF -> numbers; fog ON -> "?" for others; the viewer's own row and TEAMMATES (teamSetOf) are always exact.
    Win Condition + Rank columns are intentionally OMITTED (no such label / rating system exists in the codebase). */
 let PT_LAST = ''; // Item 7: the table is always open — there is no PT_OPEN state any more
+/* MAP-FIRST (2026-12-02, Johnny's first-open feedback): on PORTRAIT PHONES
+   the table collapses to the #pt-strip one-liner so the board can be the
+   main focus. PT_OPEN is the strip's state: it auto-opens when a HUMAN
+   takes the turn (the standings moment, same beat as the turn card) and
+   settles back after a few seconds; a tap on the strip pins it (manual
+   wins over the timer until the next turn change). Desktop and landscape
+   never consult this state — Item 7 stands there, the table stays open. */
+let PT_OPEN = false, PT_MANUAL = false, PT_LAST_MOVER = null, PT_AUTO_TIMER = null, PT_STRIP_LAST = '';
+const ptPhoneStrip = () => !!(window.matchMedia && window.matchMedia('(max-width:760px) and (orientation:portrait)').matches);
+function ptSetOpen(open, manual) {
+  PT_OPEN = !!open;
+  if (manual) { PT_MANUAL = true; if (PT_AUTO_TIMER) { clearTimeout(PT_AUTO_TIMER); PT_AUTO_TIMER = null; } }
+  const wrap = $('ptable'); if (wrap) wrap.classList.toggle('pt-open', PT_OPEN);
+  const strip = $('pt-strip'); if (strip) strip.setAttribute('aria-expanded', PT_OPEN ? 'true' : 'false');
+  const chev = strip && strip.querySelector('.pt-strip-chev'); if (chev) chev.textContent = PT_OPEN ? 'TABLE ▾' : 'TABLE ▸';
+}
 /* Audit Fix #2: with fog OFF the server withholds opponents' card arrays
    but sends cardCount (redact); normalizeView fills cards=[] and the
    renderers read only the array — opponents always showed 0 cards. Prefer
@@ -15651,11 +15713,14 @@ function renderPlayerTable() {
      table itself is always open, so the rows are the whole render. Each row
      still carries its presence light, so turn order/presence survives here. */
   let rows = '<div class="pt-r pt-h"><i>#</i><i></i><b>Player</b><span>Cards</span><span>Reserves</span><span>Status</span><span></span></div>';
+  const stripLights = [], aliveShownN = S.players.filter(dispAlive).length; let moverPlate = '';
   S.players.forEach((p, i) => {
     const shownAlive = dispAlive(p);
     const known = !PASS_OPEN && (fogOff || team.has(p.id)), cur = p.id === cid && !S.winner;
     const lit = !isBotId(p.id) && shownAlive, nc = p.color === '#3A3A3A' ? '#ddd' : safeColor(p.color); // src#7: the derived colour sink
     const lt = `<i class="pt-lt${lit ? ' on' : ''}${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}" style="--c:${safeColor(p.color)}"></i>`;
+    stripLights.push(lt);
+    if (cur) moverPlate = `<b class="pt-name" style="background:${safeColor(p.color)};color:${plateTextColor(p.color)}">${esc(p.name)}</b>`;
     /* Rulings-1201 fix (v2.0.15 merge): EVERY player's name in the table is a
        PLATE — fill = the player's true colour, text black/white by the same
        plateTextColor split as the turn plaque. (Item 7 shipped the split on
@@ -15670,6 +15735,24 @@ function renderPlayerTable() {
       ? ' (' + p.cards.map(c => c === 'W' ? '★' : c).join('') + ')' : '';
     rows += `<div class="pt-r${cur ? ' cur' : ''}${shownAlive ? '' : ' dead'}"><i>${i + 1}</i>${lt}<b class="pt-name" style="background:${safeColor(p.color)};color:${plateTextColor(p.color)}">${esc(p.name)}</b><span>${known ? cardCountOf(p) + handLetters : '?'}</span><span>${known && p.reserves != null ? p.reserves : '?'}</span><span>${(!p.alive && p.surrendered) ? 'Surrendered' : shownAlive ? 'Alive' : 'Eliminated'}</span><span class="pt-clk">${cur ? esc(turnClockText()) : ''}</span></div>`;
   });
+  /* MAP-FIRST: the portrait-phone strip — the same display data in one line
+     (lights, the mover's plate, the alive count). The count is the DISPLAY
+     count (dispAlive), so fog discipline here is identical to the table's:
+     an elimination the table hides stays hidden in the strip too. */
+  const stripEl = $('pt-strip');
+  if (stripEl) {
+    if (!stripEl.dataset.wired) { stripEl.dataset.wired = '1'; stripEl.addEventListener('click', () => ptSetOpen(!PT_OPEN, true)); }
+    const stripHtml = `<span class="pt-strip-lights">${stripLights.join('')}</span>${moverPlate}<span class="pt-strip-meta">${aliveShownN} ALIVE</span><span class="pt-strip-chev">${PT_OPEN ? 'TABLE ▾' : 'TABLE ▸'}</span>`;
+    if (stripHtml !== PT_STRIP_LAST) { PT_STRIP_LAST = stripHtml; stripEl.innerHTML = stripHtml; }
+    if (cid !== PT_LAST_MOVER) {
+      PT_LAST_MOVER = cid; PT_MANUAL = false;
+      if (PT_AUTO_TIMER) { clearTimeout(PT_AUTO_TIMER); PT_AUTO_TIMER = null; }
+      if (ptPhoneStrip()) {
+        if (!isBotId(cid) && !S.winner) { ptSetOpen(true); PT_AUTO_TIMER = setTimeout(() => { if (!PT_MANUAL) ptSetOpen(false); }, 6000); }
+        else ptSetOpen(false);
+      }
+    }
+  }
   if (rows === PT_LAST) return;
   PT_LAST = rows;
   $('pt-full').innerHTML = rows;
@@ -16625,15 +16708,16 @@ function maybePassScreen(initial) {
    the finished-games shelf was LOCAL_GAME-gated, so an online war left
    nothing to watch. Tom's standing ruling (2026-12-01: "We should always
    save replays") closes that gap: every online end screen now asks the
-   online layer to shelve the war's replay from the server ledger
+   online layer to register the war's replay from the server ledger
    (WBW_ONLINE.shelveReplay), and the buttons stay hidden only until the
-   record is actually on the shelf — saveOnlineReplayRecord unhides them
-   the moment it lands. A replay button is never shown dead. */
+   war is listed — saveOnlineReplayRecord unhides them the moment the
+   index stub lands (0059: the payload itself stays on the server and
+   is fetched at WATCH time). A replay button is never shown dead. */
 let SERVER_LOCAL_REPLAY = null; // { id, gid } — this game's LOCAL replay confirmed saved on the server (item 9, migration 0040)
 /* The end screens' WATCH (items 9+10): resolve SERVER-FIRST, device-
    second — a local game whose server copy is confirmed fetches that
-   copy back (the online layer shelves it, then enters); otherwise the
-   device shelf's record plays directly. Nothing available = no entry
+   copy back and plays it from memory (0059); otherwise the device
+   shelf's record plays directly. Nothing available = no entry
    (item 10 keeps the button hidden then anyway); the defeat screen's
    mid-war case keeps its standing unlock message. */
 function openEndReplay(announce) {
@@ -16641,6 +16725,10 @@ function openEndReplay(announce) {
   if (lf && lf.gid === GAME_ID) {
     if (SERVER_LOCAL_REPLAY && SERVER_LOCAL_REPLAY.gid === GAME_ID && window.WBW_ONLINE && WBW_ONLINE.fetchLocalReplay) { WBW_ONLINE.fetchLocalReplay(lf.id); return true; }
     if (findReplay(lf.id)) { enterReplay(lf.id, 'overlay'); return true; }
+    /* Hosted model (0059): an ONLINE end screen whose war is listed as
+       an index stub — the ledger holds the record; fetch and play it. */
+    const entry = findReplayEntry(lf.id);
+    if (entry && isReplayStub(entry) && entry.online && window.WBW_ONLINE && WBW_ONLINE.fetchOnlineReplay) { WBW_ONLINE.fetchOnlineReplay(entry.gid); return true; }
   }
   if (announce) toast('Replays unlock when the war ends.');
   return false;
@@ -17169,6 +17257,7 @@ function missionSetupCommon() {
   MISSION_END_SHOWN = false; MISSION_POPUP_OPEN = null; MISSION_POPUP_QUEUE = [];
   TURN_STARTED_AT = Date.now(); VACATION = {};
   SEL = null; LAST_TURN_PLAYER = null; TURN_CARD_FOR = null; clearMoveState();
+  PT_LAST_MOVER = null; PT_MANUAL = false; PT_STRIP_LAST = ''; if (typeof ptSetOpen === 'function') ptSetOpen(false); // MAP-FIRST: the table strip starts settled in a new war
   DEFEAT_SHOWN = new Set(); LUCK = {}; GAME_ELIMS = {}; LUCK_FOLDED = false; DAILY_RECORDED = false;
   resetChatterState(false); RECAP = {}; CARDS_BADGE = false; SET_READY_NOTIFIED = false; // PORT: ENDTURN_WARN_KEY retired by the rider's end-turn rework — nothing to reset
   resetChat(true);
@@ -18689,11 +18778,10 @@ function migrateStore(k, v) {
      device's shelf yet — wars finished on another device, or before
      online replays existed. The online layer checks the sign-in itself
      and stays silent when there is no account session. */
-  if (window.WBW_ONLINE && WBW_ONLINE.fetchMissingReplays) { try { WBW_ONLINE.fetchMissingReplays(); } catch (e) {} }
-  /* Item 9 amended: the same catch-up for the account's server-side
-     LOCAL replays (migration 0040) — a bot game finished on another
-     device still lands on this shelf. */
-  if (window.WBW_ONLINE && WBW_ONLINE.fetchLocalReplays) { try { WBW_ONLINE.fetchLocalReplays(); } catch (e) {} }
+  /* Hosted replays (migration 0059): the one sync entry — pending-upload
+     flush, the one-time shelf migration, and the server-index catch-ups.
+     It checks the sign-in itself and stays silent when there is none. */
+  try { syncHostedReplays(); } catch (e) {}
     if (k === LS_PROFILE && !v.luck) v.luck = { net: 0, var: 0, battles: 0 };
     if (k === LS_DAILY && !v.days) v.days = {};
     ver = 2;
@@ -19077,6 +19165,7 @@ function renderProfile() {
     ['DICE LUCK (CAREER)', luckVal],
   ].map(([k, v]) => `<div class="record-cell"><div class="rv">${v}</div><div class="rk">${k}</div></div>`).join('');
   econPaintProfile();
+  try { syncHostedReplays(); } catch (e) {} // hosted replays (0059): YOUR RECORD open is a sync trigger
   renderFinishedGames();
   renderDailyRecord();
   $('trophy-shelf').innerHTML = PROFILE.trophies.length ? PROFILE.trophies.map(t => `
@@ -19462,27 +19551,49 @@ function lastLobbyPostTs(pid) {
    An online war's record is assembled SERVER-side from the turn ledger
    (migration 0039, game_replay) — the ledger is the source of truth, so
    the record exists for every member of the finished war, on any device,
-   whether or not they watched the war end. Shelving it here puts it in
-   the SAME LS_FINISHED list local wars use, in the same shape, so the
-   bio's FINISHED WARS — REPLAYS, the WATCH buttons, the × delete and the
-   replay player itself all work unchanged. The record id derives from
-   the game id, so shelving the same war twice (end screen + bio
-   catch-up, two devices' habits) can never duplicate the row. A failed
-   save is announced, never silent — the same toast the local path uses. */
+   whether or not they watched the war end. The record id derives from
+   the game id, so registering the same war twice (end screen + bio
+   catch-up, two devices' habits) can never duplicate the row.
+
+   ---------------- SERVER-HOSTED REPLAYS (Tom, 2026-12-02 — the
+   WarGear model; migration 0059) ----------------
+   "WarGear hosts thousands of replays. Why can't we?" The server is
+   the home, the phone is a window: for anything the server holds, the
+   device now keeps only a light INDEX entry in the SAME LS_FINISHED
+   list (a stub: id, date, name, board, winner, turns, player count —
+   a few hundred bytes against the ~90–300K a full record weighs), and
+   the payload is fetched from the server at WATCH time and played
+   from memory, never shelved. Full payloads stay on the device only
+   for replays the server does NOT hold yet: a local game whose upload
+   is still pending, and signed-out play (no account, no hosting — the
+   shelf works exactly as before there). NO CAP and no deletion rule:
+   the index can hold thousands of rows because rows are tiny. */
 const LS_DELETED_ONLINE = 'lob_deleted_online_replays_v1'; // game ids the player deleted from the shelf — the catch-up must not resurrect them
 const LS_DELETED_LOCAL = 'lob_deleted_local_replays_v1'; // item 9 amended: tombstones for server-side LOCAL replays deleted from this device's shelf
+const LS_PENDING_UPLOADS = 'lob_pending_replay_uploads_v1'; // local rec ids whose device payload still awaits a CONFIRMED server upload (0059)
 function onlineReplayId(gid) { return 'o' + gid; }
-function saveOnlineReplayRecord(payload) {
-  if (!payload || !payload.game_id || !payload.map || !Array.isArray(payload.players) || !Array.isArray(payload.actions)) return false;
-  /* STORAGE HYGIENE (2026-12-02): the board rides by reference, exactly like
-     a local record (replayMapFields) — the board is pinned once in the map
-     store instead of a fresh ~190 KB copy inside every shelved online
-     replay. findReplay hydrates the ref, so the player plays identically. */
-  const rec = Object.assign({
+function isReplayStub(e) { return !!(e && e.stub); }
+/* Any list entry — payload record or index stub — or null. */
+function findReplayEntry(id) { return lsGet(LS_FINISHED, []).find(g => g.id === id) || null; }
+function replayPlayerCount(e) { return e.players ? e.players.length : (e.playerCount || 0); }
+/* Insert-or-replace one list entry, newest first. Used for stubs (tiny,
+   a plain write) and never for payload records, whose writes go through
+   item 9's room-making writeFinishedShelf. */
+function upsertReplayEntry(entry) {
+  const games = lsGet(LS_FINISHED, []).filter(g => g.id !== entry.id);
+  games.unshift(entry);
+  games.sort((a, b) => (b.date || 0) - (a.date || 0));
+  return lsTrySet(LS_FINISHED, games);
+}
+/* The full shelf-shaped record for an online war, built from a
+   game_replay payload — PURE: it writes nothing. The WATCH fetch plays
+   the result from memory; that is the whole point of the hosted model. */
+function onlineRecordFromPayload(payload) {
+  if (!payload || !payload.game_id || !payload.map || !Array.isArray(payload.players) || !Array.isArray(payload.actions)) return null;
+  return {
     id: onlineReplayId(payload.game_id), gid: payload.game_id, online: true,
     date: Date.parse(payload.finished_at) || Date.now(),
-    mapGen: MAP_GEN, mapName: payload.map_name || 'World',
-  }, replayMapFields(payload.map), {
+    mapGen: MAP_GEN, mapName: payload.map_name || 'World', map: payload.map,
     players: payload.players.map(p => {
       let ci = COMMANDERS.findIndex(c => c.name === p.general);
       if (ci < 0) ci = COMMANDERS.findIndex(c => c.color === p.color); // same fallback the link-import path uses
@@ -19491,49 +19602,81 @@ function saveOnlineReplayRecord(payload) {
     settings: payload.settings, seed: payload.seed, actions: payload.actions,
     winnerName: payload.winner_name || '',
     turns: payload.turns || 0,
-  });
-  const games = lsGet(LS_FINISHED, []).filter(g => g.id !== rec.id);
-  games.unshift(rec);
-  games.sort((a, b) => (b.date || 0) - (a.date || 0)); // newest first, like the local shelf
-  if (!writeFinishedShelf(games)) { toast('This replay could not be saved — device storage is full. Delete an old replay from YOUR RECORD to make room.'); return false; }
-  LAST_FINISHED = { id: rec.id, gid: GAME_ID };
+  };
+}
+/* The index stub for an online war, from whichever metadata source is
+   at hand (a game_replay payload at the end screen, or a my_finished_wars
+   row in the catch-up — the two carry the same facts in different dress). */
+function onlineStubFrom(payload, meta) {
+  if (meta) return { id: onlineReplayId(meta.game_id), stub: true, hosted: true, online: true, gid: meta.game_id,
+    date: Date.parse(meta.finished_at) || Date.now(), name: meta.name || '',
+    mapName: (MAP_CARDS.find(c => c.id === meta.map_id) || {}).name || 'World',
+    winnerName: meta.winner_name || '', turns: meta.turns || 0, playerCount: meta.players || 0 };
+  return { id: onlineReplayId(payload.game_id), stub: true, hosted: true, online: true, gid: payload.game_id,
+    date: Date.parse(payload.finished_at) || Date.now(), name: payload.name || '',
+    mapName: payload.map_name || 'World', winnerName: payload.winner_name || '',
+    turns: payload.turns || 0, playerCount: (payload.players || []).length };
+}
+/* The end screen's registration (online.js's shelveReplay fetched the
+   war's record to prove it exists server-side): keep ONLY the index
+   stub. The payload is deliberately discarded — the ledger holds it,
+   and WATCH fetches it back on demand. */
+function saveOnlineReplayRecord(payload) {
+  if (!payload || !payload.game_id || !Array.isArray(payload.players)) return false;
+  if (!upsertReplayEntry(onlineStubFrom(payload, null))) { toast('This replay could not be saved — device storage is full. Delete an old replay from YOUR RECORD to make room.'); return false; }
+  LAST_FINISHED = { id: onlineReplayId(payload.game_id), gid: GAME_ID };
   ungateReplayButtons();
   return true;
 }
-/* The war's record is already on this device's shelf (shelved at the end
-   screen, or fetched by an earlier catch-up): just point the end screens
-   at it. Returns false when the shelf has no such record. */
+/* The index stubs for finished online wars this device has not listed
+   yet — the catch-up's registration half (it used to download and
+   shelve every payload; the hosted model lists them instead). */
+function registerOnlineReplayStubs(list) {
+  const gone = new Set(lsGet(LS_DELETED_ONLINE, []));
+  let added = 0;
+  for (const w of (list || [])) {
+    if (!w || !w.game_id || gone.has(w.game_id) || findReplayEntry(onlineReplayId(w.game_id))) continue;
+    if (upsertReplayEntry(onlineStubFrom(null, w))) added++;
+  }
+  return added;
+}
+/* The war is already listed on this device (stub or payload): just
+   point the end screens at it. Returns false when it is not listed. */
 function noteOnlineReplayLocal(gid) {
-  const rec = findReplay(onlineReplayId(gid));
+  const rec = findReplayEntry(onlineReplayId(gid));
   if (!rec) return false;
   LAST_FINISHED = { id: rec.id, gid: GAME_ID };
   ungateReplayButtons();
   return true;
 }
-/* Item 9 amended: shelve a LOCAL game's record fetched back from the
-   server (migration 0040) — the WATCH-the-replay fetch and the YOUR
-   RECORD catch-up both land here. The record keeps the shelf shape; the
-   serverLocal stamp is what renderFinishedGames/delete use to tell it
-   apart from a device-born record. The write is item 9's self-managing
-   one: it makes its own room. Returns true only when the record is
-   actually on the shelf. */
-function saveServerLocalRecord(record) {
-  if (!record || !record.id || !Array.isArray(record.actions)) return false;
-  record.serverLocal = true;
-  const games = lsGet(LS_FINISHED, []).filter(g => g.id !== record.id);
-  games.unshift(record);
-  games.sort((a, b) => (b.date || 0) - (a.date || 0));
-  return writeFinishedShelf(games);
+/* The index stub for a LOCAL game's replay the server holds — built
+   from the device record itself (at upload confirmation) or from a
+   my_local_replays metadata row (in the catch-up). serverLocal is what
+   renderFinishedGames/delete use to tell it apart from a device-born
+   record: deleting one tombstones its rec id, as before. */
+function localStubFromRecord(rec) {
+  return { id: rec.id, stub: true, hosted: true, serverLocal: true,
+    date: rec.date || Date.now(), name: rec.name || '', mapName: rec.mapName || 'World',
+    winnerName: rec.winnerName || '', turns: rec.turns || 0, playerCount: (rec.players || []).length };
 }
-/* The YOUR RECORD catch-up diff for server-side LOCAL replays — the
-   online layer asks, this answers: which of the account's local-replay
-   rows are not on this device's shelf (and were not deleted from it —
-   the tombstone keeps a deleted replay deleted, same rule as online). */
-function missingLocalReplays(list) {
-  const have = new Set(lsGet(LS_FINISHED, []).map(g => g.id));
+function localStubFromMeta(w) {
+  return { id: w.rec_id, stub: true, hosted: true, serverLocal: true,
+    date: w.date || Date.now(), name: w.name || '', mapName: w.map_name || 'World',
+    winnerName: w.winner_name || '', turns: w.turns || 0, playerCount: w.players || 0 };
+}
+/* The index stubs for the account's server-side LOCAL replays this
+   device has not listed yet — the catch-up's registration half (it
+   used to download and shelve every payload). */
+function registerLocalReplayStubs(list) {
   const gone = new Set(lsGet(LS_DELETED_LOCAL, []));
-  return (list || []).filter(w => w && w.rec_id && !have.has(w.rec_id) && !gone.has(w.rec_id));
+  let added = 0;
+  for (const w of (list || [])) {
+    if (!w || !w.rec_id || gone.has(w.rec_id) || findReplayEntry(w.rec_id)) continue;
+    if (upsertReplayEntry(localStubFromMeta(w))) added++;
+  }
+  return added;
 }
+
 /* gateEndScreenButtons hides the replay buttons on online end screens;
    once the record is on the shelf they are live controls again, so show
    the one belonging to whichever end screen is up. */
@@ -19546,28 +19689,117 @@ function ungateReplayButtons() {
    lives on the server (migration 0040) — the online layer uploads it at
    game end when signed in and reports back here. On success the server
    copy is confirmed: the end screen's WATCH is live even when the device
-   shelf refused the record (the shelf is a cache / offline backstop). */
+   shelf refused the record. Hosted model (0059): confirmation is also
+   the moment the device payload retires — the pending queue clears and
+   the list entry becomes an index stub, so a confirmed replay costs
+   the device a few hundred bytes from then on. WATCH fetches the
+   server copy back; SERVER_LOCAL_REPLAY above is what routes the end
+   screen's button to that fetch. */
 function noteLocalReplayServer(recId) {
   SERVER_LOCAL_REPLAY = { id: recId, gid: GAME_ID };
   if (!LAST_FINISHED || LAST_FINISHED.gid !== GAME_ID) LAST_FINISHED = { id: recId, gid: GAME_ID };
   ungateReplayButtons();
+  clearPendingUpload(recId);
+  const entry = findReplayEntry(recId);
+  if (entry && !isReplayStub(entry)) upsertReplayEntry(localStubFromRecord(entry));
 }
-/* The upload failed too. If the device copy landed, the replay is safe
-   and there is nothing to announce; if neither copy exists, THAT is the
-   failure the player must hear about — the out-of-space banner, the same
-   notice the device path raises (saveFinishedGame defers to here when an
-   upload was attempted, so the banner only ever follows a real loss). */
+/* The upload failed. The device payload stays exactly where it is and
+   the rec id joins the pending queue — the next sign-in retries it, so
+   the replay is never lost silently. If the device copy ALSO missed,
+   THAT is the failure the player must hear about — the out-of-space
+   banner, the same notice the device path raises (saveFinishedGame
+   defers to here when an upload was attempted, so the banner only ever
+   follows a real loss). */
 function noteLocalReplayServerFailed(recId) {
+  markPendingUpload(recId);
   if (findReplay(recId)) return;
   storageFull();
 }
-/* The bio catch-up diff: of the caller's finished online wars (migration
-   0039, my_finished_wars), the ones this device's shelf is missing and
-   the player has not deleted. */
-function missingOnlineReplays(list) {
-  const have = new Set(lsGet(LS_FINISHED, []).map(g => g.id));
-  const gone = new Set(lsGet(LS_DELETED_ONLINE, []));
-  return (list || []).filter(w => w && w.game_id && !have.has(onlineReplayId(w.game_id)) && !gone.has(w.game_id));
+/* The pending-upload queue (0059): rec ids only — the payload itself
+   stays in LS_FINISHED until its upload is confirmed. An entry whose
+   payload is gone (the shelf write itself failed at game end) is
+   dropped by the flush: there is nothing left to send, and that loss
+   was already announced at the time by the banner. */
+function markPendingUpload(id) {
+  const p = lsGet(LS_PENDING_UPLOADS, []);
+  if (!p.includes(id)) { p.push(id); lsSet(LS_PENDING_UPLOADS, p); }
+}
+function clearPendingUpload(id) {
+  const p = lsGet(LS_PENDING_UPLOADS, []);
+  if (p.includes(id)) lsSet(LS_PENDING_UPLOADS, p.filter(x => x !== id));
+}
+/* Retry every queued upload. Runs from the hosted sync whenever a
+   session is live — the "next sign-in" the design promises. A lost
+   session mid-flush stops the round; the queue keeps the rest. */
+function flushPendingReplayUploads() {
+  const pend = lsGet(LS_PENDING_UPLOADS, []);
+  for (const id of pend.slice()) {
+    const rec = findReplay(id); // payload entries only — a stub is already hosted
+    if (!rec) { clearPendingUpload(id); continue; }
+    if (!tryUploadLocalReplay(rec)) break;
+  }
+}
+
+/* ---------------- the one-time shelf migration (0059) ----------------
+   A device that shelved payloads under the old model converts, once,
+   on its first signed-in sync under this build:
+   - ONLINE payloads: the turn ledger holds every one by construction,
+     so each is confirmed against my_finished_wars and becomes a stub.
+     (A payload whose game is somehow absent from the caller's finished
+     wars is left untouched — nothing is dropped unverified.)
+   - LOCAL payloads: any the server does not hold joins the pending
+     queue; its flush uploads it, and confirmation converts it to a
+     stub. Payloads already server-held convert on the spot.
+   Tombstoned entries (deleted by the player) are never resurrected
+   and never uploaded — the migration skips them entirely. Signed out,
+   nothing runs: no account, no hosting, the shelf stays as it was. */
+let SHELF_MIGRATION_RAN = false;
+const HOSTED_LISTS = { online: null, local: null }; // last server lists seen — the two catch-ups fetch independently
+function migrateReplayShelf(onlineList, localList) {
+  if (Array.isArray(onlineList)) HOSTED_LISTS.online = onlineList;
+  if (Array.isArray(localList)) HOSTED_LISTS.local = localList;
+  if (SHELF_MIGRATION_RAN) return;
+  const shelf = lsGet(LS_FINISHED, []);
+  if (!shelf.some(e => !isReplayStub(e))) { SHELF_MIGRATION_RAN = true; return; }
+  if (!Array.isArray(HOSTED_LISTS.online) || !Array.isArray(HOSTED_LISTS.local)) return; // server truth not fully in hand yet — retry next sync
+  onlineList = HOSTED_LISTS.online; localList = HOSTED_LISTS.local;
+  SHELF_MIGRATION_RAN = true;
+  const onlineHeld = new Set(onlineList.map(w => w.game_id));
+  const localHeld = new Set(localList.map(w => w.rec_id));
+  const goneOnline = new Set(lsGet(LS_DELETED_ONLINE, []));
+  const goneLocal = new Set(lsGet(LS_DELETED_LOCAL, []));
+  let changed = false;
+  for (let i = 0; i < shelf.length; i++) {
+    const e = shelf[i];
+    if (isReplayStub(e)) continue;
+    if (e.online && e.gid) {
+      if (goneOnline.has(e.gid)) continue;
+      if (onlineHeld.has(e.gid)) { shelf[i] = onlineStubFrom(null, onlineList.find(w => w.game_id === e.gid)); changed = true; }
+    } else if (!e.online) {
+      if (goneLocal.has(e.id)) continue;
+      if (localHeld.has(e.id)) { shelf[i] = localStubFromRecord(e); changed = true; }
+      else markPendingUpload(e.id);
+    }
+  }
+  if (changed) { shelf.sort((a, b) => (b.date || 0) - (a.date || 0)); lsTrySet(LS_FINISHED, shelf); }
+  flushPendingReplayUploads();
+}
+/* ---------------- the hosted sync (0059) ----------------
+   One entry point for everything server-hosted replays need, called
+   when YOUR RECORD opens and when the profile store migrates — both
+   are moments a session may have just appeared. Signed out it does
+   nothing at all. Order matters: the flush first (this device's own
+   finished wars reach the server), then the online layer's two list
+   calls feed the shelf migration and the index catch-ups. */
+function syncHostedReplays() {
+  if (!window.WBW_ONLINE) return;
+  /* The gate is the ACCOUNT session (signed in) — not an online game
+     session: YOUR RECORD is browsed with no war open. The online
+     layer's own calls re-check the session and stay silent without one. */
+  if (WBW_ONLINE.hasAuthSession && !WBW_ONLINE.hasAuthSession()) return;
+  flushPendingReplayUploads();
+  if (WBW_ONLINE.fetchMissingReplays) { try { WBW_ONLINE.fetchMissingReplays(); } catch (e) {} }
+  if (WBW_ONLINE.fetchLocalReplays) { try { WBW_ONLINE.fetchLocalReplays(); } catch (e) {} }
 }
 function botChatter(kind, targetPid) {
   /* STRIP S2 (Tom, 2026-12-01): canned bot chatter is DISABLED. The delivery
@@ -19825,7 +20057,10 @@ const LINKED_CAP = 5;
 function lsTrySet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); scheduleBundleSync(); return true; } catch (e) { return false; } }
 function replayMapFields(map) { const ref = mapRefFor(map, MAP_GEN); return ref ? { mapRef: ref } : { map }; } // #28 F8
 function findReplay(id) {
-  const rec = lsGet(LS_FINISHED, []).find(g => g.id === id) || lsGet(LS_LINKED, []).find(g => g.id === id) || null;
+  /* Hosted model (0059): index stubs are list rows, not records — a
+     stub is never a playable payload, so it can never answer here.
+     WATCH on a stub fetches the real record from the server instead. */
+  const rec = lsGet(LS_FINISHED, []).find(g => g.id === id && !isReplayStub(g)) || lsGet(LS_LINKED, []).find(g => g.id === id) || null;
   if (rec) hydrateMapRef(rec, rec); // #28 F8: a referenced board is filled in; shared links then carry it whole
   return rec;
 }
@@ -19890,7 +20125,7 @@ function saveFinishedGame() {
   const recId = (FINISHED_REC_FOR && FINISHED_REC_FOR.gid === GAME_ID) ? FINISHED_REC_FOR.id : 'g' + Date.now().toString(36);
   FINISHED_REC_FOR = { id: recId, gid: GAME_ID };
   const rec = Object.assign({
-    id: recId, date: Date.now(), mapGen: MAP_GEN,
+    id: recId, date: Date.now(), mapGen: MAP_GEN, name: GAME_NAME || '',
     mapName: MAP ? mapDisplayName() : 'World' }, replayMapFields(S.map), {
     players: GAME_PLAYERS_SNAP.map(p => ({ id: p.id, name: p.name, color: p.color, commanderIdx: p.commanderIdx, isBot: p.isBot })),
     settings: JSON.parse(JSON.stringify(S.settings)), seed: GAME_SEED,
@@ -19901,6 +20136,12 @@ function saveFinishedGame() {
   const shelf = games.filter(g => g.id !== recId);
   shelf.unshift(rec);
   const attempted = tryUploadLocalReplay(rec);
+  /* Hosted model (0059): no attempt means no session — the record joins
+     the pending queue now, so the first later sign-in uploads it and the
+     device copy retires to an index stub. (An attempted upload reports
+     its own outcome: noteLocalReplayServer clears the queue entry,
+     noteLocalReplayServerFailed queues it.) */
+  if (!attempted) markPendingUpload(recId);
   if (writeFinishedShelf(shelf)) {
     LAST_FINISHED = { id: recId, gid: GAME_ID };
     REPLAY_SAVED = true; // v2.0.16 F3 port: REPLAY_SAVED only on success
@@ -19922,12 +20163,12 @@ function renderFinishedGames() {
     <div class="claim-row">
       <span class="tag draft">REPLAY</span>
       <span class="cname-l">${esc(recordMapName(g))}</span>
-      <span style="color:var(--cream-dim);font-size:12px">${new Date(g.date).toLocaleDateString()} · ${num((g.players || []).length)} generals · ${num(g.turns)} turns · won by ${esc(g.winnerName)}</span>
+      <span style="color:var(--cream-dim);font-size:12px">${new Date(g.date).toLocaleDateString()} · ${num(replayPlayerCount(g))} generals · ${num(g.turns)} turns · won by ${esc(g.winnerName)}</span>
       <span class="sp"></span>
       <button class="gold-btn" data-watch="${esc(g.id)}">${ICON_PLAY} WATCH</button>
       <button class="ghost-btn" data-delreplay="${esc(g.id)}">${ICON_X}</button>
     </div>`).join('') : '<div style="color:var(--cream-dim);font-size:13px">No finished wars yet. When a war ends, its replay is saved here.</div>';
-  box.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => enterReplay(b.dataset.watch)));
+  box.querySelectorAll('[data-watch]').forEach(b => b.addEventListener('click', () => watchReplay(b.dataset.watch)));
   box.querySelectorAll('[data-delreplay]').forEach(b => b.addEventListener('click', () => {
     const shelf = lsGet(LS_FINISHED, []);
     const rec = shelf.find(g => g.id === b.dataset.delreplay);
@@ -19939,6 +20180,24 @@ function renderFinishedGames() {
     lsSet(LS_FINISHED, shelf.filter(g => g.id !== b.dataset.delreplay));
     renderFinishedGames();
   }));
+}
+
+/* WATCH, from the finished-wars list (0059): a device payload plays
+   directly, as always. An index stub has no payload on this device —
+   the online layer fetches the record from the server and plays it
+   from memory. A stub with no session to fetch through (the account
+   signed out after the index was written) says so plainly. */
+function watchReplay(id) {
+  const entry = findReplayEntry(id);
+  if (entry && isReplayStub(entry)) {
+    /* The fetch functions own the session check and its message (and
+       the device-payload fallback); here we only route by kind. */
+    if (window.WBW_ONLINE && entry.online && WBW_ONLINE.fetchOnlineReplay) { WBW_ONLINE.fetchOnlineReplay(entry.gid); return; }
+    if (window.WBW_ONLINE && entry.serverLocal && WBW_ONLINE.fetchLocalReplay) { WBW_ONLINE.fetchLocalReplay(id); return; }
+    toast('That replay lives on the server — sign in to watch it.');
+    return;
+  }
+  enterReplay(id, 'profile');
 }
 
 /* ---------------- replay playback ---------------- */
@@ -19954,6 +20213,13 @@ function replayBuild(upto) {
 }
 function enterReplay(id, origin) {
   const rec = findReplay(id);
+  if (!rec) { toast('That replay could not be found.'); return; }
+  enterReplayRecord(rec, origin);
+}
+/* Play a record that is already in hand — a device payload, or one the
+   online layer just fetched from the server (0059: fetched records are
+   played from memory and are NOT shelved on this device). */
+function enterReplayRecord(rec, origin) {
   if (!rec) { toast('That replay could not be found.'); return; }
   if (artRecordStale(rec.map, rec.mapGen)) { toast('This replay is from the previous board and cannot be shown on the new one.'); return; }
   LIVE_CTX = { S, PLAYER_META, LOG, MAP, MODE, CUR_MAP_ID };
