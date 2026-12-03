@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261203T131443Z-7606f8e3 -->
-<script>window.__WBW_BUILD="wbw-20261203T131443Z-7606f8e3";</script>
+<!-- WBW_BUILD wbw-20261203T134524Z-d348bdf0 -->
+<script>window.__WBW_BUILD="wbw-20261203T134524Z-d348bdf0";</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://qhcsnngvsdhaesrixaro.supabase.co wss://qhcsnngvsdhaesrixaro.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta charset="UTF-8">
@@ -10059,7 +10059,7 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
     }).catch(function (e) { if (gen !== bodyGen) return; if (!cachedList.length) setBody('<p>Could not load your games: ' + escS(e.message) + '</p>'); });
   }
    
-  var HOME_MAP_NAMES = { crusade: 'Colossal Crusade', warfare: 'Warfare', vikingr: 'VIKINGS', 'map-1v1-a': 'Pocket World A', 'map-1v1-b': 'Pocket World B' };
+  var HOME_MAP_NAMES = { crusade: 'Colossal Crusade', warfare: 'Warfare', vikingr: 'VIKINGS', 'classic-risk': 'Classic Risk', 'map-1v1-a': 'Pocket World A', 'map-1v1-b': 'Pocket World B' };
   /* HOME-TIGHT: the mover's clock on each online row, HH:MM:SS left (WarGear-style), ticked once a second while HOME shows. */
   function homeDeadlineHMS(dl) { var ms = Math.max(0, dl - Date.now()), t = Math.floor(ms / 1000);
     var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec; }
@@ -10070,11 +10070,13 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
   var ONLINE_MAPS = [
     { id: 'crusade', version: 3 },
     { id: 'warfare', version: 1 },
-    { id: 'vikingr', version: 2 }
+    { id: 'vikingr', version: 2 },
+    { id: 'classic-risk', version: 1 }
   ];
   function onlineMapById(id) { for (var i = 0; i < ONLINE_MAPS.length; i++) if (ONLINE_MAPS[i].id === id) return ONLINE_MAPS[i]; return ONLINE_MAPS[0]; }
    
   function presetFogFor(mapId) {
+    if (mapId === 'classic-risk') return 'none';
     if (mapId === 'warfare' || mapId === 'vikingr') {
       try { var p = (typeof PRESETS !== 'undefined' && PRESETS[mapId] && PRESETS[mapId].s) || null; if (p && p.fog) return p.fog; } catch (e) {}
       return 'none';
@@ -10086,6 +10088,16 @@ style="width:100%;margin-top:8px;background:#171106;color:var(--cream);border:2p
    
   var VIKINGR_DECK_PER_SUIT = 18;
   function onlineSettingsFor(mapId, fog) {
+    if (mapId === 'classic-risk') {
+      var cbase = null;
+      try { cbase = (typeof PRESETS !== 'undefined' && PRESETS.classic && PRESETS.classic.s) || null; } catch (e) {}
+      var cs = {};
+      if (cbase) { for (var ck in cbase) cs[ck] = cbase[ck]; }
+      else { cs = { history: false, cardValues: [4, 6, 8, 10, 12, 15, 20, 25, 30, 35, 40], handLimit: 5, cardCapture: true, reserveCapture: false, elimBonus: 0, maxReserves: null, incomeDivisor: 3, incomeMin: 3, fortifyCount: 1, fortifyType: 'bordered', backToAttack: true }; }
+      if (Array.isArray(cs.cardValues)) cs.cardValues = cs.cardValues.slice();
+      cs.fog = fog;
+      return cs;
+    }
     if (mapId !== 'warfare' && mapId !== 'vikingr') return { fog: fog };
     var base = null;
     try { base = (typeof PRESETS !== 'undefined' && PRESETS[mapId] && PRESETS[mapId].s) || null; } catch (e) {}
