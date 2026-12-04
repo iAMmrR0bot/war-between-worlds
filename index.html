@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- WBW_BUILD wbw-20261204T190628Z-81c26b15 -->
-<script>window.__WBW_BUILD="wbw-20261204T190628Z-81c26b15";</script>
+<!-- WBW_BUILD wbw-20261204T183134Z-ca9af26c -->
+<script>window.__WBW_BUILD="wbw-20261204T183134Z-ca9af26c";</script>
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://qhcsnngvsdhaesrixaro.supabase.co wss://qhcsnngvsdhaesrixaro.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
 <meta charset="UTF-8">
@@ -1295,41 +1295,6 @@ padding:1px 7px 1px 5px; font-family:var(--font-body); font-size:12.5px; font-we
 #home-online .hr-name > .row-chat{position:absolute; top:-7px; left:-5px; z-index:2; padding:0 5px 0 4px; line-height:15px;
 font-size:10.5px; border:1.5px solid #120b04;}
 #home-online .hr-name > .row-chat svg{width:11px; height:11px;}
-@media (max-width:760px) and (orientation:portrait){
-.tseg, #tbar-phases .tseg{min-height:32px; padding-top:2px; padding-bottom:2px;}
-#tbar-cards{min-height:32px; padding-top:2px; padding-bottom:2px;}
-#tbar-phases .tseg{padding-left:1px; padding-right:1px; letter-spacing:0;}
-#tbar-cards{padding-left:4px; padding-right:4px; letter-spacing:0;}
-#turn-bar{column-gap:3px;}
-#tbar-draft{display:contents;}
-#tbar-placed, #tbar-inc-wrap{order:5; align-self:center;}
-#tbar-inc{padding-top:1px; padding-bottom:1px;}
-#tbar-row2 > span:not([id]){display:none;}
-#turn-bar:has(#tbar-apply:not(.hidden)) #tbar-row2 > span:not([id]){display:block; order:6; flex:0 0 100% !important; height:0;}
-#tbar-undos{order:7; margin-left:auto; gap:4px;}
-#tbar-apply{order:7;}
-#tbar-apply, #tbar-remove, #tbar-undo-prev{padding:2px 8px; min-height:28px;}
-#turn-bar:has(#tbar-placed:not(:empty)):not(.fill-max) #cardsline-text{flex-wrap:wrap; justify-content:flex-end; align-content:center; row-gap:0;}
-.board-tools{gap:2px; padding:3px 4px;}
-.board-tools .ghost-btn{min-height:40px; padding:2px 4px;}
-#btn-zoom-out, #btn-zoom-in{min-width:36px; min-height:40px; padding:2px 0;}
-#btn-zoom-full, #btn-myland, #btn-bonusview{padding-left:3px; padding-right:3px;}
-#btn-zoom-reset{font-size:11px; padding-left:3px; padding-right:3px; letter-spacing:.02em;}
-#turn-plaque{max-width:none; padding:3px 4px;}
-#turn-plaque-name{letter-spacing:.02em;}
-}
-@media (max-width:760px) and (orientation:portrait){
-#tab-row{flex:0 1 auto; min-width:0;}
-#tab-row .hd-tab{flex:0 1 auto; width:44px; min-width:0; height:34px; min-height:34px; padding:1px 0 0;}
-#game-head #btn-home, body.hand-held #game-screen.flow #game-head #btn-home{position:relative; height:34px; min-height:34px; padding-top:0; padding-bottom:0;}
-#tab-row .hd-tab::before, #game-head #btn-home::before{content:""; position:absolute; left:-1px; right:-1px; top:0; bottom:-5px;}
-}
-@media (max-width:760px) and (orientation:portrait){
-body:has(#game-screen.flow:not(.hidden)) header.top{padding-top:2px; padding-bottom:2px;}
-#game-screen.flow{padding-top:0;}
-#game-screen.flow #game-head{margin-bottom:0;}
-#game-screen.flow #turn-bar{padding-top:1px; padding-bottom:1px; margin-bottom:0;}
-}
 </style>
 <style>
 /* ---------------- RULES BIBLE (build-prep) ---------------- */
@@ -12933,7 +12898,7 @@ return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
 function fittedView() { return VIEW_MODE === 'contain' ? containView(BASE_VB) : VIEW_MODE === 'fill' ? fillView(BASE_VB) : coverView(BASE_VB); }
 function defaultView() { VIEW_FITTED = true; return fittedView(); }
 let FILL_FOCUS = null;
-function defaultViewMode() { return (typeof MISSION_ACTIVE !== 'undefined' && MISSION_ACTIVE) ? 'contain' : (flowOn() ? 'fill' : 'contain'); }
+function defaultViewMode() { return 'contain'; }
 function boardObstruction() {
 const svg = $('board'), bt = document.querySelector('.board-tools'); if (!svg || !bt) return 0;
 if (getComputedStyle(bt).position !== 'absolute') return 0;
@@ -13108,10 +13073,8 @@ function fillMaxRect() {
 const svg = $('board'); if (!svg) return null;
 const hid = [], hide = e => { if (e && getComputedStyle(e).display !== 'none') { hid.push([e, e.style.getPropertyValue('display'), e.style.getPropertyPriority('display')]); e.style.setProperty('display', 'none', 'important'); } };
 hide($('tbar-row2')); hide($('toast'));
-const tb = $('turn-bar'); if (tb) tb.classList.add('fill-max');
 const st = $('pt-strip'); if (st && getComputedStyle(st).display !== 'none') hide($('pt-full'));
 const r = svg.getBoundingClientRect(), out = { top: landTop(r), h: r.height, w: r.width };
-if (tb) tb.classList.remove('fill-max');
 hid.forEach(([e, v, p]) => { if (v) e.style.setProperty('display', v, p); else e.style.removeProperty('display'); });
 return out.w > 10 && out.h > 10 ? out : null;
 }
@@ -13371,7 +13334,7 @@ if (LAST_HUMAN_VIEWER && S.players.some(p => p.id === LAST_HUMAN_VIEWER)) return
 const anyHuman = S.players.find(p => !isBotId(p.id));
 return anyHuman ? anyHuman.id : cur;
 }
-const PAINTED_WASH_OPACITY = { /* WASH_CHIP_ONLY: number = owner wash at that opacity (FILL, as WarGear); 'chip' = no owner wash, colour on the chips only (WarGear chip-only). micromission 'chip' is pending Tom's confirmation. */ crusade: 'chip', newjersey: 'chip', torus: 0.62, themaze: 0.62, antastic: 0.62, astrowar2210: 0.62, eurowar: 0.62, civilwar: 0.62, micromission: 'chip', invention: 'chip', 'invention-barbarians': 'chip', 'invention-duel': 'chip', roses: 0.62, roses3p: 0.62, roses4p: 0.62, roses5p: 0.62, roses6p: 0.62, roses8p: 0.62 };
+const PAINTED_WASH_OPACITY = { crusade: 0.62, newjersey: 0.62, torus: 0.62, themaze: 0.62, antastic: 0.62, astrowar2210: 0.62, eurowar: 0.62, civilwar: 0.62, micromission: 0.62, invention: 0.62, 'invention-barbarians': 0.62, 'invention-duel': 0.62, roses: 0.62, roses3p: 0.62, roses4p: 0.62, roses5p: 0.62, roses6p: 0.62, roses8p: 0.62 };
 function paintedWashOpacity() { const v = PAINTED_WASH_OPACITY[CUR_MAP_ID]; return (typeof v === 'number') ? v : undefined; }
 function renderBoard() {
 if (!VIEW) return;
@@ -13898,7 +13861,8 @@ if (cid !== PT_LAST_MOVER) {
 PT_LAST_MOVER = cid; PT_MANUAL = false;
 if (PT_AUTO_TIMER) { clearTimeout(PT_AUTO_TIMER); PT_AUTO_TIMER = null; }
 if (ptPhoneStrip()) {
-if (isBotId(cid) || S.winner) ptSetOpen(false);
+if (!isBotId(cid) && !S.winner) { ptSetOpen(true); PT_AUTO_TIMER = setTimeout(() => { if (!PT_MANUAL) ptSetOpen(false); }, 6000); }
+else ptSetOpen(false);
 }
 }
 }
@@ -14134,13 +14098,7 @@ let x = (p.x - vb.x) / vb.w * r.width + (r.left - rr.left), y = (p.y - vb.y) / v
 if (pl) { x = pl.x + (r.left - rr.left); y = pl.y + (r.top - rr.top); } }
 el.style.visibility = 'hidden'; el.classList.remove('hidden');
 const w = el.offsetWidth || 300, h = el.offsetHeight || 150;
-let maxR = rr.width;
-if (!flowOn()) {
-const bp = $('board-panel'), dr = $('drawer');
-if (bp) { const br = bp.getBoundingClientRect(); if (br.width > 40) maxR = Math.min(maxR, br.right - rr.left); }
-if (dr && DRAWER_OPEN) { const d = dr.getBoundingClientRect(); if (d.width > 0 && d.left > rr.left + w) maxR = Math.min(maxR, d.left - rr.left); }
-}
-const left = Math.min(Math.max(6, x - w / 2), Math.max(6, maxR - w - 6));
+const left = Math.min(Math.max(6, x - w / 2), Math.max(6, rr.width - w - 6));
 let top = y - h - 16;
 if (top < 4) top = y + 22;
 if (top + h > rr.height - 4) top = Math.max(4, rr.height - h - 4);
