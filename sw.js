@@ -12,7 +12,7 @@ self.addEventListener('push', function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   var gid = typeof d.game_id === 'string' && GID.test(d.game_id) ? d.game_id.toLowerCase() : null;
   e.waitUntil(self.registration.showNotification(str(d.title, 60, 'YOUR TURN'), {
-    body: str(d.body, 120, ''),                                   // the server's "General, it is your turn in <war>." (no fallback copy)
+    body: str(d.body, 120, 'General, you are being called to battle.'), // server: "General, it is your turn in <war>."; fallback: Tom 12-05
     tag: gid ? 'wbw-turn-' + gid : 'wbw-turn',                    // one alert per war: a newer one replaces it
     renotify: true,
     icon: 'icons/wbw-192.png',
