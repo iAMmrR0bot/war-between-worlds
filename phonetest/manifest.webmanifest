@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "WAR BETWEEN WORLDS",
+  "short_name": "WAR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0d1d",
+  "theme_color": "#0a0d1d",
+  "icons": [
+    {
+      "src": "icons/wbw-192.png?v=94",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/wbw-512.png?v=94",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
