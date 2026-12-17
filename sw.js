@@ -1,29 +1,69 @@
 /* WAR BETWEEN WORLDS — workspace update for turn, finish, Fellow Soldier, online Arcade, online Belt and forum mention alerts.
-   No fetch handler or cache. Invite clicks open the authenticated inbox. */
+   No fetch handler or cache. Invite clicks open the authenticated inbox.
+   RELEASEPUSHHARDEN1 (worker wbw-sw-20261217-2): release routing is fail-closed.
+   An arcade_release payload for a cabinet this worker does not know renders a
+   neutral Arcade notice (never a turn alert, never the wbw-turn tag) and its
+   tap goes to that cabinet, never Home; an unparseable release payload is
+   dropped. Cabinet focus matching is alias-aware (/index.html and trailing
+   slash name the same document), so a tap never opens a duplicate tab. The
+   worker answers wbw-ping with its version + known releases so the client can
+   report a positive active-worker capability for release-push eligibility. */
 'use strict';
+var SW_VERSION = 'wbw-sw-20261217-2';
 var GID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+/* Releases this worker can render and route. Copy is Tom's verbatim text. */
+var RELEASES = {
+  'groovin-glute': {
+    body: 'Get your dancing shoes on generals, “Groovin’ Glute” has arrived - CLICK TO PLAY!',
+    tag: 'wbw-release-groovin-glute'
+  },
+  'astroknight': {
+    body: 'Click here to begin restoring the galaxy. Astroknight is waiting.',
+    tag: 'wbw-release-astroknight'
+  }
+};
 /* text only: showNotification renders title/body as plain text (no HTML). Clip by code point so a surrogate pair (emoji) is
    never split; the server already keeps the body within 120, so this only bites a malformed payload. */
 function str(v, n, dflt) { return typeof v === 'string' && v ? Array.from(v).slice(0, n).join('') : dflt; }
+
+self.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d && (d.type === 'wbw-ping' || d.type === 'wbw-worker-info')) {
+    var info = {
+      type: 'wbw-worker-info',
+      version: SW_VERSION,
+      releases: Object.keys(RELEASES),
+      features: ['release-routing-v2', 'alias-focus', 'worker-capability']
+    };
+    if (e.ports && e.ports[0]) e.ports[0].postMessage(info);
+    else if (e.source) e.source.postMessage(info);
+  }
+});
 
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   if (!d || typeof d !== 'object') d = {};
-  if (d.kind === 'arcade_release' && d.cabinet === 'groovin-glute') {
-    e.waitUntil(self.registration.showNotification('WAR BETWEEN WORLDS', {
-      body: 'Get your dancing shoes on generals, “Groovin’ Glute” has arrived - CLICK TO PLAY!',
-      tag: 'wbw-release-groovin-glute', renotify: false, icon: 'icons/wbw-192.png',
-      data: { kind: 'arcade_release', cabinet: 'groovin-glute' }
-    }));
-    return;
-  }
-  if (d.kind === 'arcade_release' && d.cabinet === 'astroknight') {
-    e.waitUntil(self.registration.showNotification('WAR BETWEEN WORLDS', {
-      body: 'Click here to begin restoring the galaxy. Astroknight is waiting.',
-      tag: 'wbw-release-astroknight', renotify: false, icon: 'icons/wbw-192.png',
-      data: { kind: 'arcade_release', cabinet: 'astroknight' }
-    }));
+  if (d.kind === 'arcade_release') {
+    var cab = typeof d.cabinet === 'string' && SLUG.test(d.cabinet) ? d.cabinet : null;
+    if (cab && RELEASES[cab]) {
+      e.waitUntil(self.registration.showNotification('WAR BETWEEN WORLDS', {
+        body: RELEASES[cab].body,
+        tag: RELEASES[cab].tag, renotify: false, icon: 'icons/wbw-192.png',
+        data: { kind: 'arcade_release', cabinet: cab }
+      }));
+    } else if (cab) {
+      /* Unknown future release: never a turn alert. Neutral Arcade notice,
+         its own tag, tap routes to the named cabinet (see click handler). */
+      e.waitUntil(self.registration.showNotification('WAR BETWEEN WORLDS', {
+        body: 'Something new has arrived in the Arcade.',
+        tag: 'wbw-release-unknown', renotify: false, icon: 'icons/wbw-192.png',
+        data: { kind: 'arcade_release', cabinet: cab, unknown: true }
+      }));
+    }
+    /* No usable cabinet: drop silently. A release payload must never fall
+       through into the turn branch below. */
     return;
   }
   if (d.kind === 'fellow_invite') {
@@ -107,29 +147,28 @@ function acceptInviteClick(client, gameId) {
   });
 }
 
+/* '/arcade/x/', '/arcade/x' and '/arcade/x/index.html' are the same document. */
+function samePath(a, b) {
+  function norm(p) { return p.replace(/\/index\.html$/, '').replace(/\/+$/, ''); }
+  return norm(a) === norm(b);
+}
+function focusOrOpen(targetUrl) {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i], url = new URL(c.url);
+      if (url.origin === targetUrl.origin && samePath(url.pathname, targetUrl.pathname) && typeof c.focus === 'function') return c.focus();
+    }
+    return self.clients.openWindow(targetUrl.href);
+  });
+}
+
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var data = e.notification.data || {};
-  if (data.kind === 'arcade_release' && data.cabinet === 'groovin-glute') {
-    var cabinetUrl = new URL('arcade/groovin-glute/', self.registration.scope);
-    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-      for (var i = 0; i < list.length; i++) {
-        var c = list[i], url = new URL(c.url);
-        if (url.origin === cabinetUrl.origin && url.pathname === cabinetUrl.pathname && typeof c.focus === 'function') return c.focus();
-      }
-      return self.clients.openWindow(cabinetUrl.href);
-    }));
-    return;
-  }
-  if (data.kind === 'arcade_release' && data.cabinet === 'astroknight') {
-    var astroUrl = new URL('arcade/astroknight/', self.registration.scope);
-    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-      for (var j = 0; j < list.length; j++) {
-        var w = list[j], wurl = new URL(w.url);
-        if (wurl.origin === astroUrl.origin && wurl.pathname === astroUrl.pathname && typeof w.focus === 'function') return w.focus();
-      }
-      return self.clients.openWindow(astroUrl.href);
-    }));
+  if (data.kind === 'arcade_release') {
+    var rcab = typeof data.cabinet === 'string' && SLUG.test(data.cabinet) ? data.cabinet : null;
+    if (!rcab) return; // unroutable release notice: close only, never Home
+    e.waitUntil(focusOrOpen(new URL('arcade/' + rcab + '/', self.registration.scope)));
     return;
   }
   var invite = data.kind === 'fellow_invite';
