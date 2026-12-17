@@ -27,3 +27,5 @@ warbetweenworlds.com mirror of iAMmrR0bot/warbetweenworlds-site (wbw-20261217T16
 warbetweenworlds.com mirror (wbw-20261217T170845Z-abc259cd Belt reconnect, exchange lease repaint and bounded wake retry with War session guards).
 
 warbetweenworlds.com mirror (wbw-20261217T171212Z-2de8f873 Report active push worker capabilities for existing owned subscriptions).
+
+warbetweenworlds.com mirror (wbw-20261217T172025Z-9e686c40 Guard War team choices, cancel stale Arcade routes, report Golden Camel and chapter completion).
