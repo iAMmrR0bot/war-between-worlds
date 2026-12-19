@@ -45,6 +45,15 @@ self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   if (!d || typeof d !== 'object') d = {};
+  if (d.kind === 'chat') {
+    if (!/^(messages|war|belt|arcade|pair)$/.test(d.route) || !GID.test(d.destination) || !GID.test(d.room)) return;
+    e.waitUntil(self.registration.showNotification('NEW MESSAGE', {
+      body: str(d.body,120,'A player sent you a message.'),
+      tag:'wbw-chat-'+d.room, renotify:true, icon:'icons/wbw-192.png',
+      data:{kind:'chat',route:d.route,destination:d.destination}
+    }));
+    return;
+  }
   if (d.kind === 'arcade_release') {
     var cab = typeof d.cabinet === 'string' && SLUG.test(d.cabinet) ? d.cabinet : null;
     if (cab && RELEASES[cab]) {
@@ -125,7 +134,7 @@ self.addEventListener('push', function (e) {
 
 /* tap: focus an open WAR BETWEEN WORLDS window and tell it which war to open (no reload); with none open, open the app
    on that war's #o= link, which routes a signed-in player straight to the war. */
-function acceptInviteClick(client, gameId) {
+function acceptInviteClick(client, gameId, chat) {
   if (typeof MessageChannel !== 'function') return Promise.resolve(false);
   return new Promise(function (resolve) {
     var channel = new MessageChannel();
@@ -139,7 +148,7 @@ function acceptInviteClick(client, gameId) {
       if (reply.data === 'wbw-fellow-invites-accepted') finish(true);
     };
     try {
-      client.postMessage({ type: 'wbw-open-fellow-invites', game_id: gameId }, [channel.port2]);
+      client.postMessage(chat ? {type:'wbw-open-chat', id:gameId} : { type: 'wbw-open-fellow-invites', game_id: gameId }, [channel.port2]);
     } catch (error) {
       channel.port2.close();
       finish(false);
@@ -171,6 +180,14 @@ self.addEventListener('notificationclick', function (e) {
     e.waitUntil(focusOrOpen(new URL('arcade/' + rcab + '/', self.registration.scope)));
     return;
   }
+  var chat=data.kind==='chat' && data.route==='messages';
+  if(data.kind==='chat'){
+    if(!GID.test(data.destination))return;
+    if(data.route==='arcade')data={kind:'arcade',arcade_id:data.destination};
+    else if(data.route==='belt')data={kind:'belt',belt_id:data.destination};
+    else if(data.route==='pair')data={kind:'pair',game_id:data.destination};
+    else data={game_id:data.destination};
+  }
   var invite = data.kind === 'fellow_invite';
   var arcade = data.kind === 'arcade';
   var belt = data.kind === 'belt';
@@ -179,7 +196,7 @@ self.addEventListener('notificationclick', function (e) {
   var fpid = forum && typeof data.post_id === 'string' && GID.test(data.post_id) ? data.post_id : null;
   gid = typeof gid === 'string' && GID.test(gid) ? gid : null;
   var scope = self.registration.scope;
-  var route = invite ? '?fellow=invites' + (gid ? '&game=' + gid : '')
+  var route = chat ? '?fellow=messages&chat='+gid : data.kind==='pair' ? '?pairchat='+gid : invite ? '?fellow=invites' + (gid ? '&game=' + gid : '')
     : arcade ? (gid ? '#arcade=' + gid : '')
     : belt ? (gid ? (data.invite ? '#beltinvite=' : '#belt=') + gid : '')
     : forum ? (gid ? '#forum=' + gid + (fpid ? '.' + fpid : '') : '')
@@ -194,7 +211,8 @@ self.addEventListener('notificationclick', function (e) {
       // entry page for this exact registration scope.
       if (target.origin === base.origin && (target.pathname === base.pathname || target.pathname === entryPath)
           && typeof c.focus === 'function') {
-        if (invite) return acceptInviteClick(c, gid).then(function (accepted) {
+        if(data.kind==='pair'){c.postMessage({type:'wbw-open-pair',id:gid});return c.focus()}
+        if (invite||chat) return acceptInviteClick(c, gid, chat).then(function (accepted) {
           return accepted ? c.focus() : self.clients.openWindow(scope + route);
         });
         if (gid) c.postMessage(arcade ? { type: 'wbw-open-arcade', arcade_id: gid }
