@@ -47,10 +47,10 @@ self.addEventListener('push', function (e) {
   if (!d || typeof d !== 'object') d = {};
   if (d.kind === 'chat') {
     if (!/^(messages|war|belt|arcade|pair)$/.test(d.route) || !GID.test(d.destination) || !GID.test(d.room)) return;
-    e.waitUntil(self.registration.showNotification('NEW MESSAGE', {
+    e.waitUntil(self.registration.showNotification(d.route==='pair'&&d.invite===true?'TEAM WORDS INVITE':d.route==='war'&&d.whisper===true?'PRIVATE MESSAGE':'NEW MESSAGE', {
       body: str(d.body,120,'A player sent you a message.'),
       tag:'wbw-chat-'+d.room, renotify:true, icon:'icons/wbw-192.png',
-      data:{kind:'chat',route:d.route,destination:d.destination}
+      data:{kind:'chat',route:d.route,destination:d.destination,room:d.route==='war'&&d.whisper===true?d.room:null}
     }));
     return;
   }
@@ -186,7 +186,7 @@ self.addEventListener('notificationclick', function (e) {
     if(data.route==='arcade')data={kind:'arcade',arcade_id:data.destination};
     else if(data.route==='belt')data={kind:'belt',belt_id:data.destination};
     else if(data.route==='pair')data={kind:'pair',game_id:data.destination};
-    else data={game_id:data.destination};
+    else data={game_id:data.destination,room:data.route==='war'&&GID.test(data.room)?data.room:null};
   }
   var invite = data.kind === 'fellow_invite';
   var arcade = data.kind === 'arcade';
@@ -200,7 +200,7 @@ self.addEventListener('notificationclick', function (e) {
     : arcade ? (gid ? '#arcade=' + gid : '')
     : belt ? (gid ? (data.invite ? '#beltinvite=' : '#belt=') + gid : '')
     : forum ? (gid ? '#forum=' + gid + (fpid ? '.' + fpid : '') : '')
-    : (gid ? '#o=' + gid : '');
+    : (gid ? (data.room&&GID.test(data.room)?'?warroom='+data.room:'')+'#o=' + gid : '');
   var base = new URL(scope);
   var entryPath = new URL('index.html', base).pathname;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
@@ -218,7 +218,7 @@ self.addEventListener('notificationclick', function (e) {
         if (gid) c.postMessage(arcade ? { type: 'wbw-open-arcade', arcade_id: gid }
           : belt ? { type: 'wbw-open-belt', belt_id: gid, invite: data.invite === true }
           : forum ? { type: 'wbw-open-forum', thread_id: gid, post_id: fpid }
-          : { type: 'wbw-open-war', game_id: gid });
+          : { type: 'wbw-open-war', game_id: gid, room:data.room||null });
         return c.focus();
       }
     }
