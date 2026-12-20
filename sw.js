@@ -47,11 +47,13 @@ self.addEventListener('push', function (e) {
   if (!d || typeof d !== 'object') d = {};
   if (d.kind === 'chat') {
     if (!/^(messages|war|belt|arcade|pair)$/.test(d.route) || !GID.test(d.destination) || !GID.test(d.room)) return;
-    e.waitUntil(self.registration.showNotification(d.route==='pair'&&d.invite===true?'TEAM WORDS INVITE':d.route==='war'&&d.whisper===true?'PRIVATE MESSAGE':'NEW MESSAGE', {
+    e.waitUntil(Promise.all([self.registration.showNotification(d.route==='pair'&&d.invite===true?'TEAM WORDS INVITE':d.route==='war'&&d.whisper===true?'PRIVATE MESSAGE':'NEW MESSAGE', {
       body: str(d.body,120,'A player sent you a message.'),
       tag:'wbw-chat-'+d.room, renotify:true, icon:'icons/wbw-192.png',
-      data:{kind:'chat',route:d.route,destination:d.destination,room:d.route==='war'&&d.whisper===true?d.room:null}
-    }));
+      data:{kind:'chat',route:d.route,destination:d.destination,room:d.route==='war'?d.room:null}
+    }), self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+      for(const c of list)c.postMessage({type:'wbw-game-mail'})
+    }).catch(()=>{})]));
     return;
   }
   if (d.kind === 'arcade_release') {
